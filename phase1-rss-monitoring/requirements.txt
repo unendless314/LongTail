@@ -1,0 +1,6 @@
+# RSS 監控系統依賴包
+feedparser==6.0.10
+flask==3.0.0
+
+# HTML 清理優化
+beautifulsoup4==4.12.2

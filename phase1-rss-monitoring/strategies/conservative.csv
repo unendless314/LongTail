@@ -1,0 +1,14 @@
+keyword,confidence,category,weight,notes
+mainnet launch,high,launch_event,1.0,Only the highest confidence launches
+token launch,high,launch_event,1.0,Direct token launches only
+airdrop,high,token_distribution,1.0,High-value airdrops
+initial dex offering,high,launch_event,1.0,IDO events only
+ido,high,launch_event,1.0,IDO abbreviation
+ico,high,launch_event,1.0,ICO events only
+genesis,high,launch_event,0.9,Genesis events
+introducing,medium,launch_event,0.8,Conservative introduction filter
+announcing,medium,announcement,0.7,Only clear announcements
+launch,medium,launch_event,0.8,General launch with context
+partnership,low,collaboration,0.5,Only major partnerships
+integration,low,collaboration,0.6,Technical integrations
+testnet,low,development,0.5,Only significant testnets

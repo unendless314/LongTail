@@ -1,0 +1,42 @@
+keyword,confidence,category,weight,notes
+mainnet launch,high,launch_event,1.0,Comprehensive launch coverage
+token launch,high,launch_event,1.0,All token launches
+airdrop,high,token_distribution,0.9,All airdrop mentions
+new project,high,launch_event,0.9,New project indicators
+introducing,high,launch_event,0.8,All introductions
+announcing,high,announcement,0.8,All announcements
+initial dex offering,high,launch_event,1.0,IDO coverage
+ido,high,launch_event,1.0,IDO abbreviation
+ico,high,launch_event,0.9,ICO coverage
+initial coin offering,high,launch_event,0.9,Full ICO terms
+genesis,high,launch_event,0.8,Genesis events
+launch,high,launch_event,0.8,All launches
+debut,high,launch_event,0.8,Project debuts
+unveil,high,announcement,0.8,All unveiling
+testnet,high,development,0.8,All testnet launches
+beta,high,development,0.8,Beta releases
+alpha,medium,development,0.7,Alpha releases
+coming soon,medium,announcement,0.7,Future projects
+partnership,medium,collaboration,0.7,All partnerships
+integration,medium,collaboration,0.8,All integrations
+collaboration,medium,collaboration,0.7,Collaboration news
+roadmap,medium,planning,0.6,Roadmap updates
+development,medium,development,0.6,Development news
+building,medium,development,0.6,Building phase
+protocol,medium,technology,0.7,Protocol news
+defi,medium,category,0.7,DeFi coverage
+nft,medium,category,0.7,NFT coverage
+dao,medium,category,0.7,DAO coverage
+gamefi,medium,category,0.7,GameFi coverage
+metaverse,medium,category,0.7,Metaverse coverage
+web3,medium,category,0.6,Web3 general
+blockchain,medium,technology,0.6,Blockchain mentions
+crypto,medium,category,0.5,Crypto general
+update,medium,maintenance,0.5,All updates
+upgrade,medium,maintenance,0.5,All upgrades
+improvement,low,maintenance,0.4,Improvements
+enhancement,low,maintenance,0.4,Enhancements
+feature,low,maintenance,0.5,Feature updates
+release,medium,maintenance,0.6,All releases
+version,low,maintenance,0.4,Version updates
+announcement,low,announcement,0.5,General announcements

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.project_name or project.article_title[:50] }} - 項目詳情{% endblock %}
+
+{% block content %}
+<!-- 項目標題 -->
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+        <h1 style="color: #2c3e50; margin: 0; flex: 1;">
+            {% if project.project_name %}
+                {{ project.project_name }}
+            {% else %}
+                未命名項目
+            {% endif %}
+        </h1>
+        <span class="confidence-{{ project.confidence }}" style="font-size: 1rem; margin-left: 1rem;">
+            {{ project.confidence|title }} 置信度
+        </span>
+    </div>
+    
+    <!-- 項目元信息 -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem;">
+        <div>
+            <strong style="color: #34495e;">發現時間</strong>
+            <div style="color: #7f8c8d;">{{ format_datetime(project.detected_at) }}</div>
+        </div>
+        <div>
+            <strong style="color: #34495e;">文章發布時間</strong>
+            <div style="color: #7f8c8d;">{{ format_datetime(project.article_published) if project.article_published else '未知' }}</div>
+        </div>
+        <div>
+            <strong style="color: #34495e;">項目 ID</strong>
+            <div style="color: #7f8c8d;">#{{ project.id }}</div>
+        </div>
+        <div>
+            <strong style="color: #34495e;">匹配關鍵字</strong>
+            <div style="margin-top: 0.3rem;">
+                {% for keyword in project.keywords_matched.split(', ') %}
+                    <span class="project-keywords" style="margin-right: 0.5rem; margin-bottom: 0.3rem; display: inline-block;">
+                        {{ keyword }}
+                    </span>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 原文信息 -->
+<div class="card">
+    <h2>📰 原文信息</h2>
+    
+    <div style="margin-bottom: 1.5rem;">
+        <h3 style="color: #2c3e50; margin-bottom: 0.5rem;">文章標題</h3>
+        <p style="font-size: 1.1rem; line-height: 1.5; color: #34495e;">
+            <a href="{{ project.article_url }}" target="_blank" style="color: #3498db; text-decoration: none;">
+                {{ project.article_title }}
+                <span style="font-size: 0.8rem; color: #7f8c8d;">↗</span>
+            </a>
+        </p>
+    </div>
+    
+    <div style="margin-bottom: 1.5rem;">
+        <h3 style="color: #2c3e50; margin-bottom: 0.5rem;">來源</h3>
+        <p style="color: #7f8c8d;">
+            <strong>{{ project.source_title }}</strong>
+            <br>
+            <a href="{{ project.source_url }}" target="_blank" style="color: #3498db; font-size: 0.9rem;">
+                {{ project.source_url }}
+            </a>
+        </p>
+    </div>
+    
+    {% if project.article_content %}
+    <div>
+        <h3 style="color: #2c3e50; margin-bottom: 0.5rem;">文章摘要</h3>
+        <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 6px; border-left: 4px solid #3498db;">
+            <p style="color: #34495e; line-height: 1.6; margin: 0;">
+                {{ project.article_content[:500] }}{% if project.article_content|length > 500 %}...{% endif %}
+            </p>
+        </div>
+        <div style="margin-top: 0.5rem; text-align: right;">
+            <a href="{{ project.article_url }}" target="_blank" style="color: #3498db; font-size: 0.9rem;">
+                閱讀完整文章 →
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- 檢測分析 -->
+<div class="card">
+    <h2>🔍 檢測分析</h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+        <div>
+            <h3 style="color: #2c3e50; margin-bottom: 0.8rem;">置信度評級</h3>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <span class="confidence-{{ project.confidence }}" style="font-size: 1.1rem;">
+                    {{ project.confidence|title }}
+                </span>
+                <div style="color: #7f8c8d; font-size: 0.9rem;">
+                    {% if project.confidence == 'high' %}
+                        高可能性為新項目
+                    {% elif project.confidence == 'medium' %}
+                        中等可能性為新項目
+                    {% else %}
+                        低可能性為新項目
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div>
+            <h3 style="color: #2c3e50; margin-bottom: 0.8rem;">匹配關鍵字</h3>
+            <div>
+                {% for keyword in project.keywords_matched.split(', ') %}
+                    <span style="background: #e3f2fd; color: #1976d2; padding: 0.3rem 0.6rem; border-radius: 12px; font-size: 0.8rem; margin-right: 0.5rem; margin-bottom: 0.3rem; display: inline-block;">
+                        {{ keyword }}
+                    </span>
+                {% endfor %}
+            </div>
+        </div>
+        
+        {% if project.project_name %}
+        <div>
+            <h3 style="color: #2c3e50; margin-bottom: 0.8rem;">提取的項目名</h3>
+            <div style="font-size: 1.1rem; font-weight: bold; color: #27ae60;">
+                {{ project.project_name }}
+            </div>
+        </div>
+        {% endif %}
+        
+        <div>
+            <h3 style="color: #2c3e50; margin-bottom: 0.8rem;">檢測時間</h3>
+            <div style="color: #7f8c8d;">
+                {{ format_datetime(project.detected_at) }}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 操作面板 -->
+<div class="card">
+    <h2>⚡ 快速操作</h2>
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a href="{{ project.article_url }}" target="_blank" class="btn">
+            📰 閱讀原文
+        </a>
+        <a href="{{ project.source_url }}" target="_blank" class="btn" style="background: #27ae60;">
+            📡 訪問 RSS 源
+        </a>
+        <a href="/projects?confidence={{ project.confidence }}" class="btn" style="background: #f39c12;">
+            🔍 查看相似置信度項目
+        </a>
+        <button onclick="copyToClipboard('{{ project.article_url }}')" class="btn" style="background: #9b59b6;">
+            📋 複製文章連結
+        </button>
+    </div>
+</div>
+
+<!-- 導航 -->
+<div style="margin-top: 2rem; text-align: center;">
+    <a href="/projects" style="color: #3498db; text-decoration: none;">
+        ← 返回項目列表
+    </a>
+</div>
+
+<script>
+function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(function() {
+        alert('連結已複製到剪貼簿！');
+    }, function(err) {
+        console.error('複製失敗: ', err);
+        // 備用方法
+        const textArea = document.createElement("textarea");
+        textArea.value = text;
+        document.body.appendChild(textArea);
+        textArea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textArea);
+        alert('連結已複製到剪貼簿！');
+    });
+}
+
+// 鍵盤快捷鍵
+document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        window.location.href = '/projects';
+    } else if (e.key === 'Enter' || e.key === ' ') {
+        window.open('{{ project.article_url }}', '_blank');
+    }
+});
+</script>
+{% endblock %}

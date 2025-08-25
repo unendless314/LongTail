@@ -1,0 +1,39 @@
+keyword,confidence,category,weight,notes
+mainnet launch,high,launch_event,1.0,Strong indicator of project launch
+token launch,high,launch_event,1.0,Direct token launch announcement
+airdrop,high,token_distribution,0.9,High engagement potential
+new project,high,launch_event,0.9,Explicit new project announcement
+introducing,high,launch_event,0.8,Introduction of new projects
+announcing,high,announcement,0.8,General announcement indicator
+initial dex offering,high,launch_event,1.0,IDO launch indicator
+ido,high,launch_event,1.0,IDO abbreviation
+ico,high,launch_event,0.9,ICO launch indicator
+initial coin offering,high,launch_event,0.9,ICO full form
+genesis,high,launch_event,0.8,Genesis/origin events
+launch,high,launch_event,0.7,General launch keyword
+debut,high,launch_event,0.7,Project debut
+unveil,high,announcement,0.7,Unveiling announcements
+testnet,medium,development,0.7,Development milestone
+beta,medium,development,0.7,Beta release indicator
+alpha,medium,development,0.6,Alpha release indicator
+coming soon,medium,announcement,0.6,Future project indicator
+partnership,medium,collaboration,0.6,Partnership announcements
+integration,medium,collaboration,0.7,Integration news
+collaboration,medium,collaboration,0.6,Collaboration indicator
+roadmap,medium,planning,0.5,Roadmap updates
+development,medium,development,0.5,Development updates
+building,medium,development,0.5,Building/construction phase
+protocol,medium,technology,0.6,Protocol-related news
+defi,medium,category,0.6,DeFi sector indicator
+nft,medium,category,0.6,NFT sector indicator
+dao,medium,category,0.6,DAO sector indicator
+gamefi,medium,category,0.6,GameFi sector indicator
+metaverse,medium,category,0.6,Metaverse sector indicator
+update,low,maintenance,0.4,General updates
+upgrade,low,maintenance,0.4,System upgrades
+improvement,low,maintenance,0.3,Improvements
+enhancement,low,maintenance,0.3,Enhancements
+feature,low,maintenance,0.4,Feature updates
+release,low,maintenance,0.5,General releases
+version,low,maintenance,0.3,Version updates
+announcement,low,announcement,0.4,General announcements
