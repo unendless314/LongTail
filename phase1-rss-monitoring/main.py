@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 from logging.handlers import RotatingFileHandler
 import config
+import health_utils
 from retry_utils import RetryConfig, retry_rss_fetch
 from etag_utils import ETagManager, fetch_rss_with_etag, print_etag_statistics
 from dedup_utils import ContentDeduplicator, print_deduplication_report
@@ -84,8 +85,13 @@ class RSSMonitor:
         conn = sqlite3.connect(self.db_path)
         conn.execute('PRAGMA foreign_keys = ON')
         cursor = conn.cursor()
-        cursor.execute('SELECT id, title, url FROM sources ORDER BY id')
-        sources = cursor.fetchall()
+        # 嘗試過濾被禁用的源（若無該欄位則回退）
+        try:
+            cursor.execute('SELECT id, title, url FROM sources WHERE COALESCE(disabled, 0) = 0 ORDER BY id')
+            sources = cursor.fetchall()
+        except sqlite3.OperationalError:
+            cursor.execute('SELECT id, title, url FROM sources ORDER BY id')
+            sources = cursor.fetchall()
         conn.close()
         return sources
     
@@ -322,6 +328,49 @@ class RSSMonitor:
                     matched_keywords.append(kw)
 
         return matched_keywords, confidence
+
+    def check_negative_keywords(self, title, content, categories_text=None):
+        """檢測是否命中負面關鍵字（黑名單）。
+        僅在最簡版中檢查 title/clean summary/可用的 categories。
+        返回命中的負面詞列表（可能為空）。
+        """
+        import re
+        if not config.NEGATIVE_FILTER_ENABLED:
+            return []
+
+        text = f"{title or ''} {content or ''} {categories_text or ''}"
+
+        # 緩存編譯後的負面關鍵字正則
+        if not hasattr(self, '_neg_kw_regex_cache'):
+            self._neg_kw_regex_cache = {}
+
+        def pattern_for_neg_keyword(kw: str) -> re.Pattern:
+            key = ('neg', kw)
+            cached = self._neg_kw_regex_cache.get(key)
+            if cached is not None:
+                return cached
+
+            parts = [p for p in kw.strip().split() if p]
+            if len(parts) == 1:
+                base = re.escape(parts[0])
+                if parts[0].isalpha():
+                    regex = rf"\b{base}(?:s|es|ed|ing)?\b"
+                else:
+                    regex = rf"\b{base}\b"
+            else:
+                escaped = [rf"\b{re.escape(p)}\b" for p in parts]
+                regex = r"\s+".join(escaped)
+
+            compiled = re.compile(regex, re.IGNORECASE)
+            self._neg_kw_regex_cache[key] = compiled
+            return compiled
+
+        matched = []
+        for kw in getattr(config, 'NEGATIVE_KEYWORDS', []):
+            if pattern_for_neg_keyword(kw).search(text):
+                matched.append(kw)
+
+        return matched
     
     def save_article(self, conn, source_id, entry):
         """保存文章到數據庫（支援內容去重）"""
@@ -397,6 +446,26 @@ class RSSMonitor:
         matched_keywords, confidence = self.detect_keywords(title, clean_content)
         
         if matched_keywords:
+            # 黑名單過濾（最簡實作）
+            try:
+                categories_text = ''
+                tags = getattr(entry, 'tags', None)
+                if tags:
+                    try:
+                        categories_text = ' '.join([
+                            (t.get('term') if isinstance(t, dict) else getattr(t, 'term', '')) or ''
+                            for t in tags
+                        ])
+                    except Exception:
+                        categories_text = ''
+                neg_hits = self.check_negative_keywords(title, clean_content, categories_text)
+            except Exception:
+                neg_hits = []
+
+            if neg_hits:
+                logger.info(f"🧹 排除噪音: 命中負面詞 {', '.join(neg_hits)} - {title[:50]}...")
+                return True  # 文章已處理（已寫入/或因去重略過），僅不記錄為潛在項目
+
             # 提取項目名 - 也使用清理後的文字
             project_name = self.extract_project_name(title, clean_content)
             
@@ -457,7 +526,7 @@ class RSSMonitor:
             return html_content
     
     def process_source(self, conn, source_id, title, url):
-        """處理單個 RSS 源"""
+        """處理單個 RSS 源。返回 (new_articles:int, status:str)。"""
         logger.info(f"📡 處理源: {title}")
         
         feed = self.fetch_feed(url, source_id)
@@ -469,16 +538,16 @@ class RSSMonitor:
                 etag_info = self.etag_manager.get_source_etag_info(source_id)
                 if etag_info.get('fetch_status') == 'not_modified':
                     logger.debug(f"📦 源未修改，跳過處理: {title}")
-                    return 0  # 返回0表示無新文章（但不是錯誤）
+                    return 0, 'not_modified'  # 可視為可達/OK
             
             logger.warning(f"源無效或無法訪問: {url}")
             self.update_source_check_time(conn, source_id)
-            return 0
+            return 0, 'error'
         
         if not hasattr(feed, 'entries'):
             logger.warning(f"源無文章: {url}")
             self.update_source_check_time(conn, source_id)
-            return 0
+            return 0, 'no_new'
         
         new_articles = 0
         entries = feed.entries[:config.MAX_ARTICLES_PER_SOURCE]
@@ -491,10 +560,10 @@ class RSSMonitor:
         
         if new_articles > 0:
             logger.info(f"✅ {title}: 新增 {new_articles} 篇文章")
+            return new_articles, 'success'
         else:
             logger.debug(f"ℹ️  {title}: 無新文章")
-        
-        return new_articles
+            return 0, 'no_new'
     
     def run(self):
         """運行 RSS 監控"""
@@ -504,6 +573,12 @@ class RSSMonitor:
         processed_sources = 0
         
         logger.info(f"🎯 開始處理 {total_sources} 個 RSS 源")
+        # 健康日誌表初始化 + 記錄本次運行
+        try:
+            health_utils.ensure_health_schema(self.db_path)
+            run_id = health_utils.begin_run(total_sources, self.db_path)
+        except Exception:
+            run_id = None
         
         # 重用數據庫連接
         conn = sqlite3.connect(self.db_path)
@@ -512,8 +587,14 @@ class RSSMonitor:
         try:
             for source_id, title, url in sources:
                 try:
-                    new_articles = self.process_source(conn, source_id, title, url)
+                    new_articles, status = self.process_source(conn, source_id, title, url)
                     total_new_articles += new_articles
+                    # 記錄單源結果
+                    if run_id is not None:
+                        try:
+                            health_utils.record_fetch_result(run_id, source_id, status, new_articles, self.db_path)
+                        except Exception:
+                            pass
                     processed_sources += 1
                     
                     # 進度報告（包含ETag統計）
@@ -600,6 +681,12 @@ class RSSMonitor:
                     logger.info(f"  內容重複: {dedup_stats['content_duplicates']} 篇")
                     logger.info(f"  去重率: {dedup_stats['duplication_rate']*100:.1f}%")
                     logger.info(f"  新增文章: {dedup_stats['unique_articles']} 篇")
+            # 完成本次運行
+            if 'run_id' in locals() and run_id is not None:
+                try:
+                    health_utils.finish_run(run_id, self.db_path)
+                except Exception:
+                    pass
 
 def main():
     """主函數"""

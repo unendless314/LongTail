@@ -1,0 +1,74 @@
+# 規則與閾值（MVP 初值）
+version: 0.1
+
+triggers:
+  ct_keywords: ["dao", "swap", "dex", "stake", "bridge"]
+  tld_boosts: [".io", ".xyz", ".app"]
+  dns_record_types: ["A", "AAAA", "CNAME", "TXT"]
+
+feeds:
+  discover_paths: ["/", "/blog", "/changelog", "/docs", "/news", "/updates"]
+
+extractors:
+  regex:
+    - name: onchain_address
+      pattern: "0x[a-fA-F0-9]{40}"
+    - name: onchain_tx
+      pattern: "0x[a-fA-F0-9]{64}"
+    - name: ens
+      pattern: "[a-z0-9-]+\\.eth"
+    - name: cid
+      pattern: "(bafy[a-z0-9]{20,}|Qm[1-9A-HJ-NP-Za-km-z]{44})"
+    - name: commit_sha
+      pattern: "\\b[0-9a-f]{7,40}\\b"
+    - name: semver
+      pattern: "v?\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?"
+    - name: invite_link
+      pattern: "(https?://)?(discord\\.gg|t\\.me)/[A-Za-z0-9_-]+"
+
+cooldowns:
+  object_id_hours: 12
+  per_domain_upgrade_per_day: 1
+
+corroboration:
+  window_hours: 72
+  classes:
+    A: onchain
+    B: engineering
+    C: infra
+    D: social
+  l2_required: 2  # 2-of-4 within window
+  l3_continuity:
+    events_in_7d: 2
+    three_weeks_streak: true
+
+classification:
+  L0: "no object_id or promo"
+  L1: "single source with object_id"
+  L2: "corroboration>=2-of-4 in window"
+  L3: "L2 + continuity or governance execution"
+
+labels:
+  - SingleSource
+  - EmptyRelease
+  - CI-NoOps
+  - UnsignedRelease
+  - VersionMismatch
+  - MirrorRepost
+  - Unaudited
+  - Short-Liquidity
+
+triage:
+  front_door_budget_per_day: 300   # 最大新 eTLD+1 進入深入處理的數量
+  backlog_retention_days: 7        # 未達門檻者保留重試的天數
+  max_head_probes_per_domain: 4    # 探測 /, /blog, /changelog, /docs
+  concurrency:
+    discovery_workers: 10
+  score_weights:
+    tld_boost: 0.1                 # TLD 僅加分，不當硬性過濾
+    ct_keyword_hit: 0.3
+    dns_has_A_or_AAAA: 0.2
+    http_head_ok: 0.2
+    feed_found: 0.3                 # 發現 RSS/Atom 加分
+  score_threshold:
+    deep_discovery: 0.6            # 達到才進一步抓取/解析

@@ -32,11 +32,11 @@
 - Git flow: run all git operations from repo root. Keep changes scoped to a phase/module.
 
 ## Security & Configuration Tips
-- Copy `.env.example` → `.env`. Set `SECRET_KEY`, `FLASK_ENV`. Configure via env vars: `RSS_STRATEGY`, `LOG_LEVEL`, optional `DB_PATH`; advanced toggles: `ETAG_ENABLED`, `DEDUP_ENABLED`.
+- Copy `.env.example` → `.env`. Set `SECRET_KEY`, `FLASK_ENV`. Configure via env vars: `RSS_STRATEGY`, `LOG_LEVEL`, optional `DB_PATH`; advanced toggles: `ETAG_ENABLED`, `DEDUP_ENABLED`, `NEGATIVE_FILTER_ENABLED`.
+  - Negative filter: set `NEGATIVE_FILTER_ENABLED=True` and optionally point `NEGATIVE_LIST_PATH` to a custom list (one term per line).
 - Never commit secrets or local databases/logs.
 - Debugging: `LOG_LEVEL=DEBUG python3 main.py` and `tail -f logs/rss_monitor.log`.
 
 ## Architecture Overview (Phase 1)
 - Pipeline: sources (SQLite) → fetch (`retry_utils`, `etag_utils`) → clean/analyze → dedup (`dedup_utils`) → persist → UI (`web.py`).
 - Performance: ETag conditional requests with real bandwidth accounting; rotating logs; indexed SQLite tables.
-

@@ -41,7 +41,7 @@ DEDUP_LOG_INTERVAL = int(os.environ.get('DEDUP_LOG_INTERVAL', '50'))  # 每處�
 USER_AGENT = "RSS Monitor Bot 1.0 (Web3 Project Discovery)"
 
 # 策略配置設置 v2.0
-STRATEGY_NAME = os.environ.get('RSS_STRATEGY', 'balanced')  # 可通過環境變數切換
+STRATEGY_NAME = os.environ.get('RSS_STRATEGY', 'strict')  # 可通過環境變數切換
 STRATEGIES_DIR = "strategies"
 
 # 關鍵字檢測設置 - 來自 MVP_SPEC.md
@@ -212,3 +212,48 @@ LOG_LEVEL = os.environ.get('LOG_LEVEL', 'INFO').upper()  # DEBUG, INFO, WARNING,
 
 # 運行模式
 DRY_RUN = False  # 如果為 True，只打印不寫入數據庫
+
+# 簡單負面關鍵字過濾（黑名單）設置 - 最小實作版
+NEGATIVE_FILTER_ENABLED = os.environ.get('NEGATIVE_FILTER_ENABLED', 'True').lower() == 'true'
+NEGATIVE_LIST_PATH = os.environ.get('NEGATIVE_LIST_PATH', str(Path(STRATEGIES_DIR) / 'negative_keywords.txt'))
+
+def load_negative_keywords(path: str):
+    """從檔案載入負面關鍵字（每行一個，# 開頭視為註解）。
+    若文件不存在則回退到一個保守的預設清單。
+    """
+    p = Path(path)
+    if p.exists():
+        try:
+            keywords = []
+            with open(p, 'r', encoding='utf-8') as f:
+                for line in f:
+                    s = line.strip()
+                    if not s or s.startswith('#'):
+                        continue
+                    keywords.append(s)
+            # 去重並保持順序
+            seen = set()
+            deduped = []
+            for kw in keywords:
+                if kw.lower() not in seen:
+                    deduped.append(kw)
+                    seen.add(kw.lower())
+            config_logger.info(f"載入負面關鍵字 {len(deduped)} 條，來自 {p}")
+            return deduped
+        except Exception as e:
+            config_logger.warning(f"讀取負面關鍵字檔案失敗（使用預設）: {e}")
+
+    # 預設的保守負面詞（盡量避免誤殺）
+    default_negative = [
+        'sponsored', 'sponsorship', '贊助', '赞助',
+        'advertisement', 'advertising', '廣告', '广告',
+        'promo code', 'coupon', 'discount', '限時優惠', '折扣',
+        'newsletter', 'weekly roundup', 'roundup', 'digest', '週報', '周报', '匯總', '汇总', '回顧', '回顾',
+        'press release', '新聞稿', '新闻稿',
+        'hiring', 'recruiting', 'job opening', '徵才', '招聘'
+    ]
+    config_logger.info(f"使用預設負面關鍵字 {len(default_negative)} 條（可通過 {NEGATIVE_LIST_PATH} 覆蓋）")
+    return default_negative
+
+# 當前負面關鍵字（列表）
+NEGATIVE_KEYWORDS = load_negative_keywords(NEGATIVE_LIST_PATH)

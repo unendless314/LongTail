@@ -60,6 +60,21 @@ python3 web.py                      # Start at localhost:5001
 python3 switch_strategy.py list     # List available strategies
 RSS_STRATEGY=conservative python3 main.py  # Use specific strategy
 python3 switch_strategy.py compare balanced aggressive  # Compare strategies
+
+## Health Logging & Pruning
+
+```bash
+# Enable per-run health logging (built into main.py)
+python3 main.py
+
+# Inspect logs in DB (SQLite): tables `run_history`, `fetch_logs`
+
+# Prune consistently failing sources (soft-disable)
+python3 scripts/prune_sources.py --days 14 --min 5
+
+# Re-enable a source manually (example: id=123)
+sqlite3 data/rss.db "UPDATE sources SET disabled = 0 WHERE id = 123;"
+```
 ```
 
 ## Testing & Debug

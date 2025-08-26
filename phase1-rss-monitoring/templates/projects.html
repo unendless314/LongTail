@@ -5,17 +5,21 @@
 {% block content %}
 <!-- 過濾器 -->
 <div class="filter-bar">
-    <form method="GET" style="display: flex; align-items: center; gap: 1rem;">
-        <label for="confidence">置信度過濾:</label>
+    <form method="GET" style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+        <label for="confidence">置信度:</label>
         <select name="confidence" id="confidence" onchange="this.form.submit()">
             <option value="all" {% if confidence == 'all' %}selected{% endif %}>全部</option>
             <option value="high" {% if confidence == 'high' %}selected{% endif %}>高置信度</option>
             <option value="medium" {% if confidence == 'medium' %}selected{% endif %}>中等置信度</option>
             <option value="low" {% if confidence == 'low' %}selected{% endif %}>低置信度</option>
         </select>
-        <span style="margin-left: auto; color: #7f8c8d;">
-            共找到 {{ total }} 個項目
-        </span>
+        
+        <div style="margin-left: auto; display: flex; align-items: center; gap: 1rem;">
+            <a href="/export/daily" class="btn" style="background: #27ae60; color: white; text-decoration: none; padding: 0.5rem 1rem; border-radius: 4px;">
+                📊 匯出今日報告
+            </a>
+            <span style="color: #7f8c8d;">共找到 {{ total }} 個項目</span>
+        </div>
     </form>
 </div>
 

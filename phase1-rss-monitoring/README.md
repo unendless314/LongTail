@@ -71,6 +71,13 @@ python3 main.py
 tail -f logs/rss_monitor.log
 ```
 
+### Negative Keyword Filter (simple)
+- Add a minimal blacklist to reduce noise (e.g., newsletter/roundup/press release/ads).
+- Configure via env vars:
+  - `NEGATIVE_FILTER_ENABLED=True`
+  - `NEGATIVE_LIST_PATH=strategies/negative_keywords.txt` (one term per line)
+  - Applied to title/summary/categories before recording potential projects.
+
 **Mac Mini Advantages:**
 - 🔄 24/7 automated monitoring
 - 📊 Structured project detection

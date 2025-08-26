@@ -66,8 +66,10 @@
             <h1>🔍 RSS 監控系統</h1>
             <nav class="nav">
                 <a href="/" {% if request.endpoint == 'index' %}class="active"{% endif %}>首頁</a>
+                <a href="/articles" {% if request.endpoint == 'articles' %}class="active"{% endif %}>文章列表</a>
                 <a href="/projects" {% if request.endpoint == 'projects' %}class="active"{% endif %}>潛在項目</a>
                 <a href="/sources" {% if request.endpoint == 'sources' %}class="active"{% endif %}>RSS 源</a>
+                <a href="/health" {% if request.endpoint == 'health_dashboard' %}class="active"{% endif %}>系統健康</a>
             </nav>
         </div>
     </div>

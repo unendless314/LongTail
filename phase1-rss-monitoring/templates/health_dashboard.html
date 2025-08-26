@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+
+{% block title %}系統健康狀態 - RSS 監控系統{% endblock %}
+
+{% block content %}
+<!-- 頂部統計卡片 -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ source_stats.total_sources }}</div>
+        <div class="stat-label">總 RSS 源</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number" style="color: #27ae60;">{{ source_stats.active_sources }}</div>
+        <div class="stat-label">活躍源</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number" style="color: #e74c3c;">{{ source_stats.disabled_sources }}</div>
+        <div class="stat-label">已禁用</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number" style="color: #3498db;">{{ today_stats.articles_found }}</div>
+        <div class="stat-label">今日新文章</div>
+    </div>
+</div>
+
+<!-- 最新運行狀態 -->
+<div class="card">
+    <h2>🔄 最近運行記錄</h2>
+    {% if recent_runs %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>運行ID</th>
+                        <th>開始時間</th>
+                        <th>完成時間</th>
+                        <th>處理源數</th>
+                        <th>新文章</th>
+                        <th>成功/錯誤</th>
+                        <th>耗時</th>
+                        <th>狀態</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for run in recent_runs %}
+                    <tr>
+                        <td>{{ run.id }}</td>
+                        <td>{{ run.started_at }}</td>
+                        <td>{{ run.finished_at if run.finished_at else '運行中' }}</td>
+                        <td>{{ run.processed_sources }}/{{ run.total_sources }}</td>
+                        <td>{{ run.new_articles }}</td>
+                        <td>
+                            <span style="color: #27ae60;">✓{{ run.ok }}</span> / 
+                            <span style="color: #e74c3c;">✗{{ run.errors }}</span>
+                        </td>
+                        <td>{{ run.duration_minutes }}{% if run.duration_minutes != '運行中' %}分鐘{% endif %}</td>
+                        <td>
+                            {% if run.finished_at %}
+                                <span class="status-success">完成</span>
+                            {% else %}
+                                <span class="status-running">運行中</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p style="color: #7f8c8d; text-align: center; padding: 2rem;">暫無運行記錄</p>
+    {% endif %}
+</div>
+
+<!-- 健康狀態分解 -->
+{% if health_breakdown %}
+<div class="card">
+    <h2>📊 最新運行健康度分析</h2>
+    <div class="health-breakdown">
+        {% for item in health_breakdown %}
+        <div class="health-item">
+            <div class="health-label">
+                {% if item.outcome == 'success' %}
+                    <span style="color: #27ae60;">✅ 成功</span>
+                {% elif item.outcome == 'no_new' %}
+                    <span style="color: #f39c12;">📰 無新內容</span>
+                {% elif item.outcome == 'not_modified' %}
+                    <span style="color: #3498db;">⚡ 未修改</span>
+                {% elif item.outcome == 'error' %}
+                    <span style="color: #e74c3c;">❌ 錯誤</span>
+                {% else %}
+                    <span>{{ item.outcome }}</span>
+                {% endif %}
+            </div>
+            <div class="health-stats">
+                <span class="health-count">{{ item.count }}</span>
+                <span class="health-percent">{{ item.percentage }}%</span>
+            </div>
+            <div class="health-bar">
+                <div class="health-fill" style="width: {{ item.percentage }}%; 
+                    background: {% if item.outcome == 'success' %}#27ae60{% elif item.outcome == 'error' %}#e74c3c{% else %}#3498db{% endif %};"></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- 兩列佈局 -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+    <!-- 已禁用的源 -->
+    <div class="card">
+        <h2>🚫 已禁用的RSS源</h2>
+        {% if disabled_sources %}
+            <div class="source-list">
+                {% for source in disabled_sources %}
+                <div class="source-item disabled">
+                    <div class="source-info">
+                        <div class="source-title">{{ source.title }}</div>
+                        <div class="source-meta">
+                            ID: {{ source.id }} | 最後檢查: {{ source.last_checked if source.last_checked else '未知' }}
+                        </div>
+                    </div>
+                    <button class="btn btn-small btn-success" onclick="toggleSource({{ source.id }}, 'enable')">
+                        重新啟用
+                    </button>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="color: #27ae60; text-align: center; padding: 2rem;">🎉 沒有被禁用的源</p>
+        {% endif %}
+    </div>
+
+    <!-- 高效源 -->
+    <div class="card">
+        <h2>🏆 今日高效源</h2>
+        {% if productive_sources %}
+            <div class="source-list">
+                {% for source in productive_sources %}
+                <div class="source-item productive">
+                    <div class="source-info">
+                        <div class="source-title">{{ source.title }}</div>
+                        <div class="source-meta">
+                            今日文章: <strong>{{ source.articles_today }}</strong> 篇
+                        </div>
+                    </div>
+                    <span class="productivity-badge">{{ source.articles_today }}</span>
+                </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p style="color: #7f8c8d; text-align: center; padding: 2rem;">今日暫無新文章</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- 最近錯誤源 -->
+{% if error_sources %}
+<div class="card">
+    <h2>⚠️ 最近運行錯誤的源</h2>
+    <div class="source-list">
+        {% for source in error_sources %}
+        <div class="source-item error">
+            <div class="source-info">
+                <div class="source-title">{{ source.title }}</div>
+                <div class="source-meta">
+                    ID: {{ source.id }} | 狀態: {{ source.outcome }} | 最後檢查: {{ source.last_checked }}
+                </div>
+                <div class="source-url">{{ source.url }}</div>
+            </div>
+            <button class="btn btn-small btn-danger" onclick="toggleSource({{ source.id }}, 'disable')">
+                禁用
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- 操作面板 -->
+<div class="card">
+    <h2>🛠️ 快速操作</h2>
+    <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a href="/export/daily" class="btn" style="background: #27ae60;">📊 匯出今日報告</a>
+        <button class="btn" onclick="runPruneScript()" style="background: #e74c3c;">🧹 執行源清理</button>
+        <a href="/articles?date=today" class="btn" style="background: #3498db;">📰 查看今日文章</a>
+        <button class="btn" onclick="location.reload()" style="background: #95a5a6;">🔄 刷新狀態</button>
+    </div>
+</div>
+
+<style>
+.health-breakdown {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.health-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.5rem 0;
+}
+
+.health-label {
+    min-width: 120px;
+    font-weight: bold;
+}
+
+.health-stats {
+    min-width: 80px;
+    text-align: right;
+}
+
+.health-count {
+    font-size: 1.2rem;
+    font-weight: bold;
+    margin-right: 0.5rem;
+}
+
+.health-percent {
+    color: #7f8c8d;
+    font-size: 0.9rem;
+}
+
+.health-bar {
+    flex: 1;
+    height: 8px;
+    background: #ecf0f1;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.health-fill {
+    height: 100%;
+    transition: width 0.3s ease;
+}
+
+.source-list {
+    max-height: 400px;
+    overflow-y: auto;
+}
+
+.source-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    margin-bottom: 0.5rem;
+    border-radius: 8px;
+    border: 1px solid #ecf0f1;
+}
+
+.source-item.disabled {
+    background: #fdf2f2;
+    border-color: #fca5a5;
+}
+
+.source-item.productive {
+    background: #f0fdf4;
+    border-color: #86efac;
+}
+
+.source-item.error {
+    background: #fef2f2;
+    border-color: #fca5a5;
+}
+
+.source-info {
+    flex: 1;
+}
+
+.source-title {
+    font-weight: bold;
+    margin-bottom: 0.25rem;
+}
+
+.source-meta {
+    color: #7f8c8d;
+    font-size: 0.9rem;
+}
+
+.source-url {
+    color: #3498db;
+    font-size: 0.8rem;
+    margin-top: 0.25rem;
+}
+
+.btn-small {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+.btn-success {
+    background: #27ae60;
+}
+
+.btn-danger {
+    background: #e74c3c;
+}
+
+.productivity-badge {
+    background: #27ae60;
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 50%;
+    font-weight: bold;
+    min-width: 30px;
+    text-align: center;
+}
+
+.status-success {
+    color: #27ae60;
+    font-weight: bold;
+}
+
+.status-running {
+    color: #f39c12;
+    font-weight: bold;
+}
+
+.table-responsive {
+    overflow-x: auto;
+}
+</style>
+
+<script>
+function toggleSource(sourceId, action) {
+    const url = `/health/${action}/${sourceId}`;
+    
+    fetch(url, {method: 'GET'})
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(data.message);
+                location.reload(); // 重新載入頁面更新狀態
+            } else {
+                alert('操作失敗: ' + data.message);
+            }
+        })
+        .catch(error => {
+            alert('請求失敗: ' + error.message);
+        });
+}
+
+function runPruneScript() {
+    if (confirm('確定要執行源清理？這將禁用最近持續失效的RSS源。')) {
+        alert('清理功能需要在命令行執行: python3 scripts/prune_sources.py --days 7 --min 3');
+    }
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,44 @@
+# Simple negative keywords list (one per line)
+# This file overrides the default built-in list in config.py when present.
+# Keep phrases specific to avoid false positives. Applied to title/summary/categories.
+
+# Advertising / Sponsored
+sponsored
+sponsorship
+贊助
+赞助
+advertisement
+advertising
+廣告
+广告
+
+# Promotions
+promo code
+coupon
+discount
+限時優惠
+折扣
+
+# Newsletters / Roundups
+newsletter
+weekly roundup
+roundup
+digest
+週報
+周报
+匯總
+汇总
+回顧
+回顾
+
+# Press releases
+press release
+新聞稿
+新闻稿
+
+# Hiring
+hiring
+recruiting
+job opening
+徵才
+招聘

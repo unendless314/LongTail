@@ -9,6 +9,7 @@ import os
 sys.path.append(os.path.join(os.path.dirname(__file__), '../..'))
 
 import unittest
+import importlib
 from main import RSSMonitor
 
 
@@ -16,8 +17,15 @@ class TestAnalysisLogic(unittest.TestCase):
     """測試核心分析邏輯的準確性"""
     
     def setUp(self):
-        """測試前準備"""
-        self.monitor = RSSMonitor()
+        """測試前準備 - 使用 balanced 策略確保測試用例涵蓋完整"""
+        # 使用 balanced 策略進行測試（包含所有測試用例需要的關鍵字）
+        os.environ['RSS_STRATEGY'] = 'balanced'
+        # 重新載入配置和主模組
+        import config
+        import main
+        importlib.reload(config)
+        importlib.reload(main)
+        self.monitor = main.RSSMonitor()
     
     def test_detect_keywords_high_confidence(self):
         """測試高信心關鍵字檢測"""

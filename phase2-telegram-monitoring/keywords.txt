@@ -1,0 +1,55 @@
+# Web3 項目相關關鍵字
+# 項目類型
+DeFi
+NFT
+GameFi
+Layer2
+L2
+跨鏈
+去中心化
+智能合約
+空投
+Airdrop
+主網
+測試網
+Token
+代幣
+
+# 動作相關
+上線
+發布
+公測
+內測
+Beta
+Launch
+Deploy
+Release
+Mint
+Stake
+質押
+流動性
+Liquidity
+
+# 融資相關
+A輪
+B輪
+種子輪
+Pre-Sale
+IDO
+ICO
+IEO
+融資
+投資
+估值
+Valuation
+
+# 技術相關
+開源
+Github
+Gitbook
+白皮書
+Whitepaper
+文檔
+Documentation
+API
+SDK

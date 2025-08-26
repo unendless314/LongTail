@@ -37,3 +37,16 @@ feature,low,maintenance,0.4,Feature updates
 release,low,maintenance,0.5,General releases
 version,low,maintenance,0.3,Version updates
 announcement,low,announcement,0.4,General announcements
+token sale,high,sale_event,1.0,Sale event indicator
+public sale,high,sale_event,1.0,Public sale announcement
+presale,high,sale_event,1.0,Presale event
+pre-sale,high,sale_event,1.0,Pre-sale variant
+node sale,high,sale_event,1.0,Node sale event
+sale is live,high,sale_event,1.0,Sale status live
+sale starts,high,sale_event,1.0,Sale start announcement
+TGE,high,token_event,1.0,Token generation event
+token generation event,high,token_event,1.0,Token generation full phrase
+listing,high,exchange_event,1.0,Exchange listing
+listed,high,exchange_event,1.0,Listed status
+exchange listing,high,exchange_event,1.0,Exchange listing announcement
+token listing,high,exchange_event,1.0,Token listing event

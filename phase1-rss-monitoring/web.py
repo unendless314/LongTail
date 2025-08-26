@@ -256,6 +256,322 @@ def api_stats():
     conn.close()
     return jsonify(stats)
 
+@app.route('/articles')
+def articles():
+    """文章列表頁 - 按發布日期降序排列"""
+    # 獲取查詢參數
+    sort_by = request.args.get('sort', 'published')  # published, found_at, title
+    order = request.args.get('order', 'desc')  # desc, asc
+    source_id = request.args.get('source', '')
+    date_filter = request.args.get('date', '')  # today, week, month
+    
+    try:
+        page = max(1, int(request.args.get('page', 1)))
+    except (ValueError, TypeError):
+        page = 1
+    per_page = 50
+    
+    # 參數驗證
+    if sort_by not in ['published', 'found_at', 'title']:
+        sort_by = 'published'
+    if order not in ['desc', 'asc']:
+        order = 'desc'
+    
+    conn = get_db_connection()
+    
+    # 構建查詢條件
+    where_conditions = []
+    params = []
+    
+    if source_id and source_id.isdigit():
+        where_conditions.append("a.source_id = ?")
+        params.append(int(source_id))
+    
+    if date_filter:
+        if date_filter == 'today':
+            where_conditions.append("DATE(a.found_at) = DATE('now')")
+        elif date_filter == 'week':
+            where_conditions.append("a.found_at >= datetime('now', '-7 days')")
+        elif date_filter == 'month':
+            where_conditions.append("a.found_at >= datetime('now', '-30 days')")
+    
+    where_clause = "WHERE " + " AND ".join(where_conditions) if where_conditions else ""
+    
+    # 處理排序
+    sort_column = {
+        'published': 'COALESCE(a.published, a.found_at)',
+        'found_at': 'a.found_at', 
+        'title': 'a.title'
+    }[sort_by]
+    
+    # 查詢文章
+    query = f'''
+        SELECT 
+            a.id,
+            a.title,
+            a.url,
+            a.published,
+            a.found_at,
+            s.title as source_title,
+            s.id as source_id,
+            p.project_name,
+            p.confidence
+        FROM articles a
+        JOIN sources s ON a.source_id = s.id
+        LEFT JOIN potential_projects p ON p.article_id = a.id
+        {where_clause}
+        ORDER BY {sort_column} {order.upper()}
+        LIMIT ? OFFSET ?
+    '''
+    
+    params.extend([per_page, (page - 1) * per_page])
+    articles = conn.execute(query, params).fetchall()
+    
+    # 計算總數
+    count_query = f'SELECT COUNT(*) FROM articles a JOIN sources s ON a.source_id = s.id {where_clause}'
+    total = conn.execute(count_query, params[:-2]).fetchone()[0]
+    total_pages = (total + per_page - 1) // per_page
+    
+    # 獲取來源列表用於篩選
+    sources = conn.execute('SELECT id, title FROM sources ORDER BY title').fetchall()
+    
+    conn.close()
+    
+    return render_template('articles.html',
+                         articles=articles,
+                         sources=sources,
+                         current_page=page,
+                         total_pages=total_pages,
+                         total=total,
+                         sort_by=sort_by,
+                         order=order,
+                         source_id=source_id,
+                         date_filter=date_filter,
+                         format_datetime=format_datetime)
+
+@app.route('/export/daily')
+def export_daily():
+    """匯出當日新發現的項目為 CSV"""
+    import csv
+    import io
+    from flask import make_response
+    
+    conn = get_db_connection()
+    
+    # 獲取今日新發現的潛在項目
+    projects = conn.execute('''
+        SELECT 
+            p.id,
+            p.project_name,
+            p.confidence,
+            p.keywords_matched,
+            p.detected_at,
+            a.title as article_title,
+            a.url as article_url,
+            a.published,
+            a.found_at,
+            s.title as source_title
+        FROM potential_projects p
+        JOIN articles a ON p.article_id = a.id
+        JOIN sources s ON a.source_id = s.id
+        WHERE DATE(p.detected_at) = DATE('now')
+        ORDER BY p.detected_at DESC
+    ''').fetchall()
+    
+    conn.close()
+    
+    # 創建 CSV
+    output = io.StringIO()
+    writer = csv.writer(output)
+    
+    # 寫入標題行
+    writer.writerow([
+        'ID', '項目名稱', '信心度', '關鍵詞', '發現時間',
+        '文章標題', '文章URL', '發布時間', '來源'
+    ])
+    
+    # 寫入數據
+    for project in projects:
+        writer.writerow([
+            project['id'],
+            project['project_name'] or 'Unknown',
+            project['confidence'],
+            project['keywords_matched'],
+            format_datetime(project['detected_at']),
+            project['article_title'],
+            project['article_url'],
+            format_datetime(project['published']),
+            project['source_title']
+        ])
+    
+    # 創建響應
+    response = make_response(output.getvalue())
+    response.headers['Content-Type'] = 'text/csv; charset=utf-8'
+    
+    today = datetime.now().strftime('%Y-%m-%d')
+    filename = f'daily_projects_{today}.csv'
+    response.headers['Content-Disposition'] = f'attachment; filename="{filename}"'
+    
+    return response
+
+@app.route('/health')
+def health_dashboard():
+    """系統健康狀態面板"""
+    conn = get_db_connection()
+    
+    # 基本源統計
+    source_stats = conn.execute('''
+        SELECT 
+            COUNT(*) as total_sources,
+            SUM(CASE WHEN disabled = 1 THEN 1 ELSE 0 END) as disabled_sources,
+            SUM(CASE WHEN disabled = 0 THEN 1 ELSE 0 END) as active_sources
+        FROM sources
+    ''').fetchone()
+    
+    # 最近運行統計
+    recent_runs = conn.execute('''
+        SELECT 
+            id,
+            datetime(started_at) as started_at,
+            datetime(finished_at) as finished_at,
+            total_sources,
+            processed_sources,
+            new_articles,
+            ok,
+            errors,
+            CASE 
+                WHEN finished_at IS NULL THEN '運行中'
+                ELSE printf('%.1f', (julianday(finished_at) - julianday(started_at)) * 24 * 60)
+            END as duration_minutes
+        FROM run_history 
+        ORDER BY id DESC 
+        LIMIT 10
+    ''').fetchall()
+    
+    # 今日統計
+    today_stats = conn.execute('''
+        SELECT 
+            COUNT(*) as articles_found,
+            COUNT(DISTINCT a.source_id) as active_sources_today
+        FROM articles a
+        WHERE DATE(a.found_at) = DATE('now')
+    ''').fetchone()
+    
+    # 獲取健康度統計
+    if recent_runs:
+        latest_run_id = recent_runs[0]['id']
+        health_breakdown = conn.execute('''
+            SELECT 
+                outcome,
+                COUNT(*) as count,
+                ROUND(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM fetch_logs WHERE run_id = ?), 1) as percentage
+            FROM fetch_logs 
+            WHERE run_id = ?
+            GROUP BY outcome
+            ORDER BY count DESC
+        ''', (latest_run_id, latest_run_id)).fetchall()
+    else:
+        health_breakdown = []
+    
+    # 問題源列表（最近被禁用的）
+    disabled_sources = conn.execute('''
+        SELECT 
+            s.id,
+            s.title,
+            s.url,
+            datetime(s.last_checked) as last_checked,
+            'disabled' as status
+        FROM sources s
+        WHERE s.disabled = 1
+        ORDER BY s.last_checked DESC
+        LIMIT 20
+    ''').fetchall()
+    
+    # 最近的錯誤源（從最新運行）
+    if recent_runs:
+        error_sources = conn.execute('''
+            SELECT 
+                s.id,
+                s.title,
+                s.url,
+                fl.outcome,
+                datetime(s.last_checked) as last_checked
+            FROM fetch_logs fl
+            JOIN sources s ON s.id = fl.source_id
+            WHERE fl.run_id = ? AND fl.outcome = 'error'
+            ORDER BY s.last_checked DESC
+            LIMIT 10
+        ''', (latest_run_id,)).fetchall()
+    else:
+        error_sources = []
+    
+    # 高效源統計（最多新文章）
+    productive_sources = conn.execute('''
+        SELECT 
+            s.title,
+            COUNT(a.id) as articles_today,
+            datetime(s.last_checked) as last_checked
+        FROM sources s
+        LEFT JOIN articles a ON s.id = a.source_id AND DATE(a.found_at) = DATE('now')
+        WHERE s.disabled = 0
+        GROUP BY s.id, s.title
+        HAVING articles_today > 0
+        ORDER BY articles_today DESC
+        LIMIT 10
+    ''').fetchall()
+    
+    conn.close()
+    
+    return render_template('health_dashboard.html',
+                         source_stats=source_stats,
+                         recent_runs=recent_runs,
+                         today_stats=today_stats,
+                         health_breakdown=health_breakdown,
+                         disabled_sources=disabled_sources,
+                         error_sources=error_sources,
+                         productive_sources=productive_sources,
+                         format_datetime=format_datetime)
+
+@app.route('/health/enable/<int:source_id>')
+def enable_source(source_id):
+    """重新啟用指定的RSS源"""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    try:
+        cursor.execute('UPDATE sources SET disabled = 0 WHERE id = ?', (source_id,))
+        conn.commit()
+        
+        # 獲取源標題用於反饋
+        source = cursor.execute('SELECT title FROM sources WHERE id = ?', (source_id,)).fetchone()
+        source_title = source['title'] if source else f'ID {source_id}'
+        
+        conn.close()
+        return jsonify({'success': True, 'message': f'已重新啟用源: {source_title}'})
+    except Exception as e:
+        conn.close()
+        return jsonify({'success': False, 'message': f'啟用失敗: {str(e)}'})
+
+@app.route('/health/disable/<int:source_id>')  
+def disable_source(source_id):
+    """禁用指定的RSS源"""
+    conn = get_db_connection()
+    cursor = conn.cursor()
+    
+    try:
+        # 獲取源標題
+        source = cursor.execute('SELECT title FROM sources WHERE id = ?', (source_id,)).fetchone()
+        source_title = source['title'] if source else f'ID {source_id}'
+        
+        cursor.execute('UPDATE sources SET disabled = 1 WHERE id = ?', (source_id,))
+        conn.commit()
+        conn.close()
+        
+        return jsonify({'success': True, 'message': f'已禁用源: {source_title}'})
+    except Exception as e:
+        conn.close()
+        return jsonify({'success': False, 'message': f'禁用失敗: {str(e)}'})
+
 @app.route('/project/<int:project_id>')
 def project_detail(project_id):
     """項目詳情頁"""
