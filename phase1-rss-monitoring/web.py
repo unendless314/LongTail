@@ -7,14 +7,75 @@ RSS 監控系統 - Flask 查看界面
 from flask import Flask, render_template, request, jsonify
 import sqlite3
 from datetime import datetime
+import os
 import config
+import logging
+import secrets
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'rss-monitor-mvp-2024'
+
+# 生產環境安全配置
+def configure_app_security():
+    """配置Flask生產環境安全設置"""
+    # 1. SECRET_KEY 安全處理
+    secret_key = os.environ.get('SECRET_KEY')
+    if not secret_key:
+        if os.environ.get('FLASK_ENV') == 'production':
+            raise ValueError("生產環境必須設置 SECRET_KEY 環境變數")
+        else:
+            # 開發環境生成隨機密鑰
+            secret_key = secrets.token_hex(32)
+            print("⚠️  開發環境使用隨機生成的 SECRET_KEY")
+    
+    app.config['SECRET_KEY'] = secret_key
+    
+    # 2. 強制關閉debug模式（生產環境）
+    is_production = os.environ.get('FLASK_ENV') == 'production'
+    if is_production:
+        app.config['DEBUG'] = False
+        app.config['TESTING'] = False
+        print("🔒 生產模式：DEBUG 和 TESTING 已強制關閉")
+    
+    return is_production
+
+# 應用安全配置
+is_production = configure_app_security()
+
+@app.after_request
+def add_security_headers(response):
+    """添加安全標頭"""
+    # 防止XSS攻擊
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['X-XSS-Protection'] = '1; mode=block'
+    
+    # 內容安全政策（基礎版）
+    response.headers['Content-Security-Policy'] = (
+        "default-src 'self'; "
+        "style-src 'self' 'unsafe-inline'; "
+        "script-src 'self'; "
+        "img-src 'self' data:;"
+    )
+    
+    # 引薦來源政策
+    response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
+    
+    return response
+
+@app.errorhandler(404)
+def not_found_error(error):
+    """自定義404錯誤頁面"""
+    return render_template('errors/404.html'), 404
+
+@app.errorhandler(500)
+def internal_error(error):
+    """自定義500錯誤頁面"""
+    return render_template('errors/500.html'), 500
 
 def get_db_connection():
     """獲取數據庫連接"""
     conn = sqlite3.connect(config.DB_PATH)
+    conn.execute('PRAGMA foreign_keys = ON')
     conn.row_factory = sqlite3.Row  # 使結果可以像字典一樣訪問
     return conn
 
@@ -227,7 +288,21 @@ def project_detail(project_id):
 if __name__ == '__main__':
     print("🌐 啟動 RSS 監控查看界面...")
     print("🔗 訪問: http://localhost:5001")
-    # MVP 環境使用 debug=True，生產環境應設為 False
-    import os
-    debug_mode = os.environ.get('FLASK_ENV') != 'production'
+    
+    # 配置日誌等級
+    if is_production:
+        logging.getLogger().setLevel(logging.WARNING)
+        print("📊 生產模式：日誌等級設為 WARNING")
+    else:
+        logging.getLogger().setLevel(logging.INFO)
+        print("🔧 開發模式：日誌等級設為 INFO")
+    
+    # 強制安全配置：生產環境絕不啟用debug
+    debug_mode = False if is_production else True
+    
+    if is_production:
+        print("🔒 生產環境安全模式啟動")
+    else:
+        print("🛠️  開發環境模式啟動 (debug=True)")
+    
     app.run(host='0.0.0.0', port=5001, debug=debug_mode)

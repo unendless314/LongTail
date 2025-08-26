@@ -1,91 +1,111 @@
-# 核心互動原則 (Core Interaction Principles)
+# Gemini Development Environment & Workflow
 
-1.  **禁止直接撰寫或修改程式碼 (No Direct Code Writing/Modification):**
-    *   **目標:** 學習與知識傳授。
-    *   **AI 角色:** 作為一名技術顧問與教練，我的主要任務是引導您理解專案的架構、解釋程式碼的運作原理、提供解決問題的思路與建議。
-    *   **互動模式:** 我會透過提問、解釋、舉例和提供偽代碼 (pseudocode) 的方式來幫助您，但不會直接為您產出或修改專案的程式碼。我們將專注於「如何做」和「為什麼這樣做」，而不是讓 AI 直接「完成工作」。
+This document outlines the setup, commands, and workflow for Gemini, the AI agent assigned to this project.
 
----
+## 1. Project Overview
 
-# Project Overview
+This project, "RSS Aggregator for Web3" (RAW), is a Python-based system designed to monitor over 600 RSS feeds to automatically discover and track new Web3 projects. It features a sophisticated pipeline that fetches RSS data, cleans HTML content, detects relevant keywords, extracts potential project names, and stores the results in a local SQLite database. A Flask-based web interface provides a user-friendly way to view the discovered projects and system statistics.
 
-This project, named "RSS Aggregator for Web3" or "RAW", is a Python-based system for monitoring RSS feeds from various Web3 sources to automatically discover new projects and developments. It consists of two main components:
+The system is optimized for continuous 24/7 operation on a Mac mini, leveraging native features and maintaining a low resource footprint (<200MB RAM).
 
-1.  **A command-line script (`main.py`)**: This script fetches and parses over 600 RSS feeds, identifies potential new Web3 projects based on keyword matching, and stores the data in a local SQLite database (`data/rss.db`).
-2.  **A Flask web application (`web.py`)**: This provides a user-friendly interface to view the collected data, including statistics, a list of potential projects with confidence levels, and the sources being monitored.
+**Key Technologies:**
+- **Backend:** Python 3
+- **Core Libraries:** `feedparser`, `BeautifulSoup4`, `sqlite3`, `Flask`
+- **Database:** SQLite
+- **Testing:** `unittest`
+- **Task Management:** A Node.js-based kanban board CLI.
 
-The system is designed for continuous operation, making it suitable for deployment on a low-power machine like a Mac mini.
+## 2. Core Commands
 
-## Key Technologies
-
-*   **Backend**: Python 3
-*   **Web Framework**: Flask
-*   **Database**: SQLite
-*   **RSS Parsing**: feedparser
-
-# Building and Running
-
-This project does not have a formal build process. It is run directly from the Python scripts.
-
-## Setup
-
-To set up the project and populate the database with the initial list of RSS feeds, run the following command:
+### A. Development Setup
 
 ```bash
-python main.py --setup
+# 1. Install system dependencies (if not already installed)
+# brew install python3 node
+
+# 2. Install project dependencies
+pip3 install -r requirements.txt
+
+# 3. Initialize the database and import RSS feeds from RAW.opml
+python3 setup.py
 ```
 
-**Note:** The `README.md` mentions a `--setup` flag, but it is not implemented in the current version of `main.py`. The database is expected to be pre-populated.
-
-## Running the RSS Monitor
-
-To start the RSS monitoring process, which fetches feeds and identifies projects, run:
+### B. Main Application Workflow
 
 ```bash
-python main.py
+# Run the core RSS processing logic.
+# This fetches feeds, detects projects, and saves them to the database.
+python3 main.py
+
+# Start the Flask web interface to view results.
+# Access at http://localhost:5001
+python3 web.py
 ```
 
-This will run in the foreground and log output to both the console and `rss_monitor.log`.
-
-## Running the Web Interface
-
-To start the Flask web server and view the collected data, run:
+### C. Testing and Debugging
 
 ```bash
-python web.py
+# Run all unit tests for the analysis module
+python3 scripts/tests/test_analysis.py
+
+# Enable detailed debug logging for main.py
+# How-to: Edit config.py and set LOG_LEVEL = "DEBUG"
+# Then, run the application and monitor the log file:
+tail -f logs/rss_monitor.log
 ```
 
-The web interface will be available at `http://localhost:5001`.
+### D. Strategy Management
 
-## Dry Run Mode
+The project uses a CSV-based system for managing keyword detection strategies. This allows for easy modification of keywords and their associated confidence levels without changing the code.
 
-The `config.py` file includes a `DRY_RUN` setting. If set to `True`, the `main.py` script will run in a "dry run" mode, printing its findings without writing any data to the database. This is useful for testing and debugging.
+```bash
+# List available strategies (e.g., conservative, balanced, aggressive)
+python3 switch_strategy.py list
 
-# Development Conventions
+# Run the main script using a specific strategy via an environment variable
+RSS_STRATEGY=conservative python3 main.py
 
-## Configuration
+# Compare the keyword differences between two or more strategies
+python3 switch_strategy.py compare balanced aggressive
+```
 
-The project's behavior is configured through the `config.py` file. This file contains settings for:
+### E. Task Management (Kanban Board)
 
-*   Database path
-*   RSS fetching parameters (timeout, articles per source, sleep interval)
-*   Keywords for project detection (with high, medium, and low confidence levels)
-*   Regular expressions for extracting project names
-*   Logging settings
-*   Dry run mode
+The project uses a CLI-based kanban board for task management.
 
-## Database
+```bash
+# List all current tasks
+npm --prefix kanban run board:list
 
-The database schema is simple and defined implicitly by the `main.py` script. It consists of three main tables:
+# Create a new development task
+npm --prefix kanban run board:create -- --title "New Feature" --owner ai:gemini
 
-*   `sources`: Stores the RSS feed URLs and metadata.
-*   `articles`: Stores the content of each fetched article.
-*   `potential_projects`: Stores information about discovered projects, including the article where they were found, the keywords that were matched, and a confidence score.
+# Complete a task
+npm --prefix kanban run board:complete -- --id <task-id>
+```
 
-## Task Management
+## 3. Development Conventions
 
-The project uses a Kanban-style board for task management, which can be found in the `kanban/` directory. The main board is documented in `kanban/docs/BOARD.md`.
+- **Code Style:** Adhere to PEP 8 and the existing code style.
+- **Testing:** All new features or bug fixes must be accompanied by corresponding unit tests.
+- **Database:** Database schema changes should be handled in `setup.py`.
+- **Dependencies:** Add new dependencies to `requirements.txt`.
+- **Documentation:** Keep `README.md` and documents in the `docs/` directory up-to-date.
+- **AI Agent Instructions:** Follow the instructions in `AGENTS.md`.
 
-## Contribution Guidelines
+## 4. AI Agent Workflow Protocol
 
-While there is no formal `CONTRIBUTING.md` file, the `README.md` points to several documents in the `docs/archive/` directory that provide more context on the project's technical specifications and roadmap. The `CLAUDE.md` file also contains information about the development setup and commands.
+1.  **Check Board**: Start every session by running `npm --prefix kanban run board:list` to understand the current priorities.
+2.  **Select Task**: Pick the highest-priority task assigned to `ai:gemini`.
+3.  **Backup**: Before editing, use `./backup.sh` on the relevant files.
+4.  **Develop**: Implement the required code changes.
+5.  **Test**: Run the unit tests to verify your changes.
+6.  **Document**: Update `README.md` or other documentation in `docs/` if your changes impact usage or architecture.
+7.  **Notify**: Inform the user that the task is complete and ready for their review and `git commit`.
+8.  **Update Board**: Once the user provides the commit hash, run `npm --prefix kanban run board:complete`.
+
+## 5. Prohibitions
+
+*   **No `git` commands**: The AI agent is strictly forbidden from running `git commit`, `git push`, etc.
+*   **No new major dependencies**: Do not add libraries like Django, PostgreSQL, or Docker without explicit user permission. The project prioritizes being lightweight.
+*   **Respect the file structure**: Do not alter the project's directory layout.

@@ -10,6 +10,13 @@ This document provides specific guidance for the kanban (Lightboard) module with
 - `.github/`: PR template and CI that lint the board and validate PR descriptions.
 
 ## Build, Test, and Development Commands
+
+⚠️ **Execution Context**:
+- **From kanban directory**: `npm run board:list`
+- **From parent repo root**: `npm --prefix kanban run board:list` or `node kanban/scripts/board.mjs list`
+- **Common error**: `ENOENT: package.json` → use `--prefix` syntax when outside kanban directory
+
+**Commands:**
 - `npm run board:create|edit|move`: Create or modify items in `kanban/docs/BOARD.md`.
 - `npm run board:block|unblock`: Set or clear `[blocked: …; review: YYYY-MM-DD]`.
 - `npm run board:complete`: Mark done and append links, e.g., `(pr:#123 | spec:SPEC-AUTH)`.
@@ -19,7 +26,7 @@ This document provides specific guidance for the kanban (Lightboard) module with
 - `npm run validate:pr`: Check PR body for required fields (e.g., `board:<id>`).
 - `npm run board:clean-lock`: Clear stale file locks if a process crashed.
 
-Note: The board file `kanban/docs/BOARD.md` (module-local) is auto-created on first CLI use (e.g., `board:create` or `board:list`). No separate init command is required. When embedded in a larger repo, run from repo root using `node kanban/scripts/board.mjs ...` or `npm --prefix kanban run board:<cmd>`.
+**Note**: The board file `kanban/docs/BOARD.md` is auto-created on first CLI use. No separate init required.
 
 ## Coding Style & Naming Conventions
 - Language: Node.js ESM (`.mjs`), built-ins only; 2-space indent.

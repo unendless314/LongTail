@@ -58,7 +58,7 @@
                 </div>
                 <div class="project-meta">
                     發現時間: {{ format_datetime(project.detected_at) }} | 
-                    來源: <a href="{{ project.article_url }}" target="_blank" class="project-source">{{ project.source_title }}</a>
+                    來源: <a href="{{ project.article_url }}" target="_blank" rel="noopener noreferrer" class="project-source">{{ project.source_title }}</a>
                 </div>
                 <div style="margin-top: 0.5rem;">
                     <span class="project-keywords">關鍵字: {{ project.keywords_matched }}</span>
@@ -95,7 +95,7 @@
         </div>
         <div>
             <h3>數據統計</h3>
-            <p><a href="/api/stats" target="_blank" style="color: #3498db;">JSON API</a></p>
+            <p><a href="/api/stats" target="_blank" rel="noopener noreferrer" style="color: #3498db;">JSON API</a></p>
         </div>
     </div>
 </div>

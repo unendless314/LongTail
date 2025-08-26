@@ -6,6 +6,7 @@
 
 import sys
 import os
+import subprocess
 from pathlib import Path
 import config
 
@@ -131,7 +132,20 @@ def main():
         importlib.reload(config)
         
         # 執行單元測試
-        os.system("python3 test_analysis.py")
+        try:
+            result = subprocess.run(["python3", "test_analysis.py"], 
+                                    capture_output=True, text=True, timeout=60)
+            print(result.stdout)
+            if result.stderr:
+                print("警告:", result.stderr)
+            if result.returncode != 0:
+                print(f"❌ 測試失敗，返回碼: {result.returncode}")
+        except subprocess.TimeoutExpired:
+            print("❌ 測試超時（60秒）")
+        except FileNotFoundError:
+            print("❌ 找不到 python3 或 test_analysis.py")
+        except Exception as e:
+            print(f"❌ 執行測試時發生錯誤: {e}")
     
     else:
         print(f"❌ 未知命令: {command}")

@@ -14,7 +14,12 @@
 ## 快速上手
 1) 安裝需求：Node.js 18+。
 2) 初始化：不需額外指令。任何 CLI（如 `board:create` 或 `board:list`）會在缺少 `kanban/docs/BOARD.md` 時自動建立初始看板。
-   - 注意：若設定相對路徑覆寫（例如 `BOARD_PATH=docs/BOARD.md`），將被視為「相對模組資料夾」而非相對 CWD；若要寫到模組外，請使用絕對路徑。
+
+⚠️ **重要：執行位置**
+- **在 kanban 目錄內執行**：`npm run board:list`
+- **在父倉庫根目錄執行**：`npm --prefix kanban run board:list` 或 `node kanban/scripts/board.mjs list`
+- **常見錯誤**：如果在根目錄執行 `npm run board:list` 出現 `ENOENT: package.json`，請使用上述 `--prefix` 語法
+
 3) 常用指令（皆以 `npm run` 執行；參數在 `--` 之後）：
 ```bash
 npm run board:create  -- --title "修正登入錯誤" --owner ai:your-ai [--due 2025-08-20]
@@ -38,6 +43,33 @@ npm run board:clean-lock
   - TODO：`- [ ] <id> — <title> (owner: ...) [due: YYYY-MM-DD]`
   - BLOCKED：`- [ ] ... [blocked: <reason>; review: YYYY-MM-DD]`
   - DONE：`- [x] ... [completed: YYYY-MM-DD] (pr|commit|spec|prd: ...)`
+
+## 🏷️ Tag 語法擴展（零程式碼變動）
+
+**支援層級化任務管理：**
+- `[EPIC]` - 大方向里程碑（月級別）
+- `[STORY]` - 功能塊（週級別）
+- `[TASK]` - 具體工作（日級別）
+- `[BUG]` - 問題修復
+- `[DOC]` - 文檔更新
+
+**使用範例：**
+```bash
+# Epic 層級（大方向）
+npm run board:create -- --title "[EPIC]Phase1-CSV評估框架" --owner ai:claude --due 2024-09-30
+
+# Story 層級（功能塊）
+npm run board:create -- --title "[STORY]建立基準數據集" --owner ai:claude --due 2024-09-05
+
+# Task 層級（具體工作）
+npm run board:create -- --title "[TASK]收集測試文章" --owner ai:claude --due 2024-09-03
+```
+
+**過濾查看：**
+```bash
+npm run board:list | grep "\[EPIC\]"    # 只看大方向
+npm run board:list | grep "\[TASK\]"    # 只看具體任務
+```
 
 **注意**: 本项目版本支持中文标题和slug，如 `20250824-分析raw-opml档案结构` 是有效ID格式。
 

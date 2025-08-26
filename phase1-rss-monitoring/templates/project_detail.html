@@ -52,7 +52,7 @@
     <div style="margin-bottom: 1.5rem;">
         <h3 style="color: #2c3e50; margin-bottom: 0.5rem;">文章標題</h3>
         <p style="font-size: 1.1rem; line-height: 1.5; color: #34495e;">
-            <a href="{{ project.article_url }}" target="_blank" style="color: #3498db; text-decoration: none;">
+            <a href="{{ project.article_url }}" target="_blank" rel="noopener noreferrer" style="color: #3498db; text-decoration: none;">
                 {{ project.article_title }}
                 <span style="font-size: 0.8rem; color: #7f8c8d;">↗</span>
             </a>
@@ -64,7 +64,7 @@
         <p style="color: #7f8c8d;">
             <strong>{{ project.source_title }}</strong>
             <br>
-            <a href="{{ project.source_url }}" target="_blank" style="color: #3498db; font-size: 0.9rem;">
+            <a href="{{ project.source_url }}" target="_blank" rel="noopener noreferrer" style="color: #3498db; font-size: 0.9rem;">
                 {{ project.source_url }}
             </a>
         </p>
@@ -79,7 +79,7 @@
             </p>
         </div>
         <div style="margin-top: 0.5rem; text-align: right;">
-            <a href="{{ project.article_url }}" target="_blank" style="color: #3498db; font-size: 0.9rem;">
+            <a href="{{ project.article_url }}" target="_blank" rel="noopener noreferrer" style="color: #3498db; font-size: 0.9rem;">
                 閱讀完整文章 →
             </a>
         </div>
@@ -143,16 +143,16 @@
 <div class="card">
     <h2>⚡ 快速操作</h2>
     <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
-        <a href="{{ project.article_url }}" target="_blank" class="btn">
+        <a href="{{ project.article_url }}" target="_blank" rel="noopener noreferrer" class="btn">
             📰 閱讀原文
         </a>
-        <a href="{{ project.source_url }}" target="_blank" class="btn" style="background: #27ae60;">
+        <a href="{{ project.source_url }}" target="_blank" rel="noopener noreferrer" class="btn" style="background: #27ae60;">
             📡 訪問 RSS 源
         </a>
         <a href="/projects?confidence={{ project.confidence }}" class="btn" style="background: #f39c12;">
             🔍 查看相似置信度項目
         </a>
-        <button onclick="copyToClipboard('{{ project.article_url }}')" class="btn" style="background: #9b59b6;">
+        <button onclick="copyToClipboard()" class="btn" style="background: #9b59b6;" data-url="{{ project.article_url|e }}">
             📋 複製文章連結
         </button>
     </div>
@@ -166,7 +166,11 @@
 </div>
 
 <script>
-function copyToClipboard(text) {
+function copyToClipboard() {
+    // 從 button 的 data 屬性獲取 URL，避免直接嵌入
+    const button = event.target;
+    const text = button.getAttribute('data-url');
+    
     navigator.clipboard.writeText(text).then(function() {
         alert('連結已複製到剪貼簿！');
     }, function(err) {
@@ -187,8 +191,13 @@ document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         window.location.href = '/projects';
     } else if (e.key === 'Enter' || e.key === ' ') {
-        window.open('{{ project.article_url }}', '_blank');
+        // 從隱藏的 data 屬性獲取 URL，避免直接嵌入 JS
+        const articleUrl = document.querySelector('[data-article-url]').getAttribute('data-article-url');
+        window.open(articleUrl, '_blank');
     }
 });
 </script>
+
+<!-- 隱藏的數據容器，用於安全傳遞數據到 JavaScript -->
+<div data-article-url="{{ project.article_url|e }}" style="display: none;"></div>
 {% endblock %}

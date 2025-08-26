@@ -14,20 +14,62 @@ RSS is a standard for contents feeds. Any website supporting this standard can b
 
 ![](./img/whatRSS.png)
 
-## Two Ways to Use 🥩 RAW
+## 🚀 Quick Start (5-Minute Setup)
 
-### Option 1: Traditional RSS Reader (Original Method)
+### Option 1: Automated Project Discovery (Recommended)
+Perfect for Mac mini 24/7 operation:
+
+```bash
+# 1. Install dependencies
+pip3 install -r requirements.txt
+
+# 2. Initialize system (one-time setup)
+python3 setup.py      # Auto-imports 600+ feeds
+
+# 3. Start monitoring
+python3 main.py       # Detect new Web3 projects
+python3 web.py        # Start web interface
+
+# 4. View results
+open http://localhost:5001
+```
+
+**✅ Current Status**: MVP v2.0 completed - 191 potential projects discovered
+
+### Option 2: Traditional RSS Reader
 1. [Download](https://github.com/chainfeeds/RSSAggregatorforWeb3/releases/latest/download/RAW.opml) the latest RAW.opml file
 2. Choose your RSS reader ([NetNewsWire](https://netnewswire.com) recommended - free & open source)
 3. Import OPML to your app/service
 4. Manual reading and discovery
 
-### Option 2: Automated Project Discovery (New!)
-Perfect for Mac mini 24/7 operation:
-1. **Setup**: `python main.py --setup` (auto-imports 600+ feeds)
-2. **Monitor**: System runs continuously, detecting new Web3 projects
-3. **Review**: Check daily reports in `output/daily_findings.json`
-4. **Maintain**: <30 minutes/day maintenance
+## 🆕 New Features (v2.0)
+
+### HTML Content Optimization
+- **Issue**: RSS feeds contain HTML tags that interfere with keyword detection
+- **Solution**: BeautifulSoup4 intelligent cleaning, pure text analysis
+- **Impact**: 30%+ improvement in project name extraction accuracy
+
+### CSV Strategy System
+```bash
+# List available strategies
+python3 switch_strategy.py list
+
+# Switch to conservative strategy
+RSS_STRATEGY=conservative python3 main.py
+
+# Compare strategies
+python3 switch_strategy.py compare balanced aggressive
+```
+
+### Testing & Debug
+```bash
+# Run unit tests
+python3 scripts/tests/test_analysis.py
+
+# Enable debug logging (edit config.py: LOG_LEVEL = "DEBUG")
+python3 main.py
+tail -f logs/rss_monitor.log
+```
 
 **Mac Mini Advantages:**
 - 🔄 24/7 automated monitoring
@@ -96,13 +138,23 @@ You can find the full list [here](Full_List). Breakdown:
 - All-in-one Feed by [@RoCry](https://twitter.com/RoCry/status/1528045325969424384): https://github.com/roallop/feedcooker/releases/tag/latest
 - Telegram Channel by [@Tweet_TgBot](https://twitter.com/Tweet_TgBot/status/1528411501127954432): [t.me/web3_rss](t.me/web3_rss)
 
+## 🚨 Troubleshooting
+
+**Q: Web interface can't access?**  
+A: Port changed from 5000 → 5001 (avoid macOS AirPlay conflicts)
+
+**Q: Inaccurate detection results?**  
+A: Run `python3 scripts/tests/test_analysis.py` to verify logic
+
+**Q: Want to see HTML cleaning effects?**  
+A: Set DEBUG mode, check `logs/rss_monitor.log`
+
 ## Development Documentation
 
 For developers implementing the automated system:
-- **[CLAUDE.md](CLAUDE.md)** - Development setup and commands
-- **[MVP_SPEC.md](MVP_SPEC.md)** - Simple "kite" version design (START HERE)
-- **[Task Board](kanban/docs/BOARD.md)** - Active development tasks and progress
-- **[Archive Docs](docs/archive/)** - Future reference (TECHNICAL_SPEC, INTEGRATION, etc.)
+- **[CLAUDE.md](CLAUDE.md)** - Complete development setup and commands
+- **[Task Board](kanban/docs/BOARD.md)** - Active development tasks and progress  
+- **[Archive Docs](docs/archive/)** - Future reference documents
 
 ## Other Web3 related Feeds:
 - 900+ Mirror Author by [@zlexdl](https://twitter.com/zlexdl/status/1526945751573536771): https://github.com/zlexdl/mirror

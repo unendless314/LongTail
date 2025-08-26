@@ -42,7 +42,7 @@
                 </div>
                 
                 <div style="margin: 0.5rem 0;">
-                    來源: <a href="{{ project.article_url }}" target="_blank" class="project-source">{{ project.source_title }}</a>
+                    來源: <a href="{{ project.article_url }}" target="_blank" rel="noopener noreferrer" class="project-source">{{ project.source_title }}</a>
                 </div>
                 
                 <div style="margin-top: 0.5rem;">
@@ -113,10 +113,14 @@
 <script>
 // 鍵盤導航
 document.addEventListener('keydown', function(e) {
-    if (e.key === 'ArrowLeft' && {{ current_page }} > 1) {
-        window.location.href = '?page={{ current_page - 1 }}&confidence={{ confidence }}';
-    } else if (e.key === 'ArrowRight' && {{ current_page }} < {{ total_pages }}) {
-        window.location.href = '?page={{ current_page + 1 }}&confidence={{ confidence }}';
+    const currentPage = parseInt('{{ current_page }}');
+    const totalPages = parseInt('{{ total_pages }}');
+    const confidence = '{{ confidence|e }}';
+    
+    if (e.key === 'ArrowLeft' && currentPage > 1) {
+        window.location.href = '?page=' + (currentPage - 1) + '&confidence=' + encodeURIComponent(confidence);
+    } else if (e.key === 'ArrowRight' && currentPage < totalPages) {
+        window.location.href = '?page=' + (currentPage + 1) + '&confidence=' + encodeURIComponent(confidence);
     }
 });
 </script>

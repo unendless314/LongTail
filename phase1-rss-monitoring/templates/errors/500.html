@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+
+{% block title %}500 - 服務器錯誤 | RSS 監控系統{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center; margin-top: 4rem;">
+    <div style="font-size: 4rem; color: #e74c3c; margin-bottom: 1rem;">⚠️</div>
+    <h2 style="font-size: 2rem; margin-bottom: 1rem;">服務器內部錯誤</h2>
+    <p style="color: #7f8c8d; margin-bottom: 2rem; font-size: 1.1rem;">
+        抱歉，服務器遇到了一個內部錯誤，無法完成您的請求。
+    </p>
+    <div>
+        <a href="/" class="btn" style="margin-right: 1rem;">🏠 回到首頁</a>
+        <a href="javascript:history.back()" class="btn">⬅️ 返回上頁</a>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <h3>🔧 故障排除建議：</h3>
+    <ul style="margin-left: 1.5rem; margin-top: 1rem;">
+        <li style="margin-bottom: 0.5rem;">請稍等片刻後重新嘗試</li>
+        <li style="margin-bottom: 0.5rem;">檢查網絡連接是否正常</li>
+        <li style="margin-bottom: 0.5rem;">如果問題持續存在，請聯繫系統管理員</li>
+    </ul>
+</div>
+
+<div class="card" style="margin-top: 1rem;">
+    <h3>📞 技術支持：</h3>
+    <p style="color: #7f8c8d; margin-top: 0.5rem;">
+        如果您繼續遇到此問題，請記錄錯誤發生的時間和您正在執行的操作，
+        並將此信息提供給技術支持團隊。
+    </p>
+</div>
+{% endblock %}

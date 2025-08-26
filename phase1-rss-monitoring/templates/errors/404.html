@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}404 - 頁面未找到 | RSS 監控系統{% endblock %}
+
+{% block content %}
+<div class="card" style="text-align: center; margin-top: 4rem;">
+    <div style="font-size: 4rem; color: #e74c3c; margin-bottom: 1rem;">🔍</div>
+    <h2 style="font-size: 2rem; margin-bottom: 1rem;">找不到頁面</h2>
+    <p style="color: #7f8c8d; margin-bottom: 2rem; font-size: 1.1rem;">
+        抱歉，您訪問的頁面不存在或已被移除。
+    </p>
+    <div>
+        <a href="/" class="btn" style="margin-right: 1rem;">🏠 回到首頁</a>
+        <a href="/projects" class="btn">📊 查看項目</a>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <h3>💡 您可能在尋找：</h3>
+    <ul style="margin-left: 1.5rem; margin-top: 1rem;">
+        <li style="margin-bottom: 0.5rem;"><a href="/" style="color: #3498db; text-decoration: none;">首頁統計</a> - 查看系統整體統計數據</li>
+        <li style="margin-bottom: 0.5rem;"><a href="/projects" style="color: #3498db; text-decoration: none;">潛在項目</a> - 瀏覽發現的加密貨幣項目</li>
+        <li style="margin-bottom: 0.5rem;"><a href="/sources" style="color: #3498db; text-decoration: none;">RSS 源</a> - 管理監控的RSS訂閱源</li>
+    </ul>
+</div>
+{% endblock %}
