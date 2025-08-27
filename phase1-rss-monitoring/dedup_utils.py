@@ -98,7 +98,7 @@ class ContentDeduplicator:
         return normalized.lower()  # 忽略大小寫
     
     def check_duplication(self, title: str, url: str, content: str, 
-                         entry: Dict = None) -> DeduplicationResult:
+                         entry: Optional[Dict[str, Any]] = None) -> DeduplicationResult:
         """
         執行多層級去重檢查
         
@@ -198,7 +198,7 @@ class ContentDeduplicator:
     def save_article_with_dedup_info(self, conn: sqlite3.Connection,
                                    source_id: int, title: str, url: str, 
                                    content: str, published: str,
-                                   entry: Dict = None) -> Tuple[bool, Optional[int], str]:
+                                   entry: Optional[Dict[str, Any]] = None) -> Tuple[bool, Optional[int], str]:
         """
         保存文章並包含去重信息
         
@@ -266,7 +266,7 @@ class ContentDeduplicator:
         
         return stats
     
-    def reset_stats(self):
+    def reset_stats(self) -> None:
         """重置統計計數器"""
         self._stats = {
             'total_checked': 0,
@@ -329,7 +329,7 @@ def get_deduplication_statistics() -> Dict[str, Any]:
     finally:
         conn.close()
 
-def print_deduplication_report():
+def print_deduplication_report() -> None:
     """打印去重統計報告"""
     stats = get_deduplication_statistics()
     

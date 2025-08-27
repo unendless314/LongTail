@@ -86,7 +86,13 @@
                 {% elif item.outcome == 'not_modified' %}
                     <span style="color: #3498db;">⚡ 未修改</span>
                 {% elif item.outcome == 'error' %}
-                    <span style="color: #e74c3c;">❌ 錯誤</span>
+                    <span style="color: #e74c3c;">❌ 一般錯誤</span>
+                {% elif item.outcome == 'error_temp' %}
+                    <span style="color: #f39c12;">⏳ 臨時錯誤</span>
+                {% elif item.outcome == 'error_perm' %}
+                    <span style="color: #c0392b;">🚫 永久錯誤</span>
+                {% elif item.outcome == 'error_auth' %}
+                    <span style="color: #9b59b6;">🔐 認證錯誤</span>
                 {% else %}
                     <span>{{ item.outcome }}</span>
                 {% endif %}
@@ -97,7 +103,7 @@
             </div>
             <div class="health-bar">
                 <div class="health-fill" style="width: {{ item.percentage }}%; 
-                    background: {% if item.outcome == 'success' %}#27ae60{% elif item.outcome == 'error' %}#e74c3c{% else %}#3498db{% endif %};"></div>
+                    background: {% if item.outcome == 'success' %}#27ae60{% elif item.outcome == 'error' %}#e74c3c{% elif item.outcome == 'error_temp' %}#f39c12{% elif item.outcome == 'error_perm' %}#c0392b{% elif item.outcome == 'error_auth' %}#9b59b6{% else %}#3498db{% endif %};"></div>
             </div>
         </div>
         {% endfor %}

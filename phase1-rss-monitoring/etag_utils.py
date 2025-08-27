@@ -24,13 +24,15 @@ class ETagFetchResult:
                  etag: Optional[str] = None,
                  last_modified: Optional[str] = None,
                  status_code: int = 200,
-                 bytes_saved: int = 0):
+                 bytes_saved: int = 0,
+                 error_details: Optional[Exception] = None):
         self.feed_data = feed_data
         self.was_modified = was_modified  # False表示304 Not Modified
         self.etag = etag
         self.last_modified = last_modified
         self.status_code = status_code
         self.bytes_saved = bytes_saved
+        self.error_details = error_details  # 用於智能錯誤分類
 
 class ETagManager:
     """ETag管理器，處理條件請求和緩存邏輯"""
@@ -264,7 +266,8 @@ def fetch_rss_with_etag(url: str, source_id: int,
                     etag=stored_etag,  # 使用已存儲的ETag
                     last_modified=stored_last_modified,
                     status_code=304,
-                    bytes_saved=estimated_bytes_saved
+                    bytes_saved=estimated_bytes_saved,
+                    error_details=None  # 304不是錯誤
                 )
             else:
                 # 其他HTTP錯誤，讓重試機制處理
@@ -283,11 +286,12 @@ def fetch_rss_with_etag(url: str, source_id: int,
         return _fetch_with_conditional_request()
     except Exception as e:
         logger.error(f"ETag抓取最終失敗: {url} - {e}")
-        # 返回失敗結果
+        # 返回失敗結果，包含錯誤詳情
         return ETagFetchResult(
             feed_data=None,
             was_modified=False,
-            status_code=0  # 表示網絡錯誤
+            status_code=0,  # 表示網絡錯誤
+            error_details=e
         )
 
 def get_etag_statistics() -> Dict[str, Any]:

@@ -1,0 +1,42 @@
+{
+  "basic_stats": {
+    "total_detections": 3413,
+    "unique_projects": 1380,
+    "unique_articles": 3413,
+    "first_detection": "2025-08-26 08:39:42",
+    "last_detection": "2025-08-26 16:54:03"
+  },
+  "confidence_distribution": {
+    "high": 1528,
+    "medium": 1206,
+    "low": 679
+  },
+  "top_projects": {
+    "our": 16,
+    "decentralized": 15,
+    "Decentralized": 13,
+    "native": 12,
+    "Mainnet": 12,
+    "Lightning": 12,
+    "distributed": 11,
+    "FIO": 10,
+    "SELF SUFFICIENT": 9,
+    "Enso": 9
+  },
+  "top_keywords": {
+    "launch": 566,
+    "release": 163,
+    "introducing": 148,
+    "update": 122,
+    "introducing, launch": 92,
+    "ico": 92,
+    "protocol": 90,
+    "defi": 89,
+    "testnet": 74,
+    "beta": 69
+  },
+  "daily_counts": {
+    "2025-08-26": 3413
+  },
+  "generated_at": "2025-08-27T06:39:12.053148"
+}

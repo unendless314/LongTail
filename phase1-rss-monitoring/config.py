@@ -7,6 +7,7 @@ RSS 監控系統 - 配置文件
 
 import os
 import csv
+import json
 import logging
 from pathlib import Path
 
@@ -16,10 +17,10 @@ config_logger = logging.getLogger('config')
 # 數據庫設置
 DB_PATH = "data/rss.db"
 
-# RSS 抓取設置
-RSS_TIMEOUT = 15  # 每個 RSS 源的超時時間（秒）
-MAX_ARTICLES_PER_SOURCE = 10  # 每次抓取每個源的最大文章數
-SLEEP_BETWEEN_SOURCES = 1  # 源之間的休眠時間（秒）
+# RSS 抓取設置（支援環境變數覆蓋）
+RSS_TIMEOUT = int(os.environ.get('RSS_TIMEOUT', '15'))  # 每個 RSS 源的超時時間（秒）
+MAX_ARTICLES_PER_SOURCE = int(os.environ.get('MAX_ARTICLES_PER_SOURCE', '10'))  # 每次抓取每個源的最大文章數
+SLEEP_BETWEEN_SOURCES = float(os.environ.get('SLEEP_BETWEEN_SOURCES', '1'))  # 源之間的休眠時間（秒）
 
 # 重試機制設置
 RETRY_ENABLED = True  # 是否啟用重試機制
@@ -38,7 +39,7 @@ DEDUP_ENABLED = os.environ.get('DEDUP_ENABLED', 'True').lower() == 'true'  # 是
 DEDUP_LOG_INTERVAL = int(os.environ.get('DEDUP_LOG_INTERVAL', '50'))  # 每處理多少篇文章輸出一次去重統計
 
 # User-Agent 設置（避免被網站阻擋）
-USER_AGENT = "RSS Monitor Bot 1.0 (Web3 Project Discovery)"
+USER_AGENT = os.environ.get('USER_AGENT', "RSS Monitor Bot 1.0 (Web3 Project Discovery)")
 
 # 策略配置設置 v2.0
 STRATEGY_NAME = os.environ.get('RSS_STRATEGY', 'strict')  # 可通過環境變數切換
@@ -106,104 +107,76 @@ def load_strategy_from_csv(strategy_name):
 # 載入當前策略配置
 CURRENT_HIGH_KEYWORDS, CURRENT_MEDIUM_KEYWORDS, CURRENT_LOW_KEYWORDS = load_strategy_from_csv(STRATEGY_NAME)
 
-# 項目名提取的正規表達式模式（優化版本）
-PROJECT_NAME_PATTERNS = [
-    # 高置信度模式（明確項目指標）
-    {
-        'pattern': r'\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+(?:Protocol|Network|Token|Coin|DAO|DeFi|Chain|Finance|Labs|Foundation)\b',
-        'score': 10,
-        'type': 'branded'
-    },
-    {
-        # 單詞 CamelCase + 品牌上下文（例如 LiquidityPool Protocol）
-        'pattern': r'\b([A-Z][a-z]+(?:[A-Z][a-z]+)+)\b\s+(?:Protocol|Network|Token|Coin|DAO|DeFi|Chain|Finance|Labs|Foundation)\b',
-        'score': 9,
-        'type': 'camel_branded'
-    },
-    {
-        'pattern': r'\$([A-Z][A-Z0-9]{1,8})\b',  # $TOKEN (更嚴格)
-        'score': 9,
-        'type': 'ticker'
-    },
-    {
-        # 擴充動詞變體（introduce/ing/ed, announce/ing/ed, launch/ing/ed）
-        'pattern': r'(?:introduc(?:e|ing|ed)|announc(?:e|ing|ed)|launch(?:ing|ed)?)\s+"([A-Z][a-zA-Z\s]{2,25})"',  # Introducing "Project"
-        'score': 8,
-        'type': 'quoted_launch'
-    },
-    {
-        # 無引號 CamelCase，位於啟動動詞之後（Introducing FooBar）
-        'pattern': r'(?:introduc(?:e|ing|ed)|announc(?:e|ing|ed)|launch(?:ing|ed)?)\s+([A-Z][a-z]+(?:[A-Z][a-z]+)+)\b',
-        'score': 7,
-        'type': 'camel_launch'
-    },
-    {
-        'pattern': r'"([A-Z][a-zA-Z\s]{2,25})"\s+(?:Protocol|Network|Token|Coin|DAO|DeFi|Chain|Finance|Labs|Foundation)\b',  # "Project Name" Protocol
-        'score': 9,
-        'type': 'quoted_branded'
-    },
+def load_project_patterns():
+    """從 JSON 文件載入項目名稱匹配模式。"""
+    patterns_file = Path(STRATEGIES_DIR) / 'project_patterns.json'
     
-    # 中置信度模式
-    {
-        'pattern': r'\b([A-Z][A-Z]{1,7})\s+(?:token|coin)\b',  # ALGO token
-        'score': 7,
-        'type': 'token_ref'
-    },
-    {
-        'pattern': r'\b([A-Z][a-z]{2,15})\s+(?:mainnet|testnet|beta)\b',  # Ethereum mainnet
-        'score': 6,
-        'type': 'network_ref'
-    },
-    {
-        'pattern': r'(?:project|platform|protocol)\s+"([A-Z][a-zA-Z\s]{2,20})"',  # project "Name"
-        'score': 6,
-        'type': 'project_quote'
-    },
+    # 預設模式（作為備用）
+    default_patterns = [
+        {
+            'pattern': r'\b([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*)\s+(?:Protocol|Network|Token|Coin|DAO|DeFi|Chain|Finance|Labs|Foundation)\b',
+            'score': 10,
+            'type': 'branded'
+        },
+        {
+            'pattern': r'\$([A-Z][A-Z0-9]{1,8})\b',
+            'score': 9,
+            'type': 'ticker'
+        }
+    ]
     
-    # 低置信度模式（需要額外驗證）
-    {
-        'pattern': r'\b([A-Z][a-zA-Z]{2,15})\s+(?:airdrop|launch|debut)\b',
-        'score': 4,
-        'type': 'action_context'
-    },
-    {
-        'pattern': r'"([A-Z][a-zA-Z\s]{2,20})"',  # 一般引用
-        'score': 3,
-        'type': 'generic_quote'
-    }
-]
+    try:
+        if patterns_file.exists():
+            with open(patterns_file, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+                patterns = data.get('patterns', default_patterns)
+                config_logger.info(f"載入 {len(patterns)} 個項目名稱匹配模式，來自 {patterns_file}")
+                return patterns
+        else:
+            config_logger.warning(f"項目模式文件不存在: {patterns_file}，使用預設模式")
+            return default_patterns
+    except Exception as e:
+        config_logger.error(f"載入項目模式失敗: {e}，使用預設模式")
+        return default_patterns
 
-# 大幅擴展的排除詞清單（避免誤判）
-EXCLUDED_WORDS = {
-    # 基本詞彙
-    'THE', 'AND', 'FOR', 'YOU', 'ARE', 'NOT', 'CAN', 'WITH', 'FROM', 'THEY',
-    'HAVE', 'THIS', 'WILL', 'BUT', 'ALL', 'ANY', 'NEW', 'GET', 'USE', 'WAY',
-    'MANY', 'FIRST', 'ALSO', 'AFTER', 'BACK', 'OTHER', 'WORK', 'LIFE', 'ONLY',
+def load_excluded_words():
+    """從文本文件載入排除詞彙集合。"""
+    excluded_file = Path(STRATEGIES_DIR) / 'excluded_words.txt'
     
-    # 社交媒體和平台
-    'BLOG', 'MEDIUM', 'TWITTER', 'DISCORD', 'TELEGRAM', 'UPDATE', 'NEWS',
-    'YOUTUBE', 'REDDIT', 'GITHUB', 'LINKEDIN', 'FACEBOOK', 'INSTAGRAM',
+    # 預設排除詞（作為備用）
+    default_excluded = {
+        'THE', 'AND', 'FOR', 'YOU', 'ARE', 'NOT', 'CAN', 'WITH', 'FROM', 'THEY',
+        'HAVE', 'THIS', 'WILL', 'BUT', 'ALL', 'ANY', 'NEW', 'GET', 'USE', 'WAY',
+        'BLOCKCHAIN', 'CRYPTO', 'BITCOIN', 'ETHEREUM', 'WALLET', 'EXCHANGE'
+    }
     
-    # HTML 屬性和技術詞彙
-    'NOFOLLOW', 'NOOPENER', 'NOREFERRER', 'TARGET', 'HREF', 'CLASS', 'DIV',
-    'SPAN', 'HTML', 'CSS', 'JAVASCRIPT', 'JSON', 'XML', 'API', 'HTTP', 'HTTPS',
-    
-    # 常見形容詞和副詞
-    'GREAT', 'GOOD', 'BEST', 'BETTER', 'LATEST', 'RECENT', 'CURRENT', 'NEXT',
-    'PREVIOUS', 'LAST', 'FINAL', 'INITIAL', 'ORIGINAL', 'SPECIAL', 'UNIQUE',
-    
-    # 時間詞彙
-    'TODAY', 'YESTERDAY', 'TOMORROW', 'WEEK', 'MONTH', 'YEAR', 'TIME', 'DATE',
-    'MORNING', 'AFTERNOON', 'EVENING', 'NIGHT', 'DAILY', 'WEEKLY', 'MONTHLY',
-    
-    # 通用動詞
-    'MAKE', 'TAKE', 'GIVE', 'FIND', 'KNOW', 'THINK', 'SEE', 'COME', 'WANT',
-    'LOOK', 'RIGHT', 'MOVE', 'TURN', 'PLAY', 'SHOW', 'TELL', 'ASK', 'NEED',
-    
-    # 區塊鏈常見但非項目名的詞
-    'BLOCKCHAIN', 'CRYPTO', 'BITCOIN', 'ETHEREUM', 'WALLET', 'EXCHANGE',
-    'TRADING', 'MARKET', 'PRICE', 'VALUE', 'SMART', 'CONTRACT', 'BRIDGE'
-}
+    try:
+        if excluded_file.exists():
+            excluded_words = set()
+            with open(excluded_file, 'r', encoding='utf-8') as f:
+                for line in f:
+                    line = line.strip()
+                    if line and not line.startswith('#'):
+                        excluded_words.add(line.upper())
+            
+            config_logger.info(f"載入 {len(excluded_words)} 個排除詞彙，來自 {excluded_file}")
+            return excluded_words
+        else:
+            config_logger.warning(f"排除詞文件不存在: {excluded_file}，使用預設詞彙")
+            return default_excluded
+    except Exception as e:
+        config_logger.error(f"載入排除詞失敗: {e}，使用預設詞彙")
+        return default_excluded
+
+# 項目名提取的正規表達式模式（從外部文件載入）
+PROJECT_NAME_PATTERNS = load_project_patterns()
+
+# 排除詞清單（從外部文件載入）
+EXCLUDED_WORDS = load_excluded_words()
+
+# 原始硬編碼常量已移動至：
+# - strategies/project_patterns.json
+# - strategies/excluded_words.txt
 
 # 日誌設置
 ENABLE_LOGGING = True

@@ -168,5 +168,177 @@
     },
     "detection_rate": 0.8847926267281107,
     "recommendations": []
+  },
+  {
+    "generated_at": "2025-08-27T06:38:46.891506",
+    "database_stats": {
+      "total_sources": 611,
+      "total_articles": 4655,
+      "total_project_detections": 3413,
+      "unique_project_names": 1380
+    },
+    "confidence_evaluation": {
+      "high": {
+        "detections": 1528,
+        "unique_projects": 899,
+        "percentage": 44.76999707002637
+      },
+      "medium": {
+        "detections": 1206,
+        "unique_projects": 541,
+        "percentage": 35.33548198066217
+      },
+      "low": {
+        "detections": 679,
+        "unique_projects": 59,
+        "percentage": 19.894520949311456
+      }
+    },
+    "keyword_effectiveness": {
+      "launch": {
+        "total_matches": 1035,
+        "high_confidence": 1035,
+        "medium_confidence": 0,
+        "low_confidence": 0,
+        "effectiveness_ratio": 1.0
+      },
+      "introducing": {
+        "total_matches": 344,
+        "high_confidence": 344,
+        "medium_confidence": 0,
+        "low_confidence": 0,
+        "effectiveness_ratio": 1.0
+      },
+      "ico": {
+        "total_matches": 215,
+        "high_confidence": 215,
+        "medium_confidence": 0,
+        "low_confidence": 0,
+        "effectiveness_ratio": 1.0
+      },
+      "airdrop": {
+        "total_matches": 138,
+        "high_confidence": 138,
+        "medium_confidence": 0,
+        "low_confidence": 0,
+        "effectiveness_ratio": 1.0
+      },
+      "ido": {
+        "total_matches": 120,
+        "high_confidence": 120,
+        "medium_confidence": 0,
+        "low_confidence": 0,
+        "effectiveness_ratio": 1.0
+      },
+      "announcing": {
+        "total_matches": 111,
+        "high_confidence": 111,
+        "medium_confidence": 0,
+        "low_confidence": 0,
+        "effectiveness_ratio": 1.0
+      },
+      "genesis": {
+        "total_matches": 108,
+        "high_confidence": 108,
+        "medium_confidence": 0,
+        "low_confidence": 0,
+        "effectiveness_ratio": 1.0
+      },
+      "mainnet launch": {
+        "total_matches": 44,
+        "high_confidence": 44,
+        "medium_confidence": 0,
+        "low_confidence": 0,
+        "effectiveness_ratio": 1.0
+      },
+      "token launch": {
+        "total_matches": 40,
+        "high_confidence": 40,
+        "medium_confidence": 0,
+        "low_confidence": 0,
+        "effectiveness_ratio": 1.0
+      },
+      "unveil": {
+        "total_matches": 40,
+        "high_confidence": 40,
+        "medium_confidence": 0,
+        "low_confidence": 0,
+        "effectiveness_ratio": 1.0
+      },
+      "new project": {
+        "total_matches": 40,
+        "high_confidence": 40,
+        "medium_confidence": 0,
+        "low_confidence": 0,
+        "effectiveness_ratio": 1.0
+      },
+      "debut": {
+        "total_matches": 22,
+        "high_confidence": 22,
+        "medium_confidence": 0,
+        "low_confidence": 0,
+        "effectiveness_ratio": 1.0
+      },
+      "initial dex offering": {
+        "total_matches": 4,
+        "high_confidence": 4,
+        "medium_confidence": 0,
+        "low_confidence": 0,
+        "effectiveness_ratio": 1.0
+      },
+      "initial coin offering": {
+        "total_matches": 3,
+        "high_confidence": 3,
+        "medium_confidence": 0,
+        "low_confidence": 0,
+        "effectiveness_ratio": 1.0
+      },
+      "listed": {
+        "total_matches": 2,
+        "high_confidence": 2,
+        "medium_confidence": 0,
+        "low_confidence": 0,
+        "effectiveness_ratio": 1.0
+      },
+      "listing": {
+        "total_matches": 1,
+        "high_confidence": 1,
+        "medium_confidence": 0,
+        "low_confidence": 0,
+        "effectiveness_ratio": 1.0
+      },
+      "protocol": {
+        "total_matches": 482,
+        "high_confidence": 0,
+        "medium_confidence": 482,
+        "low_confidence": 0,
+        "effectiveness_ratio": 0.0
+      },
+      "defi": {
+        "total_matches": 435,
+        "high_confidence": 0,
+        "medium_confidence": 435,
+        "low_confidence": 0,
+        "effectiveness_ratio": 0.0
+      },
+      "release": {
+        "total_matches": 339,
+        "high_confidence": 0,
+        "medium_confidence": 0,
+        "low_confidence": 339,
+        "effectiveness_ratio": 0.0
+      },
+      "building": {
+        "total_matches": 290,
+        "high_confidence": 0,
+        "medium_confidence": 290,
+        "low_confidence": 0,
+        "effectiveness_ratio": 0.0
+      }
+    },
+    "detection_rate": 0.7331901181525242,
+    "recommendations": [
+      "檢測率較低，考慮擴展關鍵字列表以提升召回率"
+    ]
   }
 ]

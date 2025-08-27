@@ -9,6 +9,7 @@ import os
 from datetime import datetime
 import xml.etree.ElementTree as ET
 import config
+from db import get_direct_connection
 
 # 使用統一配置
 DB_PATH = config.DB_PATH
@@ -19,8 +20,7 @@ def create_database():
     # 確保 data 目錄存在
     os.makedirs("data", exist_ok=True)
     
-    conn = sqlite3.connect(DB_PATH)
-    conn.execute('PRAGMA foreign_keys = ON')
+    conn = get_direct_connection(DB_PATH)
     cursor = conn.cursor()
     
     # 創建 sources 表 - RSS 源管理（包含ETag欄位）
@@ -105,8 +105,7 @@ def import_opml():
         tree = ET.parse(OPML_PATH)
         root = tree.getroot()
         
-        conn = sqlite3.connect(DB_PATH)
-        conn.execute('PRAGMA foreign_keys = ON')
+        conn = get_direct_connection(DB_PATH)
         cursor = conn.cursor()
         
         imported_count = 0
@@ -151,8 +150,7 @@ def import_opml():
 
 def migrate_existing_database():
     """為現有數據庫添加缺失的欄位"""
-    conn = sqlite3.connect(DB_PATH)
-    conn.execute('PRAGMA foreign_keys = ON')
+    conn = get_direct_connection(DB_PATH)
     cursor = conn.cursor()
     
     migrations_applied = []
@@ -237,8 +235,7 @@ def migrate_existing_database():
 
 def show_stats():
     """顯示數據庫統計信息"""
-    conn = sqlite3.connect(DB_PATH)
-    conn.execute('PRAGMA foreign_keys = ON')
+    conn = get_direct_connection(DB_PATH)
     cursor = conn.cursor()
     
     try:

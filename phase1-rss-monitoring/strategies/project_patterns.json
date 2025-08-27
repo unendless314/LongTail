@@ -1,0 +1,77 @@
+{
+  "_comment": "項目名稱提取模式配置 - 用於從RSS內容中識別加密貨幣/區塊鏈項目名稱",
+  "_usage": "每個模式包含正則表達式、置信度分數和類型標識",
+  "_score_levels": {
+    "high": "8-10分 - 高置信度，明確項目指標",
+    "medium": "5-7分 - 中置信度，需要上下文驗證", 
+    "low": "3-4分 - 低置信度，需要額外驗證"
+  },
+  "patterns": [
+    {
+      "comment": "品牌化項目名 + 明確項目類型關鍵字",
+      "pattern": "\\b([A-Z][a-z]+(?:\\s+[A-Z][a-z]+)*)\\s+(?:Protocol|Network|Token|Coin|DAO|DeFi|Chain|Finance|Labs|Foundation)\\b",
+      "score": 10,
+      "type": "branded"
+    },
+    {
+      "comment": "CamelCase + 品牌上下文（例如 LiquidityPool Protocol）",
+      "pattern": "\\b([A-Z][a-z]+(?:[A-Z][a-z]+)+)\\b\\s+(?:Protocol|Network|Token|Coin|DAO|DeFi|Chain|Finance|Labs|Foundation)\\b",
+      "score": 9,
+      "type": "camel_branded"
+    },
+    {
+      "comment": "代幣符號格式 $TOKEN (更嚴格)",
+      "pattern": "\\$([A-Z][A-Z0-9]{1,8})\\b",
+      "score": 9,
+      "type": "ticker"
+    },
+    {
+      "comment": "帶引號的項目發布公告（introduce/announce/launch）",
+      "pattern": "(?:introduc(?:e|ing|ed)|announc(?:e|ing|ed)|launch(?:ing|ed)?)\\s+\"([A-Z][a-zA-Z\\s]{2,25})\"",
+      "score": 8,
+      "type": "quoted_launch"
+    },
+    {
+      "comment": "無引號 CamelCase，位於啟動動詞之後（Introducing FooBar）",
+      "pattern": "(?:introduc(?:e|ing|ed)|announc(?:e|ing|ed)|launch(?:ing|ed)?)\\s+([A-Z][a-z]+(?:[A-Z][a-z]+)+)\\b",
+      "score": 7,
+      "type": "camel_launch"
+    },
+    {
+      "comment": "帶引號的品牌化項目名（\"Project Name\" Protocol）",
+      "pattern": "\"([A-Z][a-zA-Z\\s]{2,25})\"\\s+(?:Protocol|Network|Token|Coin|DAO|DeFi|Chain|Finance|Labs|Foundation)\\b",
+      "score": 9,
+      "type": "quoted_branded"
+    },
+    {
+      "comment": "代幣/幣種引用（ALGO token）",
+      "pattern": "\\b([A-Z][A-Z]{1,7})\\s+(?:token|coin)\\b",
+      "score": 7,
+      "type": "token_ref"
+    },
+    {
+      "comment": "網路環境引用（Ethereum mainnet）",
+      "pattern": "\\b([A-Z][a-z]{2,15})\\s+(?:mainnet|testnet|beta)\\b",
+      "score": 6,
+      "type": "network_ref"
+    },
+    {
+      "comment": "項目引用模式（project \"Name\"）",
+      "pattern": "(?:project|platform|protocol)\\s+\"([A-Z][a-zA-Z\\s]{2,20})\"",
+      "score": 6,
+      "type": "project_quote"
+    },
+    {
+      "comment": "動作上下文模式（需要額外驗證）",
+      "pattern": "\\b([A-Z][a-zA-Z]{2,15})\\s+(?:airdrop|launch|debut)\\b",
+      "score": 4,
+      "type": "action_context"
+    },
+    {
+      "comment": "一般引用模式（最低置信度）",
+      "pattern": "\"([A-Z][a-zA-Z\\s]{2,20})\"",
+      "score": 3,
+      "type": "generic_quote"
+    }
+  ]
+}

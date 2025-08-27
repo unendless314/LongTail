@@ -135,6 +135,8 @@ logs/
 .temp/
 data/
 data/*.db
+# Ignore accidental root-level SQLite databases
+/*.db
 
 # macOS
 .DS_Store

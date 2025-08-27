@@ -1,88 +1,64 @@
 #!/usr/bin/env python3
 """
-Disable consistently failing RSS sources based on recent health logs.
+Disable consistently failing RSS sources using intelligent error classification.
 
-Default policy:
-- Look back 14 days (configurable via --days)
-- Consider sources with at least 5 attempts (configurable via --min)
-- If all attempts are 'error' (no 'success'/'no_new'/'not_modified'), set sources.disabled = 1
+Uses the smart disable logic from health_utils with differentiated thresholds:
+- Permanent errors (404, 410, NXDOMAIN): 3 days, 2 attempts
+- Temporary errors (timeout, 5xx): 14 days, 5 attempts  
+- Auth errors: flagged for manual review (not auto-disabled)
 
-This is reversible by manually setting disabled = 0 in the DB.
+This replaces the old simple error counting with intelligent classification.
 """
 
 import argparse
-import sqlite3
-from typing import Tuple
-
 import sys
 import os
 
+# Add parent directory to path for imports
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 
-def disable_consistently_failing_sources(db_path: str, days: int, minimum: int) -> Tuple[int, int]:
-    conn = sqlite3.connect(db_path)
-    conn.execute('PRAGMA foreign_keys = ON')
-    cur = conn.cursor()
-
-    # Ensure schema exists
-    cur.execute(
-        "CREATE TABLE IF NOT EXISTS run_history (id INTEGER PRIMARY KEY AUTOINCREMENT, started_at TEXT NOT NULL)"
-    )
-    cur.execute(
-        "CREATE TABLE IF NOT EXISTS fetch_logs (id INTEGER PRIMARY KEY AUTOINCREMENT, run_id INT, source_id INT, outcome TEXT NOT NULL)"
-    )
-    try:
-        cur.execute("PRAGMA table_info(sources)")
-        cols = {row[1] for row in cur.fetchall()}
-        if 'disabled' not in cols:
-            cur.execute("ALTER TABLE sources ADD COLUMN disabled INTEGER DEFAULT 0")
-    except sqlite3.Error:
-        pass
-
-    # Windowed run_ids
-    cur.execute(
-        "SELECT id FROM run_history WHERE started_at >= datetime('now', ?) ORDER BY id DESC",
-        (f"-{int(days)} days",),
-    )
-    run_ids = [r[0] for r in cur.fetchall()]
-    if not run_ids:
-        conn.close()
-        return (0, 0)
-
-    placeholders = ",".join(["?"] * len(run_ids))
-    cur.execute(
-        f"""
-        SELECT source_id,
-               SUM(CASE WHEN outcome = 'error' THEN 1 ELSE 0 END) AS err_cnt,
-               SUM(CASE WHEN outcome IN ('success','no_new','not_modified') THEN 1 ELSE 0 END) AS ok_cnt,
-               COUNT(*) AS total
-        FROM fetch_logs
-        WHERE run_id IN ({placeholders})
-        GROUP BY source_id
-        HAVING total >= ? AND ok_cnt = 0
-        """,
-        [*run_ids, int(minimum)],
-    )
-    rows = cur.fetchall()
-    considered = len(rows)
-    disabled = 0
-    for source_id, err_cnt, ok_cnt, total in rows:
-        cur.execute("UPDATE sources SET disabled = 1 WHERE id = ?", (int(source_id),))
-        disabled += 1
-
-    conn.commit()
-    conn.close()
-    return (considered, disabled)
+import health_utils
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Disable failing RSS sources based on health logs")
+    parser = argparse.ArgumentParser(description="Disable failing RSS sources using intelligent error classification")
     parser.add_argument("--db", default=os.environ.get("DB_PATH", "data/rss.db"), help="Path to SQLite DB")
-    parser.add_argument("--days", type=int, default=14, help="Lookback window in days")
-    parser.add_argument("--min", dest="minimum", type=int, default=5, help="Minimum attempts in window")
+    parser.add_argument("--temp-days", type=int, default=14, help="Lookback window for temporary errors (days)")
+    parser.add_argument("--temp-attempts", type=int, default=5, help="Minimum attempts for temporary errors")
+    parser.add_argument("--perm-days", type=int, default=3, help="Lookback window for permanent errors (days)")  
+    parser.add_argument("--perm-attempts", type=int, default=2, help="Minimum attempts for permanent errors")
+    parser.add_argument("--dry-run", action="store_true", help="Show what would be disabled without making changes")
     args = parser.parse_args()
 
-    considered, disabled = disable_consistently_failing_sources(args.db, args.days, args.minimum)
-    print(f"Considered: {considered} sources; Disabled: {disabled}")
+    if args.dry_run:
+        print("🔍 DRY RUN MODE - No sources will be disabled")
+    
+    print(f"📊 Using intelligent error classification:")
+    print(f"   - Permanent errors: {args.perm_days} days, {args.perm_attempts} attempts")
+    print(f"   - Temporary errors: {args.temp_days} days, {args.temp_attempts} attempts")
+    print(f"   - Auth errors: flagged for manual review")
+    
+    if not args.dry_run:
+        # Use the intelligent disable function from health_utils
+        result = health_utils.disable_consistently_failing_sources(
+            days=args.temp_days,
+            min_attempts=args.temp_attempts,
+            db_path=args.db,
+            perm_error_days=args.perm_days,
+            perm_error_attempts=args.perm_attempts
+        )
+        
+        print("\n✅ Results:")
+        print(f"   - Permanent errors disabled: {result['permanent_disabled']}")
+        print(f"   - Temporary errors disabled: {result['temporary_disabled']}")
+        print(f"   - Auth errors flagged: {result['auth_flagged']}")
+        print(f"   - Total considered: {result['total_considered']}")
+        
+        if result['auth_flagged'] > 0:
+            print(f"\n⚠️  {result['auth_flagged']} sources have auth errors - manual review recommended")
+    else:
+        print("\n🚫 Dry run mode - no changes made")
+        print("   Remove --dry-run to actually disable sources")
 
 
 if __name__ == "__main__":

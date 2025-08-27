@@ -11,6 +11,7 @@ import os
 import config
 import logging
 import secrets
+from db import get_direct_connection as get_db_connection
 
 app = Flask(__name__)
 
@@ -72,12 +73,6 @@ def internal_error(error):
     """自定義500錯誤頁面"""
     return render_template('errors/500.html'), 500
 
-def get_db_connection():
-    """獲取數據庫連接"""
-    conn = sqlite3.connect(config.DB_PATH)
-    conn.execute('PRAGMA foreign_keys = ON')
-    conn.row_factory = sqlite3.Row  # 使結果可以像字典一樣訪問
-    return conn
 
 def format_datetime(datetime_str):
     """格式化時間顯示"""
@@ -498,7 +493,7 @@ def health_dashboard():
                 datetime(s.last_checked) as last_checked
             FROM fetch_logs fl
             JOIN sources s ON s.id = fl.source_id
-            WHERE fl.run_id = ? AND fl.outcome = 'error'
+            WHERE fl.run_id = ? AND fl.outcome IN ('error', 'error_temp', 'error_perm', 'error_auth')
             ORDER BY s.last_checked DESC
             LIMIT 10
         ''', (latest_run_id,)).fetchall()

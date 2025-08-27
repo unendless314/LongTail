@@ -8,7 +8,7 @@ import time
 import logging
 import functools
 import random
-from typing import Union, Callable, Any
+from typing import Union, Callable, Any, Optional, Tuple
 import socket
 import feedparser
 from urllib.error import URLError, HTTPError
@@ -204,6 +204,93 @@ def retry_rss_fetch(url: str, config: RetryConfig = None) -> Union[feedparser.Fe
     except (NonRetryableError, Exception) as e:
         logger.error(f"RSS抓取最終失敗: {url} - {e}")
         return None
+
+def retry_rss_fetch_with_error_details(url: str, config: RetryConfig = None) -> Tuple[Union[feedparser.FeedParserDict, None], Optional[Exception]]:
+    """
+    帶重試機制的RSS抓取函數，返回錯誤詳情用於智能分類
+    
+    Args:
+        url: RSS URL
+        config: 重試配置
+        
+    Returns:
+        tuple: (feed_data, error_details) - feed_data為解析後的RSS數據，error_details為最後的錯誤詳情
+    """
+    if config is None:
+        config = RetryConfig()
+    
+    last_exception = None
+    
+    def _fetch_with_retry_and_error_capture():
+        nonlocal last_exception
+        logger.debug(f"嘗試抓取RSS: {url}")
+        
+        # 設置feedparser的User-Agent (如果在config中有定義)
+        try:
+            import config as app_config
+            if hasattr(app_config, 'USER_AGENT'):
+                feedparser.USER_AGENT = app_config.USER_AGENT
+        except ImportError:
+            pass
+        
+        feed = feedparser.parse(url)
+        
+        # 檢查是否有嚴重的解析錯誤
+        if hasattr(feed, 'bozo') and feed.bozo and hasattr(feed, 'bozo_exception'):
+            exception = feed.bozo_exception
+            last_exception = exception  # 記錄最後的異常
+            
+            # 某些bozo錯誤是可以容忍的，比如編碼問題
+            if isinstance(exception, (UnicodeDecodeError, UnicodeError)):
+                logger.warning(f"RSS編碼問題但可繼續處理: {url} - {exception}")
+                return feed, exception  # 返回feed但也包含警告異常
+            
+            # 網絡相關錯誤應該重試
+            if is_retryable_error(exception):
+                logger.warning(f"RSS解析遇到網絡錯誤: {url} - {exception}")
+                raise exception
+            
+            # 其他bozo錯誤記錄但不重試
+            logger.warning(f"RSS解析警告: {url} - {exception}")
+            return feed, exception  # 返回feed但包含警告異常
+        
+        # 檢查是否成功獲取到entries
+        if not hasattr(feed, 'entries'):
+            exception = RetryableError(f"RSS未包含有效entries: {url}")
+            last_exception = exception
+            raise exception
+        
+        logger.debug(f"成功抓取RSS: {url}, entries數量: {len(feed.entries)}")
+        return feed, None
+    
+    # 手動實現重試邏輯以更好地控制錯誤詳情
+    for attempt in range(config.max_retries + 1):  # +1 因為包含初始嘗試
+        try:
+            return _fetch_with_retry_and_error_capture()
+            
+        except Exception as e:
+            last_exception = e
+            
+            # 如果這是最後一次嘗試，返回錯誤詳情
+            if attempt >= config.max_retries:
+                logger.error(f"RSS抓取達到最大重試次數 {config.max_retries}，最終失敗: {e}")
+                return None, last_exception
+            
+            # 檢查是否可重試
+            if not is_retryable_error(e):
+                logger.warning(f"RSS抓取遇到不可重試錯誤: {e}")
+                return None, e
+            
+            # 計算延遲並等待
+            delay = calculate_delay(attempt, config)
+            logger.warning(f"RSS抓取第{attempt + 1}次嘗試失敗: {e}")
+            logger.info(f"等待 {delay:.2f} 秒後重試...")
+            
+            time.sleep(delay)
+    
+    # 理論上不應該到達這裡
+    logger.error(f"RSS抓取最終失敗: {url} - {last_exception}")
+    return None, last_exception
 
 # 便捷函數：創建常用的重試配置
 def create_aggressive_retry_config() -> RetryConfig:
