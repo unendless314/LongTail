@@ -145,6 +145,10 @@ def projects():
     if confidence not in ['all', 'high', 'medium', 'low']:
         confidence = 'all'
     
+    date_filter = request.args.get('date_filter', 'all')
+    if date_filter not in ['all', 'today', 'yesterday', 'week']:
+        date_filter = 'all'
+    
     try:
         page = max(1, int(request.args.get('page', 1)))
     except (ValueError, TypeError):
@@ -154,12 +158,25 @@ def projects():
     conn = get_db_connection()
     
     # 構建查詢
-    where_clause = ""
+    where_conditions = []
     params = []
     
+    # 置信度篩選
     if confidence != 'all':
-        where_clause = "WHERE p.confidence = ?"
+        where_conditions.append("p.confidence = ?")
         params.append(confidence)
+    
+    # 日期篩選
+    if date_filter == 'today':
+        where_conditions.append("DATE(p.detected_at) = DATE('now')")
+    elif date_filter == 'yesterday':
+        where_conditions.append("DATE(p.detected_at) = DATE('now', '-1 day')")
+    elif date_filter == 'week':
+        where_conditions.append("DATE(p.detected_at) >= DATE('now', '-7 days')")
+    # 'all' 不添加日期條件
+    
+    # 組合 WHERE 子句
+    where_clause = "WHERE " + " AND ".join(where_conditions) if where_conditions else ""
     
     # 查詢項目
     query = f'''
@@ -184,9 +201,19 @@ def projects():
     params.extend([per_page, (page - 1) * per_page])
     projects = conn.execute(query, params).fetchall()
     
-    # 計算總數和頁數
-    count_query = f'SELECT COUNT(*) FROM potential_projects p {where_clause}'
-    total = conn.execute(count_query, params[:-2] if where_clause else []).fetchone()[0]
+    # 計算總數和頁數 - 使用相同的篩選條件
+    if where_clause:
+        count_query = f'''
+            SELECT COUNT(*) 
+            FROM potential_projects p
+            JOIN articles a ON p.article_id = a.id
+            JOIN sources s ON a.source_id = s.id
+            {where_clause}
+        '''
+        total = conn.execute(count_query, params[:-2]).fetchone()[0]
+    else:
+        count_query = 'SELECT COUNT(*) FROM potential_projects p'
+        total = conn.execute(count_query).fetchone()[0]
     total_pages = (total + per_page - 1) // per_page
     
     conn.close()
@@ -196,6 +223,7 @@ def projects():
                          current_page=page,
                          total_pages=total_pages,
                          confidence=confidence,
+                         date_filter=date_filter,
                          total=total,
                          format_datetime=format_datetime)
 
@@ -346,15 +374,64 @@ def articles():
 
 @app.route('/export/daily')
 def export_daily():
-    """匯出當日新發現的項目為 CSV"""
+    """根據篩選條件匯出項目為 CSV
+
+    支援參數：
+    - confidence: all|high|medium|low（預設 all）
+    - date_filter: today|yesterday|week|month|all（可用 date 別名）
+    - source: RSS 來源 ID（可選）
+    """
     import csv
     import io
     from flask import make_response
     
+    # 獲取查詢參數
+    confidence = request.args.get('confidence', 'all')
+    # 兼容 articles 頁的參數名 'date'
+    date_filter = request.args.get('date_filter') or request.args.get('date') or 'today'
+    raw_source = request.args.get('source')
+    
+    # 參數驗證
+    if confidence not in ['all', 'high', 'medium', 'low']:
+        confidence = 'all'
+    # 空字串等同 all
+    if not date_filter:
+        date_filter = 'all'
+    if date_filter not in ['today', 'all', 'yesterday', 'week', 'month']:
+        date_filter = 'today'
+    
     conn = get_db_connection()
     
-    # 獲取今日新發現的潛在項目
-    projects = conn.execute('''
+    # 構建查詢條件
+    where_conditions = []
+    params = []
+    
+    # 置信度篩選
+    if confidence != 'all':
+        where_conditions.append("p.confidence = ?")
+        params.append(confidence)
+    
+    # 日期篩選
+    if date_filter == 'today':
+        where_conditions.append("DATE(p.detected_at) = DATE('now')")
+    elif date_filter == 'yesterday':
+        where_conditions.append("DATE(p.detected_at) = DATE('now', '-1 day')")
+    elif date_filter == 'week':
+        where_conditions.append("DATE(p.detected_at) >= DATE('now', '-7 days')")
+    elif date_filter == 'month':
+        where_conditions.append("DATE(p.detected_at) >= DATE('now', '-30 days')")
+    # 'all' 不添加日期條件
+    
+    # 來源篩選（可選）
+    if raw_source and raw_source.isdigit():
+        where_conditions.append("s.id = ?")
+        params.append(int(raw_source))
+    
+    # 組合 WHERE 子句
+    where_clause = "WHERE " + " AND ".join(where_conditions) if where_conditions else ""
+    
+    # 獲取潛在項目
+    query = f'''
         SELECT 
             p.id,
             p.project_name,
@@ -369,9 +446,11 @@ def export_daily():
         FROM potential_projects p
         JOIN articles a ON p.article_id = a.id
         JOIN sources s ON a.source_id = s.id
-        WHERE DATE(p.detected_at) = DATE('now')
+        {where_clause}
         ORDER BY p.detected_at DESC
-    ''').fetchall()
+    '''
+    
+    projects = conn.execute(query, params).fetchall()
     
     conn.close()
     
@@ -403,8 +482,23 @@ def export_daily():
     response = make_response(output.getvalue())
     response.headers['Content-Type'] = 'text/csv; charset=utf-8'
     
+    # 智慧文件名
+    if date_filter == 'all':
+        filename_suffix = 'all_projects'
+    elif date_filter == 'week':
+        filename_suffix = 'week_projects'
+    elif date_filter == 'yesterday':
+        filename_suffix = 'yesterday_projects'
+    else:  # today
+        filename_suffix = 'daily_projects'
+    
+    if confidence != 'all':
+        filename_suffix += f'_{confidence}'
+    if raw_source and raw_source.isdigit():
+        filename_suffix += f'_source{int(raw_source)}'
+    
     today = datetime.now().strftime('%Y-%m-%d')
-    filename = f'daily_projects_{today}.csv'
+    filename = f'{filename_suffix}_{today}.csv'
     response.headers['Content-Disposition'] = f'attachment; filename="{filename}"'
     
     return response

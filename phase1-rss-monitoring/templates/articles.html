@@ -7,19 +7,19 @@
 <div class="filter-bar">
     <form method="GET" style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
         <label for="sort">排序:</label>
-        <select name="sort" id="sort" onchange="this.form.submit()">
+        <select name="sort" id="sort">
             <option value="published" {% if sort_by == 'published' %}selected{% endif %}>發布時間</option>
             <option value="found_at" {% if sort_by == 'found_at' %}selected{% endif %}>發現時間</option>
             <option value="title" {% if sort_by == 'title' %}selected{% endif %}>標題</option>
         </select>
 
-        <select name="order" onchange="this.form.submit()">
+        <select name="order" id="order">
             <option value="desc" {% if order == 'desc' %}selected{% endif %}>降序</option>
             <option value="asc" {% if order == 'asc' %}selected{% endif %}>升序</option>
         </select>
 
         <label for="date">時間篩選:</label>
-        <select name="date" id="date" onchange="this.form.submit()">
+        <select name="date" id="date">
             <option value="" {% if not date_filter %}selected{% endif %}>全部</option>
             <option value="today" {% if date_filter == 'today' %}selected{% endif %}>今天</option>
             <option value="week" {% if date_filter == 'week' %}selected{% endif %}>本週</option>
@@ -27,7 +27,7 @@
         </select>
 
         <label for="source">來源:</label>
-        <select name="source" id="source" onchange="this.form.submit()">
+        <select name="source" id="source">
             <option value="">全部來源</option>
             {% for s in sources %}
                 <option value="{{ s.id }}" {% if source_id == s.id|string %}selected{% endif %}>
@@ -37,8 +37,8 @@
         </select>
 
         <div style="margin-left: auto; display: flex; align-items: center; gap: 1rem;">
-            <a href="/export/daily" class="btn" style="background: #27ae60; color: white; text-decoration: none; padding: 0.5rem 1rem; border-radius: 4px;">
-                📊 匯出今日報告
+            <a id="export-link" href="/export/daily" class="btn" style="background: #27ae60; color: white; text-decoration: none; padding: 0.5rem 1rem; border-radius: 4px;" target="_blank">
+                📊 匯出
             </a>
             <span style="color: #7f8c8d;">共 {{ total }} 篇文章</span>
         </div>
@@ -145,4 +145,5 @@
 }
 </style>
 
+<script src="{{ url_for('static', filename='js/articles.js') }}"></script>
 {% endblock %}
