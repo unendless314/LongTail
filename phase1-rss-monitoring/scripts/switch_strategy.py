@@ -8,6 +8,9 @@ import sys
 import os
 import subprocess
 from pathlib import Path
+
+# Add parent directory to path for imports
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 import config
 
 def list_available_strategies():

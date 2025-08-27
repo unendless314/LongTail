@@ -4,25 +4,22 @@ RSS 監控系統 - 主抓取程序（修正版）
 根據 MVP_SPEC.md 實現核心 RSS 抓取和關鍵字檢測功能
 """
 
-import sqlite3
-import feedparser
+import sqlite3  # Type annotations only
 import time
-import re
 import logging
 import socket
 import os
-from datetime import datetime, timezone
 from typing import List, Dict, Tuple, Optional, Any, Union
-from bs4 import BeautifulSoup
 from logging.handlers import RotatingFileHandler
 import config
 import health_utils
 import analysis
 import html_utils
-from retry_utils import RetryConfig, retry_rss_fetch
-from etag_utils import ETagManager, fetch_rss_with_etag, print_etag_statistics
+from etag_utils import print_etag_statistics
 from dedup_utils import ContentDeduplicator, print_deduplication_report
 from db import get_db_connection
+from fetcher import RSSFetcher
+from storage import ArticleStorage
 
 # 設置全域超時
 socket.setdefaulttimeout(config.RSS_TIMEOUT)
@@ -52,27 +49,8 @@ class RSSMonitor:
     def __init__(self) -> None:
         self.db_path = config.DB_PATH
         
-        # 初始化重試配置
-        if config.RETRY_ENABLED:
-            self.retry_config = RetryConfig(
-                max_retries=config.RETRY_MAX_ATTEMPTS,
-                initial_delay=config.RETRY_INITIAL_DELAY,
-                backoff_factor=config.RETRY_BACKOFF_FACTOR,
-                max_delay=config.RETRY_MAX_DELAY,
-                jitter=config.RETRY_JITTER
-            )
-            logger.info(f"🔄 重試機制已啟用: 最大重試{config.RETRY_MAX_ATTEMPTS}次")
-        else:
-            self.retry_config = None
-            logger.info("❌ 重試機制已禁用")
-        
-        # 初始化ETag管理器
-        if config.ETAG_ENABLED:
-            self.etag_manager = ETagManager(self.db_path)
-            logger.info("📦 ETag條件抓取已啟用")
-        else:
-            self.etag_manager = None
-            logger.info("❌ ETag條件抓取已禁用")
+        # 初始化RSS抓取器（整合ETag、重試機制）
+        self.fetcher = RSSFetcher(self.db_path)
         
         # 初始化內容去重器
         if config.DEDUP_ENABLED:
@@ -81,25 +59,25 @@ class RSSMonitor:
         else:
             self.deduplicator = None
             logger.info("❌ 內容去重機制已禁用")
+        
+        # 初始化存儲管理器
+        self.storage = ArticleStorage(self.db_path, self.deduplicator)
             
         logger.info("🚀 RSS 監控系統啟動")
     
     def get_sources(self) -> List[Tuple[int, str, str]]:
-        """獲取所有 RSS 源"""
+        """
+        獲取所有 RSS 源（委派至 storage 模組，保持向後兼容）
+        
+        Returns:
+            List[Tuple[int, str, str]]: [(source_id, title, url), ...]
+        """
         with get_db_connection(self.db_path) as conn:
-            cursor = conn.cursor()
-            # 嘗試過濾被禁用的源（若無該欄位則回退）
-            try:
-                cursor.execute('SELECT id, title, url FROM sources WHERE COALESCE(disabled, 0) = 0 ORDER BY id')
-                sources = cursor.fetchall()
-            except sqlite3.OperationalError:
-                cursor.execute('SELECT id, title, url FROM sources ORDER BY id')
-                sources = cursor.fetchall()
-            return sources
+            return self.storage.get_sources(conn)
     
     def fetch_feed(self, url: str, source_id: Optional[int] = None, include_error_details: bool = False) -> Union[Any, Tuple[Any, Optional[Exception]]]:
         """
-        統一的RSS抓取方法（支援ETag條件抓取、重試機制和錯誤詳情）
+        統一的RSS抓取方法（委派至 fetcher 模組，保持向後兼容）
         
         Args:
             url: RSS源URL
@@ -110,88 +88,14 @@ class RSSMonitor:
             如果include_error_details=False: 返回feed或None
             如果include_error_details=True: 返回(feed, error_details)元組
         """
-        error_details = None
-        
-        feed = None
-        
-        # 優先使用ETag條件抓取
-        if config.ETAG_ENABLED and self.etag_manager and source_id:
-            result = fetch_rss_with_etag(
-                url=url, 
-                source_id=source_id,
-                retry_config=self.retry_config,
-                etag_manager=self.etag_manager
-            )
-            
-            if result.status_code == 304:
-                # 304 Not Modified - 內容未變更
-                feed = None
-                # 直接返回，不需要進一步處理
-                if include_error_details:
-                    return None, None
-                else:
-                    return None
-            elif result.feed_data:
-                feed = result.feed_data
-                # ETag成功，直接返回
-                if include_error_details:
-                    return feed, None
-                else:
-                    return feed
-            else:
-                # ETag抓取失敗，記錄錯誤詳情並回退到傳統方式
-                error_details = result.error_details
-                logger.warning(f"ETag抓取失敗，回退到傳統方式: {url}")
-                # 繼續到傳統方式
-        
-        # 使用傳統抓取方式（如果ETag未啟用或失敗）
-        if feed is None:
-            if config.RETRY_ENABLED and self.retry_config:
-                # 使用帶錯誤詳情的重試機制
-                if include_error_details:
-                    from retry_utils import retry_rss_fetch_with_error_details
-                    feed, retry_error = retry_rss_fetch_with_error_details(url, self.retry_config)
-                    if retry_error and not error_details:
-                        error_details = retry_error
-                else:
-                    feed = retry_rss_fetch(url, self.retry_config)
-            else:
-                # 原始的非重試實現
-                try:
-                    logger.debug(f"正在抓取: {url}")
-                    
-                    # 設置 User-Agent
-                    feedparser.USER_AGENT = config.USER_AGENT
-                    
-                    # 抓取 RSS
-                    feed = feedparser.parse(url)
-                    
-                    if feed.bozo:
-                        logger.warning(f"RSS 解析警告 {url}: {feed.bozo_exception}")
-                        # bozo_exception可能包含有用的錯誤信息
-                        if include_error_details and hasattr(feed, 'bozo_exception') and feed.bozo_exception:
-                            error_details = feed.bozo_exception
-                    
-                except Exception as e:
-                    logger.error(f"抓取失敗 {url}: {e}")
-                    feed = None
-                    if include_error_details:
-                        error_details = e
-        
-        # 根據參數返回不同格式的結果
-        if include_error_details:
-            return feed, error_details
-        else:
-            return feed
+        return self.fetcher.fetch_feed(url, source_id, include_error_details)
     
     def fetch_feed_with_error_info(self, url: str, source_id: Optional[int] = None) -> Tuple[Any, Optional[Exception]]:
         """
-        抓取RSS並返回錯誤詳情用於智能分類。
+        抓取RSS並返回錯誤詳情用於智能分類（委派至 fetcher 模組，保持向後兼容）
         返回 (feed, error_details) 元組。
-        
-        注意：此方法現在是統一fetch_feed方法的包裝器。
         """
-        return self.fetch_feed(url, source_id, include_error_details=True)
+        return self.fetcher.fetch_feed_with_error_info(url, source_id)
     
     def extract_project_name(self, title: str, content: str) -> Optional[str]:
         """從標題和內容中提取項目名稱（委派至 analysis 模組）"""
@@ -218,128 +122,28 @@ class RSSMonitor:
         return analysis.check_negative_keywords(title, content, categories_text)
     
     def save_article(self, conn: sqlite3.Connection, source_id: int, entry: Dict[str, Any]) -> bool:
-        """保存文章到數據庫（支援內容去重）"""
-        # 準備文章數據
-        title = entry.get('title', 'No Title')
-        link = entry.get('link', '')
-        summary = entry.get('summary', entry.get('description', ''))
+        """
+        保存文章到數據庫（委派至 storage 模組，保持向後兼容）
         
-        # 處理發布時間
-        published = None
-        if hasattr(entry, 'published_parsed') and entry.published_parsed:
-            published = datetime(*entry.published_parsed[:6]).isoformat()
-        elif hasattr(entry, 'updated_parsed') and entry.updated_parsed:
-            published = datetime(*entry.updated_parsed[:6]).isoformat()
-        
-        # 清理HTML內容（只執行一次，複用結果）
-        clean_content = self.clean_html_content(summary)
-        
-        # 使用去重器保存文章
-        if config.DEDUP_ENABLED and self.deduplicator:
+        Args:
+            conn: 數據庫連接
+            source_id: RSS源ID
+            entry: feedparser entry物件
             
-            success, article_id, status = self.deduplicator.save_article_with_dedup_info(
-                conn=conn,
-                source_id=source_id,
-                title=title,
-                url=link,
-                content=clean_content,
-                published=published,
-                entry=entry
-            )
-            
-            if not success:
-                logger.debug(f"跳過文章 ({status}): {title[:50]}...")
-                return False
-                
-            logger.debug(f"保存文章 ({status}): {title[:50]}...")
-            
-        else:
-            # 傳統保存方式
-            cursor = conn.cursor()
-            
-            try:
-                # 插入文章
-                cursor.execute('''
-                    INSERT OR IGNORE INTO articles 
-                    (source_id, title, url, content, published) 
-                    VALUES (?, ?, ?, ?, ?)
-                ''', (source_id, title, link, clean_content, published))
-                
-                if cursor.rowcount > 0:
-                    article_id = cursor.lastrowid
-                    logger.debug(f"新文章保存: {title[:50]}...")
-                else:
-                    logger.debug(f"文章已存在: {title[:50]}...")
-                    return False
-                    
-            except sqlite3.IntegrityError:
-                logger.debug(f"文章已存在: {title[:50]}...")
-                return False
-            except Exception as e:
-                logger.error(f"保存文章失敗: {e}")
-                return False
-        
-        # 檢測關鍵字 - 使用已清理的內容
-        
-        # Debug 日誌：記錄 HTML 清洗效果（僅在 DEBUG 模式下）
-        if logger.isEnabledFor(logging.DEBUG):
-            if summary and '<' in summary and len(summary) != len(clean_content):
-                logger.debug(f"HTML清洗效果 - 標題: {title[:50]}...")
-                logger.debug(f"  原始長度: {len(summary)} -> 清洗後: {len(clean_content)}")
-                logger.debug(f"  清洗後內容: {clean_content[:200]}...")
-        
-        matched_keywords, confidence = self.detect_keywords(title, clean_content)
-        
-        if matched_keywords:
-            # 黑名單過濾（最簡實作）
-            try:
-                categories_text = ''
-                tags = getattr(entry, 'tags', None)
-                if tags:
-                    try:
-                        categories_text = ' '.join([
-                            (t.get('term') if isinstance(t, dict) else getattr(t, 'term', '')) or ''
-                            for t in tags
-                        ])
-                    except Exception:
-                        categories_text = ''
-                neg_hits = self.check_negative_keywords(title, clean_content, categories_text)
-            except Exception:
-                neg_hits = []
-
-            if neg_hits:
-                logger.info(f"🧹 排除噪音: 命中負面詞 {', '.join(neg_hits)} - {title[:50]}...")
-                return True  # 文章已處理（已寫入/或因去重略過），僅不記錄為潛在項目
-
-            # 提取項目名 - 也使用清理後的文字
-            project_name = self.extract_project_name(title, clean_content)
-            
-            if config.DRY_RUN:
-                logger.info(f"🧪 DRY_RUN: 發現潛在項目 [{confidence}]: {project_name or 'Unknown'} - {title[:50]}... (keywords: {', '.join(matched_keywords)})")
-            else:
-                # 保存潛在項目
-                cursor = conn.cursor()
-                cursor.execute('''
-                    INSERT INTO potential_projects 
-                    (article_id, project_name, keywords_matched, confidence) 
-                    VALUES (?, ?, ?, ?)
-                ''', (article_id, project_name, ', '.join(matched_keywords), confidence))
-                
-                logger.info(f"🎯 發現潛在項目 [{confidence}]: {project_name or 'Unknown'} - {title[:50]}...")
-            
-        return True
+        Returns:
+            bool: 是否成功處理文章
+        """
+        return self.storage.save_article(conn, source_id, entry)
     
     def update_source_check_time(self, conn: sqlite3.Connection, source_id: int) -> None:
-        """更新源的最後檢查時間"""
-        if config.DRY_RUN:
-            return
-            
-        cursor = conn.cursor()
-        cursor.execute(
-            'UPDATE sources SET last_checked = ? WHERE id = ?',
-            (datetime.now(timezone.utc).isoformat(), source_id)
-        )
-        conn.commit()
+        """
+        更新源的最後檢查時間（委派至 storage 模組，保持向後兼容）
+        
+        Args:
+            conn: 數據庫連接
+            source_id: 源ID
+        """
+        self.storage.update_source_check_time(conn, source_id)
     
     def clean_html_content(self, html_content: str) -> str:
         """包裝 html_utils.clean_html_content 以維持既有 API。"""
@@ -349,16 +153,13 @@ class RSSMonitor:
         """處理單個 RSS 源。返回 (new_articles:int, status:str, error_details)。"""
         logger.info(f"📡 處理源: {title}")
         
-        feed, error_details = self.fetch_feed_with_error_info(url, source_id)
+        feed, error_details = self.fetcher.fetch_feed_with_error_info(url, source_id)
         
         if feed is None:
             # None可能表示304 Not Modified（ETag優化）或真正的錯誤
-            if config.ETAG_ENABLED and self.etag_manager:
-                # 檢查是否是304情況
-                etag_info = self.etag_manager.get_source_etag_info(source_id)
-                if etag_info.get('fetch_status') == 'not_modified':
-                    logger.debug(f"📦 源未修改，跳過處理: {title}")
-                    return 0, 'not_modified', None
+            if self.fetcher.is_feed_not_modified(source_id):
+                logger.debug(f"📦 源未修改，跳過處理: {title}")
+                return 0, 'not_modified', None
             
             logger.warning(f"源無效或無法訪問: {url}")
             self.update_source_check_time(conn, source_id)
@@ -447,40 +248,21 @@ class RSSMonitor:
                         logger.error(f"處理源時發生錯誤 {title}: {e}")
                         continue
             finally:
-                # 最終統計 - 使用現有連接
-                cursor = conn.cursor()
-                
-                cursor.execute('SELECT COUNT(*) FROM articles')
-                total_articles = cursor.fetchone()[0]
-                
-                cursor.execute('SELECT COUNT(*) FROM potential_projects')
-                total_projects = cursor.fetchone()[0]
-                
-                cursor.execute('''
-                    SELECT confidence, COUNT(*) 
-                    FROM potential_projects 
-                    GROUP BY confidence 
-                    ORDER BY 
-                        CASE confidence 
-                            WHEN 'high' THEN 1 
-                            WHEN 'medium' THEN 2 
-                            WHEN 'low' THEN 3 
-                        END
-                ''')
-                confidence_stats = cursor.fetchall()
+                # 最終統計 - 委派至 storage 模組
+                stats = self.storage.get_statistics(conn)
                 
                 logger.info(f"\n🏁 抓取完成！")
                 logger.info(f"📈 統計結果:")
                 logger.info(f"  處理源: {processed_sources}/{total_sources}")
-                logger.info(f"  總文章: {total_articles}")
+                logger.info(f"  總文章: {stats['total_articles']}")
                 logger.info(f"  新增文章: {total_new_articles}")
-                logger.info(f"  潛在項目: {total_projects}")
+                logger.info(f"  潛在項目: {stats['total_projects']}")
                 
-                for confidence, count in confidence_stats:
+                for confidence, count in stats['confidence_stats']:
                     logger.info(f"  {confidence} 置信度: {count}")
                 
                 # 顯示ETag統計
-                if config.ETAG_ENABLED and self.etag_manager:
+                if config.ETAG_ENABLED and self.fetcher.etag_manager:
                     logger.info("\n📦 ETag優化統計:")
                     print_etag_statistics()
                 

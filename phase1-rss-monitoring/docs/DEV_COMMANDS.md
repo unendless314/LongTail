@@ -57,9 +57,9 @@ python3 main.py                     # Process RSS feeds
 python3 web.py                      # Start at localhost:5001
 
 # Strategy Management (CSV System)
-python3 switch_strategy.py list     # List available strategies
+python3 scripts/switch_strategy.py list     # List available strategies
 RSS_STRATEGY=conservative python3 main.py  # Use specific strategy
-python3 switch_strategy.py compare balanced aggressive  # Compare strategies
+python3 scripts/switch_strategy.py compare balanced aggressive  # Compare strategies
 
 ## Health Logging & Pruning
 
@@ -75,23 +75,47 @@ python3 scripts/prune_sources.py --days 14 --min 5
 # Re-enable a source manually (example: id=123)
 sqlite3 data/rss.db "UPDATE sources SET disabled = 0 WHERE id = 123;"
 ```
-```
 
 ## Testing & Debug
 
 ```bash
-# Unit Tests
-python3 scripts/tests/test_analysis.py            # Run detection logic tests
+# Unit Tests - Modular Test Suite (v3.0)
+python3 scripts/tests/test_fetcher.py            # Fetcher module tests (13 cases)
+python3 scripts/tests/test_storage.py            # Storage module tests (15 cases)
+python3 scripts/tests/test_analysis.py           # Analysis logic tests
 
-# Debug Mode
-# Edit config.py: LOG_LEVEL = "DEBUG" then:
-python3 main.py                     # Detailed HTML cleaning logs
-tail -f logs/rss_monitor.log       # Monitor processing
+# Legacy tests (if available)
+python3 scripts/tests/test_etag.py               # ETag conditional fetch
+python3 scripts/tests/test_dedup.py              # Content deduplication
+python3 scripts/tests/test_retry.py              # Error retry mechanism
+python3 scripts/tests/test_non_etag_error_capture.py  # Error handling
+
+# Debug Mode - Environment Variable Approach
+LOG_LEVEL=DEBUG python3 main.py                  # Detailed HTML cleaning logs
+RSS_STRATEGY=balanced python3 main.py            # Use specific strategy
+HEALTH_SCHEMA_BOOTSTRAP=0 python3 main.py        # Disable run-time DDL (production)
+tail -f logs/rss_monitor.log                     # Monitor processing
+
+# Statistics CLI
+python3 scripts/cli/etag_stats.py                # ETag usage statistics
+python3 scripts/cli/dedup_stats.py               # Deduplication statistics
 
 # Code Backup (for major changes)
-./backup.sh main.py                 # Auto-backup before changes
-./backup.sh restore main.py 1       # Restore from backup
-ls .temp/                           # View backup versions
+./scripts/backup.sh main.py                              # Auto-backup before changes
+./scripts/backup.sh restore main.py 1                    # Restore from backup
+ls .temp/                                        # View backup versions
+```
+
+## Database Operations
+
+```bash
+# Connection Best Practices
+# Always use: db.get_db_connection() or db.get_direct_connection()
+# Avoid: sqlite3.connect() directly
+
+# Manual Database Tasks
+sqlite3 data/rss.db "SELECT COUNT(*) FROM articles;"
+sqlite3 data/rss.db "UPDATE sources SET disabled = 0 WHERE id = 123;"
 ```
 
 ## AI Workflow Rules

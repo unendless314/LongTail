@@ -7,9 +7,13 @@ RSS 監控系統 - 評估指標系統
 import sqlite3
 import json
 import os
+import sys
 import logging
 from typing import Dict, List, Tuple, Any, Optional
 from datetime import datetime
+
+# Add parent directory to path for imports
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 import config
 
 logger = logging.getLogger(__name__)

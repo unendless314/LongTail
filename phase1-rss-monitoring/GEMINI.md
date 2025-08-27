@@ -48,10 +48,15 @@ python3 web.py
 # Run all unit tests for the analysis module
 python3 scripts/tests/test_analysis.py
 
-# Enable detailed debug logging for main.py
-# How-to: Edit config.py and set LOG_LEVEL = "DEBUG"
-# Then, run the application and monitor the log file:
+# Enable detailed debug logging for main.py (env-based)
+LOG_LEVEL=DEBUG python3 main.py
 tail -f logs/rss_monitor.log
+
+# Optional: choose a specific keyword strategy
+RSS_STRATEGY=balanced python3 main.py
+
+# Optional: production-safe startup (disable run-time DB schema bootstrap)
+HEALTH_SCHEMA_BOOTSTRAP=0 python3 main.py
 ```
 
 ### D. Strategy Management

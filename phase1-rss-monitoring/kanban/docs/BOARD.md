@@ -1,7 +1,4 @@
 ## TODO
-- [ ] 20250826-task-補充類型註解 — [TASK]補充類型註解 (owner: ai:claude) [due: 2024-09-25]
-- [ ] 20250826-task-環境變量標準化 — [TASK]環境變量標準化 (owner: ai:claude) [due: 2024-09-20]
-- [ ] 20250826-epic-主要文件模組化重構-將main-py拆分為fetcher-analysis-storage — [EPIC]主要文件模組化重構：將main.py拆分為fetcher/analysis/storage等模組 (owner: ai:claude) [due: 2024-12-31]
 - [ ] 20250825-story-策略a-b測試自動化 — [STORY]策略A/B測試自動化 (owner: ai:claude) [due: 2024-09-25]
 - [ ] 20250825-epic-phase3-智能混合系統 — [EPIC]Phase3-智能混合系統 (owner: ai:claude) [due: 2025-02-28]
 - [ ] 20250825-epic-phase2-生產級部署優化 — [EPIC]Phase2-生產級部署優化 (owner: ai:claude) [due: 2024-11-30]
@@ -13,6 +10,18 @@
 ## BLOCKED
 
 ## DONE
+- [x] 20250827-task-回歸驗證與腳本相容性 — [TASK]回歸驗證：現有測試與scripts/cli行為不變 (owner: ai:claude) [due: 2024-09-28] [completed: 2025-08-27] (testing: All tests passed - fetcher (13/13), storage (15/15), analysis (8/8), CLI tools working, web module imports successfully, backward compatibility validated)
+- [x] 20250827-task-清理舊引用與import路徑 — [TASK]清理無用代碼並確保導入路徑相容 (owner: ai:claude) [due: 2024-09-26] [completed: 2025-08-27] (code: Cleaned unused imports from main.py (feedparser, BeautifulSoup, re, datetime), validated all module import paths, syntax check passed)
+- [x] 20250827-task-文檔更新-架構與開發指南 — [TASK]更新SYSTEM_OVERVIEW與README模組化章節 (owner: ai:claude) [due: 2024-09-26] [completed: 2025-08-27] (docs: Updated SYSTEM_OVERVIEW.md and README.md for modular architecture v3.0, updated DEV_COMMANDS.md testing guide)
+- [x] 20250827-task-單元測試storage — [TASK]添加storage單測（DRY_RUN/去重/潛在項目寫入） (owner: ai:claude) [due: 2024-09-24] [completed: 2025-08-27]
+- [x] 20250827-task-單元測試fetcher — [TASK]添加fetcher單測（整合路徑/304/錯誤詳情） (owner: ai:claude) [due: 2024-09-24] [completed: 2025-08-27]
+- [x] 20250827-task-瘦身main為管線協調層 — [TASK]main.py瘦身：移除直接DB操作與存儲細節 (owner: ai:claude) [due: 2024-09-22] [completed: 2025-08-27]
+- [x] 20250827-task-移動update-source-check-time至storage層 — [TASK]移動update_source_check_time到storage層並提供API (owner: ai:claude) [due: 2024-09-20] [completed: 2025-08-27]
+- [x] 20250827-task-抽離storage模組-文章保存與潛在項目持久化 — [TASK]抽離storage模組：文章保存/去重整合/潛在項目寫入 (owner: ai:claude) [due: 2024-09-20] [completed: 2025-08-27]
+- [x] 20250827-task-main遷移到fetcher接口-保留兼容包裝 — [TASK]main遷移至fetcher接口並保留兼容包裝方法 (owner: ai:claude) [due: 2024-09-18] [completed: 2025-08-27]
+- [x] 20250827-task-抽離fetcher模組-整合etag與重試 — [TASK]抽離fetcher模組：整合ETag與重試並統一返回語義 (owner: ai:claude) [due: 2024-09-15] [completed: 2025-08-27]
+- [x] 20250826-task-補充類型註解 — [TASK]補充類型註解 (owner: ai:claude) [due: 2024-09-25] [completed: 2025-08-27] (code: 已為main.py、health_utils.py、analysis.py等核心模組的公開方法添加完整類型註解，包含返回類型和參數類型定義，提升代碼可讀性和IDE支援)
+- [x] 20250826-task-環境變量標準化 — [TASK]環境變量標準化 (owner: ai:claude) [due: 2024-09-20] [completed: 2025-08-27] (code: 已完成RSS_TIMEOUT、MAX_ARTICLES_PER_SOURCE、SLEEP_BETWEEN_SOURCES、USER_AGENT等參數的環境變數支援，包含重試機制參數標準化)
 - [x] 20250827-task-外移大型常量列表 — [TASK]外移大型常量列表 (owner: ai:claude) [due: 2024-09-15] [completed: 2025-08-27] (code: 將PROJECT_NAME_PATTERNS和EXCLUDED_WORDS移至strategies/外部文件，支援JSON和TXT格式配置，添加載入函數和錯誤處理，通過全部測試驗證)
 - [x] 20250827-task-統一db連線邏輯 — [TASK]統一db連線邏輯 (owner: ai:claude) [due: 2024-08-30] [completed: 2025-08-27] (code: 創建db.py統一數據庫連線管理，支援上下文管理器和直接連線，更新所有模組使用統一API，通過全部測試驗證)
 - [x] 20250827-task-修復html重複清洗 — [TASK]修復html重複清洗 (owner: ai:claude) [due: 2024-08-30] [completed: 2025-08-27] (code: 修復save_article中clean_html_content重複調用，HTML清理只執行一次並複用結果，提升處理效率)

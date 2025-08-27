@@ -34,7 +34,7 @@ python3 web.py        # Start web interface
 open http://localhost:5001
 ```
 
-**✅ Current Status**: MVP v2.0 completed - 191 potential projects discovered
+**✅ Current Status**: MVP v3.0 completed - Modular architecture with 191+ potential projects discovered
 
 ### Option 2: Traditional RSS Reader
 1. [Download](https://github.com/chainfeeds/RSSAggregatorforWeb3/releases/latest/download/RAW.opml) the latest RAW.opml file
@@ -42,7 +42,7 @@ open http://localhost:5001
 3. Import OPML to your app/service
 4. Manual reading and discovery
 
-## 🆕 New Features (v2.0)
+## 🆕 New Features (v3.0) - Modular Architecture
 
 ### HTML Content Optimization
 - **Issue**: RSS feeds contain HTML tags that interfere with keyword detection
@@ -52,31 +52,57 @@ open http://localhost:5001
 ### CSV Strategy System
 ```bash
 # List available strategies
-python3 switch_strategy.py list
+python3 scripts/switch_strategy.py list
 
 # Switch to conservative strategy
 RSS_STRATEGY=conservative python3 main.py
 
 # Compare strategies
-python3 switch_strategy.py compare balanced aggressive
+python3 scripts/switch_strategy.py compare balanced aggressive
 ```
 
 ### Testing & Debug
 ```bash
-# Run unit tests
-python3 scripts/tests/test_analysis.py
+# Complete modular test suite
+python3 scripts/tests/test_fetcher.py            # Fetcher module tests (13 cases)
+python3 scripts/tests/test_storage.py            # Storage module tests (15 cases)
+python3 scripts/tests/test_analysis.py           # Analysis logic tests
 
-# Enable debug logging (edit config.py: LOG_LEVEL = "DEBUG")
-python3 main.py
-tail -f logs/rss_monitor.log
+# Legacy tests (if available)
+python3 scripts/tests/test_etag.py               # ETag optimization tests
+python3 scripts/tests/test_dedup.py              # Content deduplication tests
+
+# Environment-based debug (no config.py editing needed)
+LOG_LEVEL=DEBUG python3 main.py                  # Enable detailed logging
+RSS_STRATEGY=balanced python3 main.py            # Use specific strategy
+tail -f logs/rss_monitor.log                     # Monitor processing
+
+# Statistics and monitoring
+python3 scripts/cli/etag_stats.py                # ETag usage efficiency
+python3 scripts/cli/dedup_stats.py               # Deduplication effectiveness
 ```
 
-### Negative Keyword Filter (simple)
-- Add a minimal blacklist to reduce noise (e.g., newsletter/roundup/press release/ads).
-- Configure via env vars:
-  - `NEGATIVE_FILTER_ENABLED=True`
-  - `NEGATIVE_LIST_PATH=strategies/negative_keywords.txt` (one term per line)
-  - Applied to title/summary/categories before recording potential projects.
+### External Rules System
+Project detection rules are now externalized for easy maintenance:
+
+```
+strategies/
+├── conservative.csv         # Low-noise keyword strategy
+├── balanced.csv            # Medium coverage strategy  
+├── aggressive.csv          # High-recall strategy
+├── project_patterns.json   # Project name extraction patterns
+├── excluded_words.txt      # Generic terms to filter out
+└── negative_keywords.txt   # Content exclusion filters
+```
+
+### Modular Architecture Benefits
+- **Separation of Concerns**: Fetcher, Storage, and Analysis modules with clear interfaces
+- **Comprehensive Testing**: 28+ test cases covering all major components with mocking and temporary databases
+- **Error Handling**: Detailed error information collection for debugging and monitoring
+- **Backward Compatibility**: All existing scripts and CLI tools continue to work unchanged
+- **DRY_RUN Support**: Test operations without side effects
+
+**Content Storage**: All article content (`articles.content`) stores cleaned plain text for consistent search and deduplication analysis.
 
 **Mac Mini Advantages:**
 - 🔄 24/7 automated monitoring
@@ -151,7 +177,13 @@ You can find the full list [here](Full_List). Breakdown:
 A: Port changed from 5000 → 5001 (avoid macOS AirPlay conflicts)
 
 **Q: Inaccurate detection results?**  
-A: Run `python3 scripts/tests/test_analysis.py` to verify logic
+A: Run `python3 scripts/tests/test_analysis.py` to verify analysis logic, or run full test suite:
+```bash
+# Test individual modules
+python3 scripts/tests/test_fetcher.py    # RSS fetching logic
+python3 scripts/tests/test_storage.py    # Storage and deduplication
+python3 scripts/tests/test_analysis.py   # Detection algorithms
+```
 
 **Q: Want to see HTML cleaning effects?**  
 A: Set DEBUG mode, check `logs/rss_monitor.log`

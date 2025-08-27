@@ -9,10 +9,10 @@
 - **建議**: 完全跳過 INSERT/UPDATE 或顯式 rollback
 - **優先級**: 低 (目前運作正常)
 
-### 連線一致性重構  
+### ~~連線一致性重構~~ ✅ **已完成**
 - **問題**: get_sources() 開新連線，主流程重用單一連線
-- **建議**: 統一由呼叫端傳入連線
-- **優先級**: 低 (程式碼品質改進，不影響功能)
+- **解決**: db.py 模組提供統一連線管理 (get_db_connection/get_direct_connection)
+- **狀態**: 已實現，所有模組統一使用
 
 ## 長期改進 (基礎設施升級，非業務驅動)
 
@@ -28,14 +28,38 @@
 - **優先級**: 很低 (性能目前足夠)
 - **觸發條件**: RSS 源數量 >2000 或處理時間 >30分鐘時
 
+### ~~型別註解~~ ✅ **已完成**
+- **狀態**: main.py、analysis.py、html_utils.py 等核心模組已完成型別註解
+
+### ~~規則外部化/模組抽離~~ ✅ **已完成** 
+- **狀態**: strategies/ 外部檔案系統已實現 (CSV/JSON/TXT)
+- **模組**: analysis.py、html_utils.py 已抽離完成
+
 ### 開發工具鏈改進
 - **建議**: 
   - Makefile (build/test/lint/serve 一鍵化)
-  - ruff/black/pre-commit
-  - 型別註解 (typing)
+  - ruff/black/pre-commit  
   - CONTRIBUTING/PR 模板
 - **優先級**: 很低 (目前團隊規模小，ROI 不高)
 - **觸發條件**: 多人協作開發時
+
+## 新增建議項目 (建議但不急)
+
+### Web 應用工廠化
+- **建議**: 將 web.py 重構為 create_app() 工廠模式
+- **好處**: 減少匯入副作用，便於測試
+- **優先級**: 低 (目前運作良好)
+
+### 核心模組 I/O 分離  
+- **建議**: analysis.py、html_utils.py 等核心模組避免直接 I/O 輸出
+- **方案**: 統一由 scripts/cli/ 處理輸出格式
+- **狀態**: 已部分完成 (etag_stats.py、dedup_stats.py)
+- **優先級**: 低 (模組純度改進)
+
+### 策略載入器拆分 (可選)
+- **建議**: 將 CSV/JSON/TXT 載入邏輯從 config.py 分離為獨立 strategy_loader
+- **好處**: 配置與載入邏輯解耦  
+- **優先級**: 很低 (目前結構清晰)
 
 ## 決策原則
 

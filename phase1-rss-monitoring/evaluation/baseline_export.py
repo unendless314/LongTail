@@ -8,7 +8,11 @@ import sqlite3
 import csv
 import json
 import os
+import sys
 from datetime import datetime
+
+# Add parent directory to path for imports
+sys.path.append(os.path.join(os.path.dirname(__file__), '..'))
 import config
 
 def export_baseline_to_csv(output_path: str = "evaluation_data/baseline_dataset.csv") -> None:
