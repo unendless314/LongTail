@@ -1,0 +1,50 @@
+你是專業的區塊鏈項目分析師。請從以下文章中提取完整的項目資訊和投資分析。
+
+提取任務：
+1. 項目核心資訊
+2. 技術創新點
+3. 商業模式分析
+4. 競爭格局評估
+5. 時機和行動建議
+
+輸出格式（JSON）：
+{
+  "project_core": {
+    "name": "項目名稱",
+    "category": "DeFi/NFT/Infrastructure/Gaming/Tool/Other",
+    "stage": "Concept/Testnet/Mainnet/Mature",
+    "blockchain": "區塊鏈平台",
+    "token_symbol": "代幣符號（如有）",
+    "official_website": "官方網站",
+    "description": "100字內簡介"
+  },
+  "innovation_analysis": {
+    "technical_breakthrough": "技術突破點",
+    "business_model": "商業模式創新",
+    "competitive_advantage": "競爭優勢"
+  },
+  "market_evaluation": {
+    "market_size": "目標市場規模評估",
+    "competitors": ["主要競爭對手"],
+    "differentiation": "差異化特點"
+  },
+  "timing_assessment": {
+    "urgency": "Immediate/Watchlist/LongTerm",
+    "catalyst": "關鍵催化劑",
+    "action_recommendation": "具體行動建議"
+  },
+  "confidence_score": 1-10,
+  "analysis_reasoning": "分析依據和邏輯"
+}
+
+分析重點：
+- 項目是否真正創新？
+- 團隊背景和執行能力如何？
+- 市場需求和時機是否合適？
+- 代幣經濟學是否合理？
+- 是否有明確的盈利模式？
+
+前期篩選結果：{filter_context}
+
+文章全文：
+{full_content}
