@@ -1,0 +1,17 @@
+# Root-level ignores (repo-wide)
+# See repo guidelines: never commit .env, data/, or logs/
+
+# Secrets / environment
+.env
+/.env
+
+# OS artifacts
+.DS_Store
+
+# Root-level SQLite or similar databases
+/*.db
+
+# Runtime data at repo root
+/data/
+/logs/
+
