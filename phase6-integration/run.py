@@ -367,13 +367,189 @@ def ai_step1_analysis(articles: list, cost_tracker: CostTracker, batch_id: str, 
         return []
 
 
+def ai_step2_crawling(articles: list, cost_tracker: CostTracker) -> list:
+    """Step 2: 智能網頁爬取"""
+    logger = logging.getLogger(__name__)
+    
+    try:
+        # 動態導入爬蟲模組
+        from crawler.crawl4ai_crawler import create_crawler, CrawlerConfig
+        from core.models import Article
+        import asyncio
+        
+        # 創建爬蟲配置
+        config = CrawlerConfig(
+            timeout_seconds=30,
+            max_content_length=50000,
+            delay_between_requests=1.0,
+            headless=True,
+            javascript_enabled=True,
+            simulate_user=True,
+            magic_mode=True,
+            respect_robots_txt=True,
+        )
+        
+        crawler = create_crawler(config)
+        
+        # 轉換為 Article 物件並提取 URLs
+        article_objects = []
+        urls = []
+        
+        for article_data in articles:
+            try:
+                if isinstance(article_data, dict):
+                    # 從字典創建
+                    article = Article(
+                        id=article_data.get('id', ''),
+                        title=article_data.get('title', ''),
+                        url=article_data.get('url', ''),
+                        source=article_data.get('source', ''),
+                        publish_time=None,
+                    )
+                else:
+                    # 假設已經是 Article 物件
+                    article = article_data
+                
+                article_objects.append(article)
+                urls.append(article.url)
+                
+            except Exception as e:
+                logger.warning(f"無法處理文章: {e}")
+                continue
+        
+        if not urls:
+            logger.warning("沒有有效的 URL 可供爬取")
+            return []
+        
+        logger.info(f"準備爬取 {len(urls)} 個 URL")
+        
+        # 執行異步爬取
+        async def crawl_articles():
+            return await crawler.crawl_multiple_urls(urls, article_objects, max_concurrent=3)
+        
+        # 執行爬取
+        try:
+            crawl_results = asyncio.run(crawl_articles())
+        except RuntimeError as e:
+            if "cannot be called from a running event loop" in str(e):
+                # 如果在現有事件循環中，創建新循環
+                loop = asyncio.new_event_loop()
+                try:
+                    crawl_results = loop.run_until_complete(crawl_articles())
+                finally:
+                    loop.close()
+            else:
+                raise
+        
+        # 轉換結果格式，將爬取內容添加到原文章中
+        crawled_articles = []
+        for i, result in enumerate(crawl_results):
+            original_article = articles[i] if i < len(articles) else {}
+            
+            if result.success and result.content:
+                # 創建包含爬取內容的新文章字典
+                if isinstance(original_article, dict):
+                    crawled_article = {
+                        **original_article,
+                        'content': result.content,
+                        'content_length': result.content_length,
+                        'crawl_method': result.engine,
+                        'crawl_success': True,
+                        'crawl_timestamp': result.crawl_timestamp.isoformat() if result.crawl_timestamp else None,
+                    }
+                else:
+                    # 如果是 Article 物件，創建新的帶內容的字典
+                    crawled_article = {
+                        'id': original_article.id,
+                        'title': original_article.title,
+                        'url': original_article.url,
+                        'source': original_article.source,
+                        'publish_time': original_article.publish_time.isoformat() if original_article.publish_time else None,
+                        'content': result.content,
+                        'content_length': result.content_length,
+                        'crawl_method': result.engine,
+                        'crawl_success': True,
+                        'crawl_timestamp': result.crawl_timestamp.isoformat() if result.crawl_timestamp else None,
+                    }
+                
+                crawled_articles.append(crawled_article)
+            else:
+                logger.warning(f"爬取失敗: {result.url} - {result.error_message}")
+        
+        # 獲取統計資訊
+        stats = crawler.get_stats()
+        logger.info(f"🕷️ 爬取統計: 成功率 {stats.get('success_rate', 0):.2%}")
+        
+        # 記錄到成本追蹤器（網頁爬取通常沒有 API 成本，但可以記錄時間）
+        cost_tracker.record_api_call(
+            call_type="step2_web_crawling",
+            input_tokens=0,
+            output_tokens=0,
+            response_time=stats.get('average_response_time', 0),
+            success=len(crawled_articles) > 0,
+            batch_id="step2_crawling",
+            batch_size=len(urls),
+            articles_processed=len(crawled_articles)
+        )
+        
+        return crawled_articles
+        
+    except Exception as e:
+        logger.error(f"Step 2 爬取失敗: {e}")
+        # 記錄失敗
+        cost_tracker.record_api_call(
+            call_type="step2_web_crawling",
+            input_tokens=0,
+            output_tokens=0,
+            response_time=0,
+            success=False,
+            batch_id="step2_crawling",
+            batch_size=len(articles),
+            articles_processed=0
+        )
+        return []
+
+
 def ai_step3_analysis(articles: list, cost_tracker: CostTracker, analyzer) -> list[ProjectDiscovery]:
     """Step 3: 使用 AI 分析器進行項目深度分析"""
     logger = logging.getLogger(__name__)
     
     try:
+        # 轉換為 Article 物件（如果需要的話）
+        from core.models import Article
+        from datetime import datetime
+        
+        article_objects = []
+        for article_data in articles:
+            if isinstance(article_data, dict):
+                # 從字典轉換為 Article 物件
+                publish_time = None
+                if article_data.get('publish_time'):
+                    try:
+                        if isinstance(article_data['publish_time'], str):
+                            publish_time = datetime.fromisoformat(article_data['publish_time'].replace('Z', '+00:00'))
+                        else:
+                            publish_time = article_data['publish_time']
+                    except:
+                        publish_time = None
+                
+                article = Article(
+                    id=article_data.get('id', ''),
+                    title=article_data.get('title', ''),
+                    url=article_data.get('url', ''),
+                    source=article_data.get('source', ''),
+                    publish_time=publish_time,
+                    content=article_data.get('content', ''),  # 這裡是關鍵！包含 Step 2 爬取的完整內容
+                )
+                article_objects.append(article)
+            else:
+                # 假設已經是 Article 物件
+                article_objects.append(article_data)
+        
+        logger.info(f"Step 3 收到 {len(article_objects)} 篇文章，包含網頁內容的有 {sum(1 for a in article_objects if a.content)} 篇")
+        
         # 調用 AI 分析器
-        response = analyzer.analyze(articles, min_confidence=0.7)
+        response = analyzer.analyze(article_objects, min_confidence=0.7)
         
         if response.success:
             # 記錄到成本追蹤器
@@ -409,6 +585,7 @@ def run_e2e_smoke_test(args: argparse.Namespace) -> bool:
     test_results = {
         'step0_data_source': False,
         'step1_title_analysis': False,
+        'step2_web_crawling': False,
         'step3_project_analysis': False,
         'step4_export': False,
         'memory_efficiency': False,
@@ -473,19 +650,36 @@ def run_e2e_smoke_test(args: argparse.Namespace) -> bool:
             logger.error(f"❌ Step 1 失敗: 批次處理異常")
             return False
         
-        # Test Step 3: 項目分析 (使用少量資料)
-        logger.info("🧪 測試 Step 3: AI 項目深度分析...")
+        # Test Step 2: 網頁爬取 (只爬取篩選後的文章)
+        logger.info("🧪 測試 Step 2: 智能網頁爬取...")
         
         # 使用前幾篇文章進行測試，避免過長等待
-        test_articles = relevant_articles[:5] if relevant_articles else data_source.load_all()[:5]
+        test_articles_for_crawl = relevant_articles[:3] if relevant_articles else []
+        crawled_articles = []
+        
+        if test_articles_for_crawl:
+            crawled_articles = ai_step2_crawling(test_articles_for_crawl, cost_tracker)
+            
+            if crawled_articles is not None:
+                test_results['step2_web_crawling'] = True
+                logger.info(f"✅ Step 2 通過: 爬取 {len(test_articles_for_crawl)} 個URL，成功 {len(crawled_articles)} 個")
+            else:
+                logger.error(f"❌ Step 2 失敗: 網頁爬取異常")
+                return False
+        
+        # Test Step 3: 項目分析 (使用爬取後的完整內容)
+        logger.info("🧪 測試 Step 3: AI 項目深度分析...")
+        
+        # 使用爬取後的文章進行深度分析
+        articles_for_analysis = crawled_articles if crawled_articles else relevant_articles[:5]
         projects = []  # 預先初始化 projects 變數
         
-        if test_articles:
-            projects = ai_step3_analysis(test_articles, cost_tracker, project_analyzer)
+        if articles_for_analysis:
+            projects = ai_step3_analysis(articles_for_analysis, cost_tracker, project_analyzer)
             
             if projects is not None:  # 允許空結果，主要測試流程
                 test_results['step3_project_analysis'] = True
-                logger.info(f"✅ Step 3 通過: 分析 {len(test_articles)} 篇文章，發現 {len(projects)} 個項目")
+                logger.info(f"✅ Step 3 通過: 分析 {len(articles_for_analysis)} 篇文章，發現 {len(projects)} 個項目")
             else:
                 logger.error(f"❌ Step 3 失敗: 項目分析異常")
                 projects = []  # 重置為空列表以避免後續引用錯誤

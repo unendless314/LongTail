@@ -32,6 +32,15 @@ python3 web.py        # Start web interface
 
 # 4. View results
 open http://localhost:5001
+
+# 5. prune results
+- 預覽將被禁用項目:python3 scripts/prune_sources.py --dry-run
+- 依預設門檻實際清理: python3 scripts/prune_sources.py
+- 更激進地清 404 類: python3 scripts/prune_sources.py --perm-days 1 --perm-attempts 2
+- 指定 DB 路徑: python3 scripts/prune_sources.py --db /path/to/rss.db
+- 調整「臨時性錯誤」的清理門檻：觀察最近 3 天，若某來源在此期間「至少 2 次嘗試且全部是臨時錯誤，期間沒有成功/未修改/無新文章」，則將其軟禁用（把 sources.disabled 設為 1）。
+python3 scripts/prune_sources.py --temp-days 3 --temp-attempts 2 
+
 ```
 
 **✅ Current Status**: MVP v3.0 completed - Modular architecture with 191+ potential projects discovered

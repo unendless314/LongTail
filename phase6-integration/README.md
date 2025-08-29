@@ -26,16 +26,102 @@ cd phase6-integration
 # 2. 安裝 Python 依賴
 pip install -r requirements.txt
 
-# 3. 安裝 Playwright 瀏覽器（可選，MVP 階段不使用）
-# playwright install chromium
-
-# 4. 設置 API 金鑰和配置
+# 3. 設置 API 金鑰和配置
 cp .env.example .env
 # 編輯 .env，填入你的 OPENAI_API_KEY
-# 建議：設置 ENABLE_PLAYWRIGHT=false（MVP 階段關閉複雜功能）
 
-# 5. 準備輸入數據
-# 將 Phase 1 的 CSV 文件放入 data/input/ 目錄
+# 4. 準備測試數據（首次使用建議從這裡開始）
+# 系統已內建測試數據，可直接開始
+```
+
+## 🛠️ **用戶操作指南**
+
+### System Prompt 迭代調整
+
+**調整 System Prompt**：
+```bash
+# 編輯 System Prompt（AI 角色定義）
+nano config/prompts/title_analysis_system.txt
+
+# 編輯 User Prompt 模板（具體指令）
+nano config/prompts/title_analysis.txt
+```
+
+**測試 Prompt 效果**：
+```bash
+# 快速測試新的 prompt 設計
+python3 test_prompts.py --input data/test_cases/new_projects_sample.csv --mock
+
+# 使用真實 API 測試（小預算）
+python3 test_prompts.py --input data/test_cases/version_updates_sample.csv --budget 1.0
+
+# 保存測試結果以便比較
+python3 test_prompts.py --input data/test_cases/new_projects_sample.csv --save-output
+```
+
+### 測試數據管理
+
+**查看可用測試案例**：
+```bash
+python3 test_prompts.py --list-test-cases
+```
+
+**添加自定義測試數據**：
+```bash
+# 在 data/test_cases/ 目錄下創建 CSV 文件
+# 格式與 Phase 1 輸出一致
+cp data/input/examples/sample_articles.csv data/test_cases/my_test.csv
+nano data/test_cases/my_test.csv  # 編輯測試案例
+```
+
+**內建測試案例**：
+- `new_projects_sample.csv` - 真實新項目發布案例
+- `version_updates_sample.csv` - 版本更新案例（應被過濾）
+
+### 觀察和比較結果
+
+**查看測試輸出**：
+```bash
+# 查看最新的測試結果
+ls -la data/test_outputs/
+
+# 查看詳細結果
+cat data/test_outputs/prompt_test_YYYYMMDD_HHMMSS.json
+```
+
+**比較不同 prompt 版本**：
+```bash
+# 測試版本 A
+python3 test_prompts.py --input data/test_cases/new_projects_sample.csv --save-output
+
+# 修改 prompt，測試版本 B
+nano config/prompts/title_analysis.txt
+python3 test_prompts.py --input data/test_cases/new_projects_sample.csv --save-output
+
+# 比較結果文件
+ls data/test_outputs/
+```
+
+### 完整流程測試
+
+**執行完整 Pipeline**：
+```bash
+# 單步測試（推薦開發時使用）
+python3 luigi_runner.py step1 --input data/input/examples/sample_articles.csv --budget 5.0
+
+# 完整流程測試  
+python3 luigi_runner.py pipeline --input data/input/examples/sample_articles.csv --budget 10.0
+```
+
+**查看執行結果**：
+```bash
+# 查看中間結果
+ls data/luigi_output/
+
+# 查看最終結果
+ls data/output/
+cat data/output/projects_*.csv  # CSV 格式結果
+cat data/output/phase6_pipeline_*.json  # 完整執行報告
 ```
 
 ### Luigi 工作流管理

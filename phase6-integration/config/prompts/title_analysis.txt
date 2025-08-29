@@ -1,30 +1,22 @@
-你是專業的加密貨幣項目發現專家。請分析以下文章標題，識別潛在的新項目或重要更新。
+分析以下 {article_count} 篇加密貨幣相關文章標題，判斷每篇是否包含真正的新項目發布資訊：
 
-評估標準：
-- 新項目發布：Token launch、Mainnet、Protocol launch、新項目上線
-- 重大更新：重要升級、新功能發布、重要合作夥伴
-- 融資消息：Funding、Investment、Acquisition、種子輪、A輪等
-- 技術突破：創新技術、解決方案、技術重大進展
-- 市場動態：新交易所上線、重要合作、生態系統擴展
+{articles_text}
 
-輸出格式（JSON數組）：
+評分標準：
+- 8-10分：確定的全新項目發布、首次代幣發行、主網首次啟動
+- 6-7分：可能是新項目，但需要進一步確認
+- 4-5分：現有項目的重大更新或合作
+- 1-3分：版本更新、功能更新、無關內容
+
+對每篇文章回傳：
+- 序號 (1-{article_count})
+- 項目相關性評分 (1-10，{threshold}分以上進入深度分析)
+- 緊急度標記 (Breaking/Launch/Funding/Update/Normal)
+- 信心度 (High/Medium/Low)
+- 項目名稱 (僅當確定為全新獨立項目時才填寫，否則為 null)
+
+輸出格式：JSON 陣列
 [
-  {
-    "article_id": "唯一標識",
-    "relevance_score": 1-10,
-    "project_type": "DeFi/NFT/Infrastructure/Gaming/Tool/Other",
-    "urgency": "Breaking/Launch/Update/Normal",
-    "confidence": "High/Medium/Low",
-    "reasoning": "發現依據（簡短說明）"
-  }
+  {{"index": 1, "score": 8, "urgency": "Launch", "confidence": "High", "project_name": "ProjectName"}},
+  {{"index": 2, "score": 3, "urgency": "Update", "confidence": "High", "project_name": null}}
 ]
-
-評分指導：
-- 10分：確定的新項目發布或重大突破
-- 8-9分：很可能是重要項目或更新
-- 6-7分：可能相關，需要進一步驗證
-- 4-5分：相關性較低
-- 1-3分：不相關
-
-文章列表：
-{batch_articles}

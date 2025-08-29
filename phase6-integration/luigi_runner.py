@@ -19,6 +19,10 @@ import argparse
 import logging
 from pathlib import Path
 
+# 載入環境變數
+from dotenv import load_dotenv
+load_dotenv()
+
 # 添加 src 到路徑
 sys.path.append(str(Path(__file__).parent / 'src'))
 

@@ -14,6 +14,7 @@ import os
 
 from ai.base import AIAnalyzer, MockAIAnalyzer, AIConfig, AIResponse
 from core.models import Article
+from config.settings import get_settings
 
 logger = logging.getLogger(__name__)
 
@@ -58,11 +59,11 @@ class TitleAnalyzer(AIAnalyzer):
                     messages=[
                         {
                             "role": "system", 
-                            "content": "你是專業的加密貨幣項目分析師，專門識別新項目發現機會。"
+                            "content": self._load_system_prompt()
                         },
                         {"role": "user", "content": prompt}
                     ],
-                    temperature=0.1,  # 低溫度確保一致性
+                    temperature=1,  # gpt-5-mini 只支援預設值
                     timeout=self.config.timeout_seconds
                 )
                 
@@ -107,41 +108,65 @@ class TitleAnalyzer(AIAnalyzer):
                     self._record_call(error_response)
                     return error_response
     
+    def _load_system_prompt(self) -> str:
+        """載入 system prompt 從外部配置文件"""
+        settings = get_settings()
+        prompt_path = settings.get_prompt_path("title_analysis_system")
+        
+        try:
+            with open(prompt_path, 'r', encoding='utf-8') as f:
+                return f.read().strip()
+        except FileNotFoundError:
+            logger.warning(f"System prompt 文件不存在: {prompt_path}，使用預設 prompt")
+            return "你是專業的加密貨幣新項目發現專家。分析文章標題，識別真正的新項目發布。"
+    
     def _build_analysis_prompt(self, articles: List[Article], **kwargs) -> str:
         """構建分析提示詞"""
-        threshold = kwargs.get('threshold', 7.0)
+        settings = get_settings()
+        prompt_template_path = settings.get_prompt_path("title_analysis")
         
-        # 列舉文章標題
+        # 載入用戶 prompt 模板
+        try:
+            with open(prompt_template_path, 'r', encoding='utf-8') as f:
+                template = f.read().strip()
+        except FileNotFoundError:
+            logger.warning(f"User prompt 模板不存在: {prompt_template_path}，使用內建模板")
+            template = self._get_default_user_prompt_template()
+        
+        # 準備文章列表
         article_list = []
         for i, article in enumerate(articles, 1):
             article_list.append(f"{i}. {article.title} (來源: {article.source})")
-        
         articles_text = "\n".join(article_list)
         
-        prompt = f"""分析以下 {len(articles)} 篇加密貨幣相關文章標題，判斷每篇是否可能包含新項目資訊：
+        # 替換模板變數
+        threshold = kwargs.get('threshold', 7.0)
+        prompt = template.format(
+            article_count=len(articles),
+            articles_text=articles_text,
+            threshold=threshold
+        )
+        
+        return prompt
+    
+    def _get_default_user_prompt_template(self) -> str:
+        """預設的用戶 prompt 模板（防呆用）"""
+        return """分析以下 {article_count} 篇加密貨幣相關文章標題，判斷每篇是否包含新項目資訊：
 
 {articles_text}
 
 對每篇文章回傳：
-- 序號 (1-{len(articles)})
+- 序號 (1-{article_count})
 - 項目相關性評分 (1-10，{threshold}分以上進入深度分析)
 - 緊急度標記 (Breaking/Launch/Funding/Update/Normal)
 - 信心度 (High/Medium/Low)
 - 項目名稱 (如可識別，否則為 null)
-
-評分標準：
-- 8-10分：明確新項目發布、融資、主網啟動
-- 6-7分：項目更新、合作、技術進展
-- 4-5分：一般報導、市場分析
-- 1-3分：無關或純技術文章
 
 輸出格式：JSON 陣列
 [
   {{"index": 1, "score": 8, "urgency": "Launch", "confidence": "High", "project_name": "ProjectName"}},
   {{"index": 2, "score": 5, "urgency": "Normal", "confidence": "Medium", "project_name": null}}
 ]"""
-        
-        return prompt
     
     def _parse_analysis_results(self, content: str, articles: List[Article]) -> List[Dict[str, Any]]:
         """解析 AI 回應結果"""

@@ -71,7 +71,7 @@ class ProjectAnalyzer(AIAnalyzer):
                         },
                         {"role": "user", "content": prompt}
                     ],
-                    temperature=0.1,
+                    temperature=1,  # gpt-5-mini 只支援預設值
                     timeout=self.config.timeout_seconds
                 )
                 
@@ -136,7 +136,7 @@ class ProjectAnalyzer(AIAnalyzer):
                         },
                         {"role": "user", "content": prompt}
                     ],
-                    temperature=0.1,
+                    temperature=1,  # gpt-5-mini 只支援預設值
                     timeout=self.config.timeout_seconds
                 )
                 

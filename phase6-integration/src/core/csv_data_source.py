@@ -70,6 +70,7 @@ class CSVDataSource(DataSource):
         required_fields = {'ID', '文章標題', '文章URL', '發布時間', '來源'}
         header_set = set(headers)
         
+        
         missing_fields = required_fields - header_set
         if missing_fields:
             logger.error(f"缺少必要欄位: {missing_fields}")
@@ -100,6 +101,11 @@ class CSVDataSource(DataSource):
                 except csv.Error:
                     delimiter = ','  # 預設使用逗號
                     logger.debug("使用預設 CSV 分隔符號: 逗號")
+                
+                # Force comma delimiter for our test cases since sniffer seems unreliable
+                if delimiter != ',' and ',' in sample:
+                    delimiter = ','
+                    logger.debug("強制使用逗號分隔符號")
                 
                 reader = csv.DictReader(csvfile, delimiter=delimiter)
                 
