@@ -23,23 +23,58 @@ Phase 6 智能分析系統是 LongTail 專案的核心模組，負責將 Phase 1
 # 1. 進入專案目錄
 cd phase6-integration
 
-# 2. 安裝依賴
+# 2. 安裝 Python 依賴
 pip install -r requirements.txt
 
-# 3. 設置 API 金鑰
+# 3. 安裝 Playwright 瀏覽器（可選，MVP 階段不使用）
+# playwright install chromium
+
+# 4. 設置 API 金鑰和配置
 cp .env.example .env
 # 編輯 .env，填入你的 OPENAI_API_KEY
+# 建議：設置 ENABLE_PLAYWRIGHT=false（MVP 階段關閉複雜功能）
 
-# 4. 準備輸入數據
+# 5. 準備輸入數據
 # 將 Phase 1 的 CSV 文件放入 data/input/ 目錄
 ```
 
-### 基本使用
+### Luigi 工作流管理
+
+#### 啟動 Luigi Scheduler
 ```bash
-# 標準運行（推薦）
+# 1. 啟動 Luigi scheduler（必需，後台服務）
+luigid --port 8082 --background
+
+# 2. 查看 Luigi Web UI
+# 瀏覽器開啟 http://localhost:8082
+# 功能：任務狀態、執行歷史、依賴關係圖、重試機制
+```
+
+#### Luigi 核心優勢
+- **冪等性**：重跑時自動跳過已完成任務，節省 API 成本
+- **斷點續傳**：從中斷處繼續，無需重頭開始
+- **依賴管理**：自動管理 Step 1→2→3 的執行順序
+- **狀態持久化**：任務狀態存儲在 `data/checkpoints/` 目錄
+- **原子性操作**：使用 .tmp → rename 確保檔案完整性
+
+#### 狀態檢查
+```bash
+# 查看任務狀態
+ls data/checkpoints/
+
+# 清除狀態重新開始（慎用！）
+rm -rf data/checkpoints/*
+```
+
+### 基本使用
+
+⚠️ **開發中警告**：核心業務邏輯尚未實作，以下命令為規劃中的介面
+
+```bash
+# 標準運行（推薦）- 待實作
 python run.py --input data/input/articles.csv --budget 50
 
-# 自定義參數
+# 自定義參數 - 待實作  
 python run.py \
   --input data/input/articles.csv \
   --budget 30 \
@@ -50,29 +85,42 @@ python run.py \
 
 ## 🏗️ 系統架構
 
-### 核心組件
+### 當前開發狀態
+
+**✅ 完成的基礎設施**
+- 完整的技術文檔系統
+- 環境變數配置系統（支援爬蟲合規、快取管理）
+- Luigi 工作流設計規範
+- 項目結構和抽象層設計
+
+**📚 可用參考資源**
+- Luigi 官方代碼範本 (`references/luigi-reference/`)
+- Crawl4AI 框架參考 (`references/crawl4ai-reference/`)
+- Playwright 自動化參考 (`references/playwright-reference/`)
+
+**🚧 待實作的核心組件**
 1. **CSV Reader** - 讀取 Phase 1 客製化數據（支援 CSV、JSON、JSONL）
 2. **Custom AI Filter** - 自研標題分析模組，直接呼叫 OpenAI API
 3. **Smart Crawler** - Crawl4AI 主力 + Fallback 機制確保成功率
 4. **Custom AI Analyzer** - 自研深度分析模組，專為項目發現優化
-5. **Luigi Orchestrator** - 工作流編排和任務管理
+5. **Luigi Orchestrator** - 工作流編排和任務管理實作
 
 ## 📊 處理流程
 
-### Layer 1: 自研標題篩選
+### Step 1: 智能標題篩選
 - **輸入**：4000+ 篇文章標題（來自客製化 RSS 系統）
 - **處理**：直接呼叫 OpenAI API，自定義提示詞
 - **輸出**：項目相關性評分 + 緊急度標記 + 信心度指標
 - **成本**：約 $2-5（透明可控）
 
-### Layer 1.5: 智能內容獲取
+### Step 2: 智能內容獲取
 - **主力**：Crawl4AI，LLM 友好的 Markdown 輸出
 - **備用**：requests + BeautifulSoup 處理簡單頁面
 - **終極**：Playwright 處理複雜 SPA 應用
 - **成功率**：95%+ 綜合覆蓋率
 
-### Layer 2: 自研深度分析  
-- **輸入**：Layer 1 篩選的高品質內容
+### Step 3: 深度項目分析  
+- **輸入**：Step 1 篩選的高品質內容
 - **處理**：自研 AI 分析模組，專為項目發現設計
 - **輸出**：結構化項目資訊 + 創新分析 + 行動建議
 - **成本**：約 $20-40
@@ -102,7 +150,7 @@ phase6-integration/
 ├── data/                  # 數據目錄
 │   ├── input/             # Phase 1 輸入數據
 │   ├── output/            # 處理結果
-│   ├── checkpoints/       # Luigi 斷點存檔
+│   ├── checkpoints/       # Luigi 斷點存檔（任務持久化）
 │   └── logs/              # 系統日誌
 ├── tests/                 # 測試文件
 └── requirements.txt
@@ -118,10 +166,18 @@ phase6-integration/
 
 ### 環境變數
 ```bash
+# AI 配置
 OPENAI_API_KEY=your_api_key_here
-OPENAI_MODEL=gpt-4o-mini  # 可選，預設使用性價比最高的模型
+OPENAI_MODEL=gpt-5-mini  # 可選，預設使用性價比最高的模型
+
+# 爬蟲配置
 MAX_CONTENT_LENGTH=50000   # 文章最大字數限制
-CRAWLER_DELAY=1            # 爬蟲延遲秒數
+CRAWLER_DELAY=1.0          # 爬蟲延遲秒數
+
+# 爬蟲合規性（推薦保持開啟）
+RESPECT_ROBOTS_TXT=true    # 檢查 robots.txt 文件
+ENABLE_CACHE=true          # 啟用內容快取，避免重複抓取
+ENABLE_PLAYWRIGHT=false    # MVP 階段建議關閉，降低複雜度
 ```
 
 ## 📈 效果評估
@@ -139,22 +195,39 @@ CRAWLER_DELAY=1            # 爬蟲延遲秒數
 - 重複項目比例
 - 處理成功率
 
-## 🔧 故障排除
+## 🚧 開發指南
 
-### 常見問題
-1. **API 限流**：降低並發數或增加延遲
-2. **爬蟲失敗**：檢查網路連線或啟用 Playwright
-3. **記憶體不足**：減小批次處理大小
-4. **成本超支**：調整篩選閾值或減少處理量
-
-### 日誌檢查
+### 開始開發
 ```bash
-# 查看最新日誌
-tail -f data/logs/app.log
+# 研究參考項目（建議順序）
+cd references/
+ls -la
 
-# 查看錯誤信息
-grep ERROR data/logs/app.log
+# 1. 先研究 Luigi 工作流設計
+cd luigi-reference/examples/
+# 重點文件：hello_world.py, top_artists.py
+
+# 2. 研究 Crawl4AI 爬蟲架構  
+cd ../crawl4ai-reference/crawl4ai/
+# 重點文件：web_crawler.py, extraction_strategy.py
+
+# 3. （可選）研究 Playwright 自動化
+cd ../playwright-reference/examples/
 ```
+
+### 實作優先級
+1. **配置系統測試** - 驗證環境變數載入
+2. **DataSource 抽象層** - 實作 CSV 讀取器
+3. **Luigi 基礎任務** - Hello World 級別的任務編排
+4. **AI API 集成** - 標題分析的 MVP 版本
+5. **爬蟲整合** - 基於 Crawl4AI 的內容獲取
+
+### 故障排除（實作後適用）
+
+**目前階段主要問題**：
+1. **缺少 run.py**：主入口文件待實作
+2. **src/ 目錄空白**：核心邏輯待開發
+3. **依賴未安裝**：需要根據實作進度調整 requirements.txt
 
 ## 🚀 下一步計劃
 

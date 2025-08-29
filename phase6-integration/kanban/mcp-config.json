@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "kanban": {
+      "command": "node",
+      "args": ["scripts/mcp-server.mjs"],
+      "cwd": ".",
+      "env": {}
+    }
+  }
+}

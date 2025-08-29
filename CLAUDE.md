@@ -4,10 +4,10 @@
 通過聊天的方式，逐步設計出滿足需求的產品規劃設計
 
 ## 當前狀態
-- **需求調查階段已完成** ✅
-- `archived` 中的技術規格僅供參考，真實需求已在對話中釐清
-- 核心需求：**建立加密項目早期發現系統，提供未知項目枚舉清單**
-- 重點：自動化 + 現成工具組合，非技術友好
+- **Phase 1 RSS 監控系統已完成** ✅ - MVP v3.0，191+ 項目已發現
+- **Phase 6 智能分析系統開發中** 🚧 - 自研 AI + Luigi 工作流架構完成
+- 核心需求：**建立加密項目早期發現系統，提供未知項目枚舉清單** 
+- 實現策略：Phase 1 數據收集 + Phase 6 AI 智能分析，跳躍式演進
 
 ## 目錄結構和工作規範
 
@@ -16,13 +16,13 @@
 - **不寫程式碼** - Phase 6 整合階段前，根目錄不包含任何實作代碼
 - **高階協調** - Claude 在此層級提供方向指導和問題分析
 
-### 實作工作區域
-- `/phase1-rss-monitoring/` - Phase 1 RSS 監控實作
-- `/phase2-telegram-monitoring/` - Phase 2 Telegram 監控實作
-- `/phase3-tech-signals/` - Phase 3 技術信號監控實作
-- `/phase4-onchain-monitoring/` - Phase 4 鏈上監控實作
-- `/phase5-domain-monitoring/` - Phase 5 域名監控實作
-- `/phase6-integration/` - Phase 6 系統整合實作
+### 實作工作區域  
+- `/phase1-rss-monitoring/` ✅ - RSS 監控系統已完成（MVP v3.0，191+ 項目發現）
+- `/phase2-telegram-monitoring/` 📋 - 基礎架構準備中，暫時優先度較低
+- `/phase3-tech-signals/` ⏸️ - 暫停，專注核心功能
+- `/phase4-onchain-monitoring/` ⏸️ - 暫停，專注核心功能  
+- `/phase5-domain-monitoring/` ⏸️ - 暫停，專注核心功能
+- `/phase6-integration/` 🚧 - **當前重點**，智能分析系統開發中
 
 ### 協作模式
 - **用戶：** 在各 phase 子目錄進行技術實作
@@ -47,4 +47,10 @@
 - `目錄結構說明.md` - 目錄使用說明
 
 ## 當前階段
-**Phase 1 準備階段** - 用戶將在 `phase1-rss-monitoring/` 開始實作
+**Phase 6 智能分析階段** - 基於 Phase 1 成功經驗，直接跳躍到智能分析系統開發
+
+### 開發重點
+- **自研 AI 模組** - 取代第三方 API 依賴，完全客製化
+- **Luigi 工作流** - 專業任務編排，支援斷點續傳  
+- **多層爬蟲策略** - Crawl4AI + 傳統爬蟲 + Playwright 三層保障
+- **成本控制** - 透明的預算限制和智能篩選機制
