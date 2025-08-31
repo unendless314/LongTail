@@ -1,0 +1,3 @@
+# Robots override allowlist (for local debugging only)
+# One URL prefix per line. Lines starting with # are comments.
+# This file SHOULD NOT be used in production. Each entry MUST have a justification in PR.

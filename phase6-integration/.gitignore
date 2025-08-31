@@ -42,7 +42,15 @@ Thumbs.db
 
 # Project Specific
 .env
-data/
+
+# Data hygiene: ignore all under data/ except examples used by docs and CI
+data/**
+!data/.gitkeep
+!data/output/
+!data/output/examples/**
+!data/input/
+!data/input/examples/**
+
 logs/
 debug/
 

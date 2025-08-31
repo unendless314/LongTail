@@ -27,15 +27,29 @@ Phase 6 is an intelligent analysis system that processes thousands of RSS articl
 
 ## Key Resources & Documentation
 
-- **Kanban Usage Guide**: `kanban/docs/SOP.md`
-- **System Architecture**: `docs/ARCHITECTURE.md` - Detailed system architecture and design decisions
-- **Product Requirements**: `docs/PRD.md` - Product requirements and success metrics  
-- **Technical Specification**: `docs/TECHNICAL_SPEC.md` - Technical specification overview and navigation
-- **Configuration Reference**: `docs/CONFIG_REFERENCE.md` - Complete configuration options reference
-- **Processing Flow**: `docs/PROCESSING_FLOW.md` - Detailed processing step implementation
-- **Data Sources**: `docs/DATA_SOURCES.md` - Data source abstraction and batch processing
-- **File Formats**: `docs/FILE_FORMATS.md` - Input/output file format specifications
-- **Reference Libraries**: `references/luigi-reference/` and `references/crawl4ai-reference/`
+### 規範性文檔（Normative - 機器可驗證）
+- **系統約定**: `docs/CONVENTIONS.md` - RFC 2119 規範的系統約定（MUST/SHOULD/MAY）
+- **API 契約**: `docs/API_CONTRACTS.md` - 三步驟處理契約索引
+- **Schema 規格**: `docs/api/*.schema.json` - 機器可驗證的嚴格格式規範
+
+### 說明性文檔（Non-normative - 導航和概覽）
+- **文檔導航**: `docs/README.md` - 規範性 vs 非規範性說明
+- **檔案格式**: `docs/FILE_FORMATS.md` - 範例路徑和格式說明
+- **處理流程**: `docs/PROCESSING_FLOW.md` - 流程概覽
+- **存儲策略**: `docs/STORAGE_STRATEGY.md` - 外掛存儲和保留策略
+- **CI 驗證**: `docs/CI_VALIDATION.md` - 本地和 CI 驗證指令
+
+### 產品和技術文檔
+- **產品需求**: `docs/PRD.md` - Product requirements and success metrics  
+- **技術規格**: `docs/TECHNICAL_SPEC.md` - Technical specification overview and navigation
+- **系統架構**: `docs/ARCHITECTURE.md` - Detailed system architecture and design decisions
+- **配置參考**: `docs/CONFIG_REFERENCE.md` - Complete configuration options reference
+- **數據來源**: `docs/DATA_SOURCES.md` - Data source abstraction and batch processing
+
+### 開發資源
+- **Kanban 使用**: `kanban/docs/SOP.md`
+- **參考程式庫**: `references/luigi-reference/` 和 `references/crawl4ai-reference/`
+- **爬蟲範例**: `docs/CRAWLER_RECIPES.md` - 非規範性技術實作範例
 
 ## **Critical Rules**
 
@@ -53,9 +67,11 @@ Phase 6 is an intelligent analysis system that processes thousands of RSS articl
     1. Planning Phase → Output a clear step-by-step plan of the intended changes
     2. Execution Phase → Apply the plan and output final code
     
+- **Always**: 遵守規範性文檔的規則 - 所有輸出必須符合 `docs/CONVENTIONS.md` 和對應的 schema
+- **Always**: 進行 CI 驗證前檢查 - 使用 `docs/CI_VALIDATION.md` 的本地驗證指令
 - **Always**: Seek approval before adding new packages; document rationale in commit message and update `requirements.txt`
 - **Always**: Use environment variables (.env file) instead of hardcoded values
-- **Always**: Move outdated content to `archive/`
+- **Always**: Move outdated content to `archived/`
 - **Always**: Place temp files in `temp/` and confirm if deletion is needed when done
 
 ### **🟢 PREFERRED**
@@ -64,6 +80,8 @@ Phase 6 is an intelligent analysis system that processes thousands of RSS articl
 - **Prefer**: Edit existing docs instead of creating new ones, unless there is a clear gap or modularization need
 - **Prefer**: Use environment variables (.env file) for configuration instead of hardcoded values
 - **Prefer**: Reference existing documentation modules in `docs/` rather than duplicating content
+- **Prefer**: 查閱規範性文檔 (`docs/CONVENTIONS.md`, `docs/API_CONTRACTS.md`) 而非重複內容
+- **Prefer**: 使用 `docs/FILE_FORMATS.md` 的範例路徑和格式說明
 
 
 ### **⚠️ CONFLICT RESOLUTION**
@@ -77,6 +95,8 @@ Phase 6 is an intelligent analysis system that processes thousands of RSS articl
 - **Impact scope** (required): Affected modules/files/behavior: _____
 - **Check existing code**: `rg -n "keyword"` or `grep -R "keyword" .`
 - **Check duplicate docs**: `find . -name "*.md"`
+- **規範性檢查**: 確認輸出符合 `docs/CONVENTIONS.md` 規範（命名、時區、metadata 等）
+- **Schema 驗證準備**: 如果產出檔案，確認對應 `docs/api/*.schema.json`
 - **Environment setup**: Verify `.env` file with OPENAI_API_KEY if AI processing involved
 - **Backup critical files** (if needed): `cp target-file temp/backup_$(date +%Y%m%d)`
 - Step-by-step plan of the intended changes:

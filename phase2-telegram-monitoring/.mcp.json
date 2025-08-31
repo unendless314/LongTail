@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "phase2-kanban": {
+      "command": "mcp-server-kanban",
+      "args": ["--board-path", "./kanban/docs/BOARD.md"],
+      "env": {
+        "KANBAN_BOARD_PATH": "./kanban/docs/BOARD.md"
+      }
+    }
+  }
+}

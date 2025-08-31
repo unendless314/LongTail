@@ -15,3 +15,9 @@
 /data/
 /logs/
 
+# Phase-level data and logs (nested directories)
+**/data/
+**/logs/
+**/*.session
+**/*.log
+

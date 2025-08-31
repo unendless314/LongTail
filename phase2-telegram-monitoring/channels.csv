@@ -1,0 +1,34 @@
+# Telegram Channels Configuration - Phase 2 Monitor
+# Format: channel_username,display_name,category,priority
+# Priority: high, medium, low
+
+# 主要加密貨幣新聞頻道
+cryptonews,Crypto News Official,news,high
+coindesk,CoinDesk,media,high
+cointelegraph,Cointelegraph,media,high
+theblock__,The Block,media,medium
+
+# 交易所官方公告
+binanceannouncements,Binance Announcements,exchange,high
+coinbaseassets,Coinbase Assets,exchange,high
+krakensupport,Kraken Exchange,exchange,medium
+
+# 主要項目官方頻道
+ethereumorg,Ethereum Foundation,project,high
+solana_announcements,Solana Foundation,project,high
+avalancheavax,Avalanche,project,medium
+near_announcements,NEAR Protocol,project,medium
+
+# DeFi 項目
+aaveaave,Aave Protocol,defi,medium
+uniswap,Uniswap Labs,defi,medium
+compoundfinance,Compound,defi,low
+
+# Web3 基礎設施
+thedefiant,The Defiant,media,medium
+messari,Messari,research,low
+
+# 備註：
+# - 高優先級頻道：每30分鐘檢查一次
+# - 中優先級頻道：每2小時檢查一次  
+# - 低優先級頻道：每6小時檢查一次

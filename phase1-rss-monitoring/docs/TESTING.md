@@ -107,7 +107,7 @@ python3 scripts/cli/dedup_stats.py               # Deduplication effectiveness
 
 # Database health monitoring  
 sqlite3 data/rss.db "SELECT COUNT(*) FROM run_history;"
-sqlite3 data/rss.db "SELECT COUNT(*) FROM fetch_logs WHERE status='error';"
+sqlite3 data/rss.db "SELECT COUNT(*) FROM fetch_logs WHERE outcome IN ('error','error_temp','error_perm','error_auth') ;"
 ```
 
 ### Adding New Tests

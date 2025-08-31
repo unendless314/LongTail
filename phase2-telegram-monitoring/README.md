@@ -22,7 +22,7 @@ cp .env.example .env
 
 ### 3. 運行監控
 ```bash
-python3 telegram_monitor.py
+python3 main.py
 ```
 
 ### 4. 檢視結果
@@ -88,11 +88,23 @@ phase2-telegram-monitoring/
 ├── README.md              # 本檔案
 ├── requirements.txt       # Python 依賴
 ├── .env.example          # 環境設定範例
-├── telegram_monitor.py   # 主程式
-├── keywords.txt          # 關鍵字設定
-├── data/                 # 輸出目錄
+├── main.py               # 主程式
+├── setup.py              # 資料庫初始化
+├── web.py                # Web 界面
+├── config.py             # 配置管理
+├── fetcher.py            # Telegram 抓取器
+├── storage.py            # 消息存儲
+├── analysis.py           # 項目分析 (復用 Phase 1)
+├── html_utils.py         # 文字處理 (復用 Phase 1)
+├── dedup_utils.py        # 去重邏輯 (復用 Phase 1)
+├── db.py                 # 資料庫連接 (復用 Phase 1)
+├── channels.csv          # 頻道清單
+├── strategies/           # 分析策略 (複製 Phase 1)
+├── data/                 # 數據庫和輸出目錄
+├── logs/                 # 日誌目錄
 ├── docs/
-│   └── PRD.md           # 產品需求文件
+│   ├── TECHNICAL_SPEC.md  # 技術規格文件
+│   └── DEV_COMMANDS.md    # 開發命令指南
 └── scripts/             # 輔助腳本
 ```
 
@@ -118,7 +130,7 @@ A: 減少 `limit` 參數或增加清理頻率
 
 ### 日誌檢查
 ```bash
-tail -f telegram_monitor.log
+tail -f logs/telegram_monitor.log
 ```
 
 ## 📈 後續計劃
@@ -131,6 +143,7 @@ tail -f telegram_monitor.log
 ---
 
 **相關文檔：**
-- [產品需求文件](docs/PRD.md)
+- [產品需求文件](Phase2-Telegram-監控系統-PRD.md)
+- [技術規格文件](docs/TECHNICAL_SPEC.md)
 - [Phase 1 RSS 監控](../phase1-rss-monitoring/)
 - [專案總體規劃](../docs/完整實施計劃-多階段演進.md)

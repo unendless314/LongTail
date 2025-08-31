@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/phase6/step3_projects.schema.json",
+  "title": "Phase 6 - Step 3 Output (Project Discoveries)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["metadata", "projects"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "producer", "generated_at", "run_id", "input_file", "params"
+      ],
+      "properties": {
+        "schema_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+        "producer": { "type": "string" },
+        "generated_at": { "type": "string", "format": "date-time" },
+        "run_id": { "type": "string" },
+        "input_file": { "type": "string" },
+        "params": {
+          "type": "object",
+          "additionalProperties": true,
+          "properties": {
+            "min_confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+            "analysis_batch_size": { "type": "integer", "minimum": 1 },
+            "enable_batching": { "type": "boolean" }
+          }
+        }
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id", "name", "description", "confidence_score", "discovered_at"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "name": { "type": "string", "minLength": 1 },
+          "description": { "type": "string", "minLength": 1 },
+          "confidence_score": { "type": "number", "minimum": 0, "maximum": 1 },
+          "discovered_at": { "type": "string", "format": "date-time" },
+
+          "category": { "type": "string", "enum": ["defi", "nft", "gaming", "infrastructure", "layer1", "layer2", "other"] },
+          "stage": { "type": "string", "enum": ["concept", "development", "testnet", "mainnet", "live", "unknown"] },
+          "timing_sensitivity": { "type": "string", "enum": ["breaking", "hot", "normal", "historical"] },
+          "official_website": { "type": ["string", "null"], "format": "uri" },
+          "token_symbol": { "type": ["string", "null"], "maxLength": 16 },
+          "blockchain": {
+            "type": ["string", "null"],
+            "deprecated": true,
+            "description": "Deprecated: omit or use analysis.networks; kept for backward compatibility."
+          },
+          "tags": { "type": "array", "items": { "type": "string" } },
+          "analysis": { "type": "object", "additionalProperties": true },
+
+          "source_refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["article_id"],
+              "properties": {
+                "article_id": { "type": "integer", "minimum": 1 },
+                "url": { "type": ["string", "null"], "format": "uri" },
+                "title": { "type": ["string", "null"] }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

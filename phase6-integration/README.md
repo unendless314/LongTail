@@ -1,336 +1,239 @@
-# Phase 6 - 智能分析系統
+# Phase 6 智能分析系統
 
-## 🎯 專案概述
+**狀態**: Framework Ready - 完整技術文檔系統和配置架構已完成  
+**下一階段**: 核心業務邏輯實作
 
-Phase 6 智能分析系統是 LongTail 專案的核心模組，負責將 Phase 1 RSS 監控收集的文章透過自研 AI 分析模組，自動發現和枚舉未知的加密項目。
+---
 
-### 系統特色
-- **自研 AI 模組** - 完全客製化的分析邏輯，透明的成本控制
-- **智能爬蟲組合** - Crawl4AI 主力 + 傳統爬蟲備用，確保高成功率
-- **Luigi 工作流** - 專業任務編排，支援斷點續傳和錯誤恢復
-- **多格式支援** - CSV、JSON、JSONL 靈活輸出
-- **結果導向** - 專注於發現有價值的早期項目線索
+## 🎯 系統概述
+
+Phase 6 是一個智能加密項目發現系統，專門處理來自 Phase 1 RSS 監控的大量文章，透過三步驟 AI 分析流程自動發現未知的加密貨幣項目。
+
+### 核心價值
+- **自動化發現**：從 4000+ 篇文章中發現 20-50 個有價值項目
+- **成本可控**：透明的 AI API 成本，每項目 <$5
+- **高準確率**：>80% 發現項目具實際價值
+- **零耦合架構**：檔案交換設計，支援斷點續傳
+
+## 🏗️ 系統架構
+
+### 處理流程
+```
+Phase 1 RSS → Step 1 Filter → Step 2 Crawl → Step 3 Analysis → Projects
+```
+
+### 關鍵設計
+- **規範性文檔**：機器可驗證的嚴格契約 (CONVENTIONS.md, API_CONTRACTS.md, schemas)
+- **外掛存儲**：內容不嵌入，使用 content_path + checksum + text_length
+- **Luigi 工作流**：專業任務編排，冪等性和斷點續傳
+- **CI 驗證**：自動化 schema 驗證 + E2E 測試 + 時區檢查
 
 ## 📋 快速開始
 
 ### 環境需求
 - Python 3.9+
 - OpenAI API Key
-- 8GB+ 記憶體（處理大量文章時）
+- 8GB+ 記憶體
 
 ### 安裝步驟
 ```bash
-# 1. 進入專案目錄
-cd phase6-integration
-
-# 2. 安裝 Python 依賴
+# 1. 安裝依賴
 pip install -r requirements.txt
 
-# 3. 設置 API 金鑰和配置
+# 2. 設置配置
 cp .env.example .env
-# 編輯 .env，填入你的 OPENAI_API_KEY
+# 編輯 .env：
+# - 填入 OPENAI_API_KEY
+# - （可選）調整 AI 模型與提示詞模板路徑：
+#     OPENAI_MODEL_STEP1=gpt-5-mini
+#     OPENAI_MODEL_STEP3=gpt-5-mini
+#     PROMPTS_DIR=config/prompts
+#     PROMPT_STEP1_TEMPLATE=step1_title_filter.prompt.j2
+#     PROMPT_STEP3_TEMPLATE=step3_project_analysis.prompt.j2
 
-# 4. 準備測試數據（首次使用建議從這裡開始）
-# 系統已內建測試數據，可直接開始
+# 3. 驗證安裝（文檔階段）
+# 目前僅提供文檔與範例檔，程式入口與工作流待實作。
+# 請使用 docs/CI_VALIDATION.md 的指令驗證 schema 與 examples。
+ 
+# 4.（建議）設定輸入時間時區補齊
+# 來源 CSV 的時間若無時區，輸出前將以此預設時區補齊（預設 UTC）
+# 在 .env 中設定：INPUT_TZ_FALLBACK=+00:00
 ```
 
-## 🛠️ **用戶操作指南**
-
-### System Prompt 迭代調整
-
-**調整 System Prompt**：
+### 基本使用（待實作）
 ```bash
-# 編輯 System Prompt（AI 角色定義）
-nano config/prompts/title_analysis_system.txt
+# 標準執行（待實作）
+python run.py --input data/input/examples/sample_articles.csv --dry-run --format json
 
-# 編輯 User Prompt 模板（具體指令）
-nano config/prompts/title_analysis.txt
+# 驗證輸出
+# 詳見 docs/CI_VALIDATION.md
 ```
 
-**測試 Prompt 效果**：
+## 📖 文檔導航
+
+### 🔒 規範性文檔（必須遵守）
+- **[系統約定](docs/CONVENTIONS.md)** - RFC 2119 規範，MUST/SHOULD/MAY 規則
+- **[API 契約](docs/API_CONTRACTS.md)** - 三步驟處理契約索引
+- **[Schema 規格](docs/api/)** - 機器可驗證的格式規範
+- **[輸入 CSV 契約](docs/INPUT_CSV.md)** - Phase 1 → Phase 6 欄位別名與正規化（Input Adapter）
+- **[Run ID/Hash 規範](docs/RUN_ID_AND_PARAMHASH.md)** - 固定鍵集合與序列化（簡版）
+
+### 📘 說明性文檔（導航和概覽）
+- **[文檔導航](docs/README.md)** - 規範性 vs 非規範性說明
+- **[產品需求](docs/PRD.md)** - 完整產品規劃和成功標準
+- **[檔案格式](docs/FILE_FORMATS.md)** - 範例和路徑說明
+- **[處理流程](docs/PROCESSING_FLOW.md)** - 流程概覽
+- **[存儲策略](docs/STORAGE_STRATEGY.md)** - 外掛存儲和保留策略
+- **[CI 驗證](docs/CI_VALIDATION.md)** - 本地和 CI 驗證指令
+
+## 🧪 驗證和測試
+
+### 本地驗證
 ```bash
-# 快速測試新的 prompt 設計
-python3 test_prompts.py --input data/test_cases/new_projects_sample.csv --mock
+# Step 1 和 Step 3 範例驗證
+jsonschema -i data/output/examples/step1.json docs/api/STEP1_TITLE_FILTER.schema.json
+jsonschema -i data/output/examples/step3.json docs/api/STEP3_PROJECTS.schema.json
 
-# 使用真實 API 測試（小預算）
-python3 test_prompts.py --input data/test_cases/version_updates_sample.csv --budget 1.0
-
-# 保存測試結果以便比較
-python3 test_prompts.py --input data/test_cases/new_projects_sample.csv --save-output
+# Step 2 JSONL 逐行驗證（詳見 docs/CI_VALIDATION.md）
 ```
 
-### 測試數據管理
+注意：
+- Phase 1 → Phase 6 邊界輸入為 CSV，來源時間欄位可能不含時區。
+- 在寫出任何步驟的輸出檔前，必須以 `INPUT_TZ_FALLBACK`（預設 `+00:00`）補上時區並格式化為 ISO 8601，否則 CI 會拒絕。
 
-**查看可用測試案例**：
+提示詞外部化：
+- 所有 AI 提示詞以外部模板檔管理（禁止硬編碼）。詳見 `docs/PROMPTS.md`。
+
+### E2E 測試（待實作）
 ```bash
-python3 test_prompts.py --list-test-cases
+# 乾跑測試
+python run.py --input data/input/examples/sample_articles.csv --dry-run --format json
+
+# 驗證產出（使用 docs/CI_VALIDATION.md 的完整指令）
 ```
 
-**添加自定義測試數據**：
-```bash
-# 在 data/test_cases/ 目錄下創建 CSV 文件
-# 格式與 Phase 1 輸出一致
-cp data/input/examples/sample_articles.csv data/test_cases/my_test.csv
-nano data/test_cases/my_test.csv  # 編輯測試案例
-```
+### CI 狀態
+所有提交都會自動執行：
+- Schema 驗證（Step 1/2/3）
+- E2E 乾跑測試
+- 時區合規檢查
+- Sidecar 完整性驗證
 
-**內建測試案例**：
-- `new_projects_sample.csv` - 真實新項目發布案例
-- `version_updates_sample.csv` - 版本更新案例（應被過濾）
+## 🛠️ 開發狀態
 
-### 觀察和比較結果
+### ✅ 已完成
+- **完整文檔系統**：規範性和非規範性文檔齊全
+- **配置架構**：環境變數系統和合規特性
+- **驗證機制**：CI/CD 自動化驗證流程
+- **Luigi 設計**：工作流架構規範
+- **參考資源**：Luigi 和 Crawl4AI 代碼範本
 
-**查看測試輸出**：
-```bash
-# 查看最新的測試結果
-ls -la data/test_outputs/
-
-# 查看詳細結果
-cat data/test_outputs/prompt_test_YYYYMMDD_HHMMSS.json
-```
-
-**比較不同 prompt 版本**：
-```bash
-# 測試版本 A
-python3 test_prompts.py --input data/test_cases/new_projects_sample.csv --save-output
-
-# 修改 prompt，測試版本 B
-nano config/prompts/title_analysis.txt
-python3 test_prompts.py --input data/test_cases/new_projects_sample.csv --save-output
-
-# 比較結果文件
-ls data/test_outputs/
-```
-
-### 完整流程測試
-
-**執行完整 Pipeline**：
-```bash
-# 單步測試（推薦開發時使用）
-python3 luigi_runner.py step1 --input data/input/examples/sample_articles.csv --budget 5.0
-
-# 完整流程測試  
-python3 luigi_runner.py pipeline --input data/input/examples/sample_articles.csv --budget 10.0
-```
-
-**查看執行結果**：
-```bash
-# 查看中間結果
-ls data/luigi_output/
-
-# 查看最終結果
-ls data/output/
-cat data/output/projects_*.csv  # CSV 格式結果
-cat data/output/phase6_pipeline_*.json  # 完整執行報告
-```
-
-### Luigi 工作流管理
-
-#### 啟動 Luigi Scheduler
-```bash
-# 1. 啟動 Luigi scheduler（必需，後台服務）
-luigid --port 8082 --background
-
-# 2. 查看 Luigi Web UI
-# 瀏覽器開啟 http://localhost:8082
-# 功能：任務狀態、執行歷史、依賴關係圖、重試機制
-```
-
-#### Luigi 核心優勢
-- **冪等性**：重跑時自動跳過已完成任務，節省 API 成本
-- **斷點續傳**：從中斷處繼續，無需重頭開始
-- **依賴管理**：自動管理 Step 1→2→3 的執行順序
-- **狀態持久化**：任務狀態存儲在 `data/checkpoints/` 目錄
-- **原子性操作**：使用 .tmp → rename 確保檔案完整性
-
-#### 狀態檢查
-```bash
-# 查看任務狀態
-ls data/checkpoints/
-
-# 清除狀態重新開始（慎用！）
-rm -rf data/checkpoints/*
-```
-
-### 基本使用
-
-⚠️ **開發中警告**：核心業務邏輯尚未實作，以下命令為規劃中的介面
-
-```bash
-# 標準運行（推薦）- 待實作
-python run.py --input data/input/articles.csv --budget 50
-
-# 自定義參數 - 待實作  
-python run.py \
-  --input data/input/articles.csv \
-  --budget 30 \
-  --threshold 7 \
-  --batch-size 50 \
-  --output data/output/projects.csv
-```
-
-## 🏗️ 系統架構
-
-### 當前開發狀態
-
-**✅ 完成的基礎設施**
-- 完整的技術文檔系統
-- 環境變數配置系統（支援爬蟲合規、快取管理）
-- Luigi 工作流設計規範
-- 項目結構和抽象層設計
-
-**📚 可用參考資源**
-- Luigi 官方代碼範本 (`references/luigi-reference/`)
-- Crawl4AI 框架參考 (`references/crawl4ai-reference/`)
-- Playwright 自動化參考 (`references/playwright-reference/`)
-
-**🚧 待實作的核心組件**
-1. **CSV Reader** - 讀取 Phase 1 客製化數據（支援 CSV、JSON、JSONL）
-2. **Custom AI Filter** - 自研標題分析模組，直接呼叫 OpenAI API
-3. **Smart Crawler** - Crawl4AI 主力 + Fallback 機制確保成功率
-4. **Custom AI Analyzer** - 自研深度分析模組，專為項目發現優化
-5. **Luigi Orchestrator** - 工作流編排和任務管理實作
-
-## 📊 處理流程
-
-### Step 1: 智能標題篩選
-- **輸入**：4000+ 篇文章標題（來自客製化 RSS 系統）
-- **處理**：直接呼叫 OpenAI API，自定義提示詞
-- **輸出**：項目相關性評分 + 緊急度標記 + 信心度指標
-- **成本**：約 $2-5（透明可控）
-
-### Step 2: 智能內容獲取
-- **主力**：Crawl4AI，LLM 友好的 Markdown 輸出
-- **備用**：requests + BeautifulSoup 處理簡單頁面
-- **終極**：Playwright 處理複雜 SPA 應用
-- **成功率**：95%+ 綜合覆蓋率
-
-### Step 3: 深度項目分析  
-- **輸入**：Step 1 篩選的高品質內容
-- **處理**：自研 AI 分析模組，專為項目發現設計
-- **輸出**：結構化項目資訊 + 創新分析 + 行動建議
-- **成本**：約 $20-40
-
-### 結果管理
-- **Luigi 保障**：任務不遺漏、不重複、支援斷點續傳
-- **多格式輸出**：CSV、JSON、JSONL 按需選擇
-- **智能去重**：基於項目名稱和官網自動合併
-- **分類標籤**：自定義標籤系統，便於後續分析
+### 🚧 待實作
+- **核心業務邏輯**：src/ 目錄中的實際處理代碼
+- **run.py 主入口**：統一的命令行介面
+- **Luigi 任務實作**：工作流的具體實現
+- **AI 模組整合**：OpenAI API 調用和處理
+- **爬蟲系統**：Crawl4AI + 備援爬蟲整合
 
 ## 📁 目錄結構
 
 ```
 phase6-integration/
-├── docs/                    # 文檔
+├── docs/                    # 完整文檔系統
+│   ├── CONVENTIONS.md      # 🔒 系統約定（規範性）
+│   ├── API_CONTRACTS.md    # 🔒 API 契約（規範性）  
+│   ├── api/*.schema.json   # 🔒 Schema 規格（規範性）
 │   ├── PRD.md              # 產品需求文檔
-│   └── TECHNICAL_SPEC.md   # 技術規格文檔
+│   ├── README.md           # 文檔導航
+│   ├── FILE_FORMATS.md     # 檔案格式說明
+│   ├── PROCESSING_FLOW.md  # 處理流程概覽
+│   ├── STORAGE_STRATEGY.md # 存儲策略
+│   └── CI_VALIDATION.md    # 驗證指令
 ├── src/                    # 原始碼
-│   ├── core/              # 數據處理核心
-│   ├── ai/                # 自研 AI 分析模組
-│   ├── crawler/           # 智能爬蟲組件
-│   ├── workflow/          # Luigi 工作流
-│   └── utils/             # 工具函數
-├── config/                 # 設定和提示詞
-│   ├── settings.py        # 系統配置
-│   └── prompts/           # AI 提示詞模板
-├── data/                  # 數據目錄
-│   ├── input/             # Phase 1 輸入數據
-│   ├── output/            # 處理結果
-│   ├── checkpoints/       # Luigi 斷點存檔（任務持久化）
-│   └── logs/              # 系統日誌
-├── tests/                 # 測試文件
-└── requirements.txt
+│   └── phase6/            # Phase 6 套件
+│       ├── core/          # 數據處理核心（hash_basis、input_adapter 等）
+│       ├── utils/         # 工具函數（時區、事件等）
+│       ├── writers/       # 契約輸出寫入器（Step1/2/3 檔名與 sidecar）
+│       ├── ai/            # AI 分析模組（預留）
+│       ├── crawler/       # 爬蟲組件（預留）
+│       └── workflow/      # Luigi 工作流（預留）
+├── data/                  
+│   ├── input/examples/           # 測試輸入數據（Phase 1 → Phase 6 邊界：CSV）
+│   ├── output/examples/          # Golden 範例檔案
+│   ├── output/{run_id}/          # 每次處理的產出目錄（依 CONVENTIONS 命名）
+│   └── content/                  # 外掛存儲內容（Step 2 文本 gzip 三元組）
+├── config/                # 配置與提示詞
+│   └── prompts/           # 外部化提示詞模板（已提供占位模板）
+├── tests/                 # 測試文件（待實作；尚未建立）
+├── archived/              # 歷史文檔備份
+├── references/            # Luigi 和 Crawl4AI 參考代碼
+├── .github/workflows/     # CI 驗證流程
+└── run.py                 # 最小 CLI 入口（dry-run 可用）
 ```
 
 ## ⚙️ 配置選項
-
-### 主要參數
-- `--budget`: 預算限制（美元）
-- `--threshold`: Layer 1 篩選分數閾值
-- `--batch-size`: 批次處理大小
-- `--resume`: 從斷點續傳
 
 ### 環境變數
 ```bash
 # AI 配置
 OPENAI_API_KEY=your_api_key_here
-OPENAI_MODEL=gpt-5-mini  # 可選，預設使用性價比最高的模型
+OPENAI_MODEL_STEP1=gpt-5-mini
+OPENAI_MODEL_STEP3=gpt-5-mini
+PROMPTS_DIR=config/prompts
+PROMPT_STEP1_TEMPLATE=step1_title_filter.prompt.j2
+PROMPT_STEP3_TEMPLATE=step3_project_analysis.prompt.j2
 
 # 爬蟲配置
-MAX_CONTENT_LENGTH=50000   # 文章最大字數限制
-CRAWLER_DELAY=1.0          # 爬蟲延遲秒數
+MAX_CONTENT_LENGTH=50000
+CRAWLER_DELAY=1.0
+RESPECT_ROBOTS_TXT=true
+ENABLE_CACHE=true
 
-# 爬蟲合規性（推薦保持開啟）
-RESPECT_ROBOTS_TXT=true    # 檢查 robots.txt 文件
-ENABLE_CACHE=true          # 啟用內容快取，避免重複抓取
-ENABLE_PLAYWRIGHT=false    # MVP 階段建議關閉，降低複雜度
+# 預算/記帳（精算 + 軟上限）
+MAX_BUDGET_USD=50.0
+BUDGET_SOFT_CAP_PCT=0.90
+BUDGET_CONCURRENCY_THROTTLE_PCT=0.85
+PRICE_CONFIG_PATH=config/pricing/openai.json
 ```
 
-## 📈 效果評估
+### 主要參數（待實作）
+- `--input`: 輸入檔案路徑
+- `--budget`: API 預算限制
+- `--dry-run`: 乾跑模式
+- `--export-format`: 額外匯出副本（csv/none），僅供人類檢查；契約輸出固定為 Step 1/3 JSON、Step 2 JSONL
 
-### 預期指標
-- **發現項目數**：每次處理預期發現 20-50 個項目
-- **準確率**：>80% 的項目具有實際研究價值
-- **成本效益**：每個有效項目發現成本 <$5
-- **處理速度**：4000 篇文章完整處理約 2-4 小時
+備註：根目錄提供一份大型真實輸入檔 `all_projects_2025-08-28.csv`（約 3000 筆）供驗證使用；亦提供 `data/input/examples/` 內的小型範例檔以便快速測試。
 
-### 品質檢查
-系統會自動生成品質報告，包括：
-- 發現項目的類型分布
-- AI 信心度統計
-- 重複項目比例
-- 處理成功率
+## 📊 預期效果
 
-## 🚧 開發指南
+### 目標指標
+- **發現項目數**：20-50 個/次
+- **準確率**：>80%
+- **成本效益**：<$5/項目
+- **處理速度**：2-4 小時/4000 篇文章
 
-### 開始開發
-```bash
-# 研究參考項目（建議順序）
-cd references/
-ls -la
+### 技術指標
+- **Schema 合規率**：100%（CI 強制）
+- **時區合規率**：100%（自動檢查）
+- **爬蟲成功率**：>95%
 
-# 1. 先研究 Luigi 工作流設計
-cd luigi-reference/examples/
-# 重點文件：hello_world.py, top_artists.py
+## 🚀 下一步
 
-# 2. 研究 Crawl4AI 爬蟲架構  
-cd ../crawl4ai-reference/crawl4ai/
-# 重點文件：web_crawler.py, extraction_strategy.py
+### 開發優先級
+1. **DataSource 抽象層** - CSV（Phase 1 邊界）/ JSONL（步驟間）讀取
+2. **run.py 主入口** - 命令行介面
+3. **Luigi 基礎任務** - 工作流框架
+4. **AI 模組整合** - Step 1 標題分析
+5. **爬蟲系統** - Step 2 內容獲取
+6. **項目分析** - Step 3 深度分析
 
-# 3. （可選）研究 Playwright 自動化
-cd ../playwright-reference/examples/
-```
-
-### 實作優先級
-1. **配置系統測試** - 驗證環境變數載入
-2. **DataSource 抽象層** - 實作 CSV 讀取器
-3. **Luigi 基礎任務** - Hello World 級別的任務編排
-4. **AI API 集成** - 標題分析的 MVP 版本
-5. **爬蟲整合** - 基於 Crawl4AI 的內容獲取
-
-### 故障排除（實作後適用）
-
-**目前階段主要問題**：
-1. **缺少 run.py**：主入口文件待實作
-2. **src/ 目錄空白**：核心邏輯待開發
-3. **依賴未安裝**：需要根據實作進度調整 requirements.txt
-
-## 🚀 下一步計劃
-
-### 短期優化
-- [ ] 優化 AI 提示詞，提高分析準確度
-- [ ] 增加更多爬蟲來源支援
-- [ ] 實現 Web UI 介面
-
-### 長期發展
-- [ ] 與其他 Phase 系統整合
-- [ ] 項目追蹤和更新提醒
-- [ ] 投資機會評估模組
-
-## 📞 支援
-
-如有問題或建議，請在根目錄創建 issue 或直接與開發團隊聯繫。
+### 參考資源
+- **Luigi 範例**：`references/luigi-reference/examples/`
+- **Crawl4AI 架構**：`references/crawl4ai-reference/crawl4ai/`
+- **技術細節**：`docs/CRAWLER_RECIPES.md`
 
 ---
 
-**重要提醒**：本系統設計用於研究目的，請遵守相關法規和各網站的使用條款。
+**重要**：本系統遵循嚴格的規範性文檔架構。所有開發都必須符合 `docs/CONVENTIONS.md` 和對應 schema 規範。在開發前，請詳閱文檔導航 (`docs/README.md`) 了解完整架構。
+
+**法律聲明**：本系統設計用於研究目的，請遵守相關法規和網站使用條款。
