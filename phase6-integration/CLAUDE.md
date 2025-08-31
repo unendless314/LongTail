@@ -4,26 +4,28 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Phase 6 is an intelligent analysis system that processes thousands of RSS articles from Phase 1 to automatically discover unknown crypto projects. It uses file-based architecture for modular isolation and Luigi workflows for reliable task orchestration.
+Phase 6 is an intelligent analysis system that processes thousands of RSS articles from Phase 1 to automatically discover unknown crypto projects. It uses file-based architecture for modular isolation and is designed for Luigi workflows for reliable task orchestration.
 
 **Key Design Principles:**
 - File-exchange architecture (CSV/JSONL) for zero coupling between phases
-- Custom AI modules calling OpenAI API directly for full control
-- Multi-layer crawler strategy (Crawl4AI + requests fallback)
+- Custom AI modules designed to call OpenAI API directly for full control (not yet implemented)
+- Multi-layer crawler strategy planned (Crawl4AI + requests fallback)
 - Batch processing optimization to save 60-80% API costs
 - Staged evolution from MVP (CSV, manual) to production (JSONL, automated)
 
-**Status**: Framework Ready - Complete technical documentation, configuration system, and project structure
+**Status**: Core Framework Implemented - Working CLI with dry-run capability and basic pipeline
 
 **Current Implementation Status**: 
-- **Framework Ready**: Complete technical documentation, configuration system, and project structure
-- **Reference Libraries Available**: Luigi and Crawl4AI reference codebases downloaded in `references/` 
-- **Implementation Pending**: Core business logic in `src/` directories awaits development
-- **Configuration System Complete**: Full environment variable system with crawler compliance features
+- **Post-Refactoring**: Major code restructuring completed, legacy code archived
+- **Core Framework**: Input adapter, hash basis, step writers, timezone utils implemented (~400+ lines)
+- **Working CLI**: `run.py` functional with dry-run mode and basic pipeline
+- **Documentation System**: Complete normative and non-normative documentation
+- **Configuration System**: Full environment variable system with crawler compliance features
+- **Task Management**: Uses MCP kanban tools for task management
 
-**Next Phase**: See strategic tasks tagged `[EPIC]` in `kanban/docs/BOARD.md`
+**Next Phase**: AI modules, crawler integration, Luigi workflows
 
-**Workflow**: Choose tasks from `kanban/docs/BOARD.md` → implement → test → complete
+**Workflow**: Use MCP kanban tools → implement → test → complete
 
 ## Key Resources & Documentation
 
@@ -39,15 +41,19 @@ Phase 6 is an intelligent analysis system that processes thousands of RSS articl
 - **存儲策略**: `docs/STORAGE_STRATEGY.md` - 外掛存儲和保留策略
 - **CI 驗證**: `docs/CI_VALIDATION.md` - 本地和 CI 驗證指令
 
-### 產品和技術文檔
+### 其他重要文檔
 - **產品需求**: `docs/PRD.md` - Product requirements and success metrics  
-- **技術規格**: `docs/TECHNICAL_SPEC.md` - Technical specification overview and navigation
-- **系統架構**: `docs/ARCHITECTURE.md` - Detailed system architecture and design decisions
-- **配置參考**: `docs/CONFIG_REFERENCE.md` - Complete configuration options reference
-- **數據來源**: `docs/DATA_SOURCES.md` - Data source abstraction and batch processing
+- **輸入 CSV**: `docs/INPUT_CSV.md` - Phase 1 → Phase 6 輸入契約
+- **Run ID/Hash**: `docs/RUN_ID_AND_PARAMHASH.md` - 固定鍵集合與序列化
+- **預算管理**: `docs/BUDGETING.md` - 成本精算與軟上限
+- **聚合策略**: `docs/AGGREGATION.md` - 專案聚合與穩定 ID 規則
+- **爬蟲策略**: `docs/CRAWLER_POLICY.md` - MIME、重試、robots、失敗語義
+- **日誌規範**: `docs/LOGGING.md` - 日誌與可觀測性
+- **乾跑策略**: `docs/DRY_RUN.md` - 乾跑策略與 fixtures
+- **提示詞管理**: `docs/PROMPTS.md` - 提示詞模板外部化
 
 ### 開發資源
-- **Kanban 使用**: `kanban/docs/SOP.md`
+- **Task Management**: Use MCP kanban tools (mcp__kanban__* functions available)
 - **參考程式庫**: `references/luigi-reference/` 和 `references/crawl4ai-reference/`
 - **爬蟲範例**: `docs/CRAWLER_RECIPES.md` - 非規範性技術實作範例
 
@@ -61,7 +67,7 @@ Phase 6 is an intelligent analysis system that processes thousands of RSS articl
 
 ### ✅ REQUIRED
 
-- **Always**: Use kanban MCP for task management (see `kanban/docs/SOP.md` for MCP tools)
+- **Always**: Use MCP kanban tools for task management (mcp__kanban__* functions available)
 - **Always**: Follow a two-phase workflow for any code modification
     
     1. Planning Phase → Output a clear step-by-step plan of the intended changes
@@ -83,7 +89,6 @@ Phase 6 is an intelligent analysis system that processes thousands of RSS articl
 - **Prefer**: 查閱規範性文檔 (`docs/CONVENTIONS.md`, `docs/API_CONTRACTS.md`) 而非重複內容
 - **Prefer**: 使用 `docs/FILE_FORMATS.md` 的範例路徑和格式說明
 
-
 ### **⚠️ CONFLICT RESOLUTION**
 
 - **Always**: If rules appear contradictory or unclear, pause execution and request clarification from the user
@@ -91,7 +96,7 @@ Phase 6 is an intelligent analysis system that processes thousands of RSS articl
 
 ## Pre-Code Checklist
 
-- **Task reference**: Task link/ID from `kanban/docs/BOARD.md`: _____
+- **Task reference**: Use MCP kanban tools to manage tasks: _____
 - **Impact scope** (required): Affected modules/files/behavior: _____
 - **Check existing code**: `rg -n "keyword"` or `grep -R "keyword" .`
 - **Check duplicate docs**: `find . -name "*.md"`

@@ -1,7 +1,7 @@
 # Phase 6 智能分析系統
 
-**狀態**: Framework Ready - 完整技術文檔系統和配置架構已完成  
-**下一階段**: 核心業務邏輯實作
+**狀態**: Core Framework Implemented - 工作中的 CLI 與基礎管道已實作  
+**下一階段**: AI 模組、爬蟲整合、Luigi 工作流
 
 ---
 
@@ -51,18 +51,19 @@ cp .env.example .env
 #     PROMPT_STEP1_TEMPLATE=step1_title_filter.prompt.j2
 #     PROMPT_STEP3_TEMPLATE=step3_project_analysis.prompt.j2
 
-# 3. 驗證安裝（文檔階段）
-# 目前僅提供文檔與範例檔，程式入口與工作流待實作。
-# 請使用 docs/CI_VALIDATION.md 的指令驗證 schema 與 examples。
+# 3. 驗證安裝
+# 核心框架已實作，可執行 dry-run 測試
+python run.py --input data/input/examples/sample_articles.csv --dry-run
+# 使用 docs/CI_VALIDATION.md 的指令驗證 schema 與產出。
  
 # 4.（建議）設定輸入時間時區補齊
 # 來源 CSV 的時間若無時區，輸出前將以此預設時區補齊（預設 UTC）
 # 在 .env 中設定：INPUT_TZ_FALLBACK=+00:00
 ```
 
-### 基本使用（待實作）
+### 基本使用
 ```bash
-# 標準執行（待實作）
+# 標準執行（dry-run 模式）
 python run.py --input data/input/examples/sample_articles.csv --dry-run --format json
 
 # 驗證輸出
@@ -125,15 +126,16 @@ python run.py --input data/input/examples/sample_articles.csv --dry-run --format
 - **完整文檔系統**：規範性和非規範性文檔齊全
 - **配置架構**：環境變數系統和合規特性
 - **驗證機制**：CI/CD 自動化驗證流程
+- **核心框架**：輸入適配器、hash basis、步驟寫入器、時區工具已實作（~400+ 行）
+- **工作中 CLI**：run.py 支援 dry-run 模式和基礎管道
 - **Luigi 設計**：工作流架構規範
 - **參考資源**：Luigi 和 Crawl4AI 代碼範本
 
 ### 🚧 待實作
-- **核心業務邏輯**：src/ 目錄中的實際處理代碼
-- **run.py 主入口**：統一的命令行介面
-- **Luigi 任務實作**：工作流的具體實現
 - **AI 模組整合**：OpenAI API 調用和處理
 - **爬蟲系統**：Crawl4AI + 備援爬蟲整合
+- **Luigi 任務實作**：工作流的具體實現
+- **生產模式**：完整 Step 2/3 處理邏輯
 
 ## 📁 目錄結構
 
@@ -220,12 +222,12 @@ PRICE_CONFIG_PATH=config/pricing/openai.json
 ## 🚀 下一步
 
 ### 開發優先級
-1. **DataSource 抽象層** - CSV（Phase 1 邊界）/ JSONL（步驟間）讀取
-2. **run.py 主入口** - 命令行介面
-3. **Luigi 基礎任務** - 工作流框架
-4. **AI 模組整合** - Step 1 標題分析
-5. **爬蟲系統** - Step 2 內容獲取
-6. **項目分析** - Step 3 深度分析
+-  1. **DataSource 抽象層** - CSV（Phase 1 邊界）/ JSONL（步驟間）讀取
+-  2. **run.py 主入口** - 命令行介面
+-  3. **Luigi 基礎任務** - 工作流框架
+-  4. **AI 模組整合** - Step 1 標題分析
+-  5. **爬蟲系統** - Step 2 內容獲取
+-  6. **項目分析** - Step 3 深度分析
 
 ### 參考資源
 - **Luigi 範例**：`references/luigi-reference/examples/`
