@@ -23,93 +23,26 @@ jobs:
         pip install jsonschema
         pip install -r requirements.txt
 
-    - name: Run unit tests
+    - name: Run unit tests (exclude live)
       run: |
-        pytest -q
+        pytest -q -m "not live"
     
-    - name: Validate Step 1 and Step 3 examples
+    - name: Validate examples with unified validator
       run: |
-        jsonschema -i data/output/examples/step1.json docs/api/STEP1_TITLE_FILTER.schema.json
-        jsonschema -i data/output/examples/step3.json docs/api/STEP3_PROJECTS.schema.json
+        python tools/validate_jsonl.py --input-dir data/output/examples --strict
 
-    - name: Validate Step 2 JSONL + sidecar
+    - name: Validate Step 2 examples (legacy check)
       run: |
-        python - << 'PY'
-        import json, pathlib, sys, glob, os
-        from jsonschema import validate
-
-        BASE = pathlib.Path('.')
-        schema = json.loads((BASE/'docs/api/STEP2_CONTENT_CRAWL.schema.json').read_text())
-        item_schema = schema['properties']['crawled_articles']['items']
-
-        # validate golden example first
-        jsonl_files = ['data/output/examples/step2.jsonl']
-        # include any other step2 jsonl under data/output if needed
-        jsonl_files += glob.glob('data/output/**/step2*.jsonl', recursive=True)
-
-        required_meta = {'schema_version','producer','generated_at','run_id','input_file','params'}
-
-        for jsonl_file in sorted(set(jsonl_files)):
-            if not os.path.exists(jsonl_file): 
-                continue
-            print(f'Validating records in {jsonl_file}')
-            with open(jsonl_file, 'r', encoding='utf-8') as f:
-                for i, line in enumerate(f, 1):
-                    line = line.strip()
-                    if not line: 
-                        continue
-                    try:
-                        record = json.loads(line)
-                        validate(instance=record, schema=item_schema)
-                    except Exception as e:
-                        print(f'ERROR {jsonl_file}:{i} → {e}')
-                        sys.exit(1)
-            # sidecar existence + metadata fields
-            meta_file = jsonl_file.replace('.jsonl', '.meta.json')
-            if not os.path.exists(meta_file):
-                print(f'ERROR: Missing sidecar {meta_file}')
-                sys.exit(1)
-            meta = json.loads(pathlib.Path(meta_file).read_text())
-            missing = required_meta - set(meta.get('metadata', {}).keys())
-            if missing:
-                print(f'ERROR: Sidecar {meta_file} missing fields: {missing}')
-                sys.exit(1)
-        print('Step 2 validation OK')
-        PY
+        # Note: Unified validator above already covers this, but keeping for redundancy
+        jsonschema -i data/output/examples/step2.meta.json docs/api/STEP2_META.schema.json
 
     - name: E2E dry run
       run: |
         python run.py --input data/input/examples/sample_articles.csv --dry-run --format json
 
-    - name: Validate E2E outputs
+    - name: Validate E2E outputs with unified validator
       run: |
-        # Step 1 and 3
-        find data/output -name "step1_*.json" -print -exec jsonschema -i {} docs/api/STEP1_TITLE_FILTER.schema.json \;
-        find data/output -name "projects_*.json" -print -exec jsonschema -i {} docs/api/STEP3_PROJECTS.schema.json \;
-        # Step 2 JSONL per-line + sidecar
-        python - << 'PY'
-        import json, pathlib, sys, glob, os
-        from jsonschema import validate
-        BASE = pathlib.Path('.')
-        schema = json.loads((BASE/'docs/api/STEP2_CONTENT_CRAWL.schema.json').read_text())
-        item_schema = schema['properties']['crawled_articles']['items']
-        required_meta = {'schema_version','producer','generated_at','run_id','input_file','params'}
-        for jsonl_file in glob.glob('data/output/**/step2*.jsonl', recursive=True):
-            print(f'Validating {jsonl_file}')
-            with open(jsonl_file, 'r', encoding='utf-8') as f:
-                for i, line in enumerate(f, 1):
-                    line=line.strip()
-                    if not line: continue
-                    validate(json.loads(line), item_schema)
-            meta_file = jsonl_file.replace('.jsonl', '.meta.json')
-            if not os.path.exists(meta_file):
-                print(f'Missing sidecar: {meta_file}'); sys.exit(1)
-            meta = json.loads(pathlib.Path(meta_file).read_text())
-            missing = required_meta - set(meta.get('metadata', {}).keys())
-            if missing:
-                print(f'Missing metadata fields in {meta_file}: {missing}'); sys.exit(1)
-        print('E2E Step 2 validation OK')
-        PY
+        python tools/validate_jsonl.py --input-dir data/output --strict
 
     - name: Check timezone suffixes (Z or ±HH:MM)
       run: |

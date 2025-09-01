@@ -12,7 +12,7 @@ import sys
 import os
 
 # Add src to path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent))
+# Repo root is added via tests/conftest.py; explicit path insert not required.
 
 from src.phase6.writers.step_writers import write_step2, process_single_article
 from src.phase6.core.crawler import create_fetcher

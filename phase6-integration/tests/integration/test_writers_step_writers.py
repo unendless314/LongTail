@@ -13,7 +13,7 @@ from unittest.mock import patch
 import sys
 
 # Add src to path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent))
+# Repo root is added via tests/conftest.py; explicit path insert not required.
 
 from src.phase6.writers.step_writers import (
     write_step1, write_step2, write_step3, 

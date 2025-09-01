@@ -26,6 +26,21 @@
             "analysis_batch_size": { "type": "integer", "minimum": 1 },
             "enable_batching": { "type": "boolean" }
           }
+        },
+        "analyzer_stats": {
+          "type": "object",
+          "description": "Statistics from project analysis and aggregation",
+          "additionalProperties": false,
+          "properties": {
+            "groups_formed": { "type": "integer", "minimum": 0 },
+            "articles_grouped": { "type": "integer", "minimum": 0 },
+            "merge_rules_hit": { "type": "integer", "minimum": 0 },
+            "duration_seconds": { "type": "number", "minimum": 0 },
+            "rule": { "type": "string", "description": "Current implementation strategy" },
+            "id_basis_count": { "type": "integer", "minimum": 0 },
+            "merge_trace_count": { "type": "integer", "minimum": 0 }
+          },
+          "required": ["groups_formed", "articles_grouped", "merge_rules_hit", "duration_seconds"]
         }
       }
     },

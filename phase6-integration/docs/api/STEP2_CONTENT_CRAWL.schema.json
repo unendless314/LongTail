@@ -65,7 +65,21 @@
             "properties": {
               "final_url": { "type": "string", "format": "uri" },
               "status_code": { "type": "integer" },
-              "robots_allowed": { "type": "boolean" }
+              "robots_allowed": { "type": "boolean" },
+              "duration_ms": { "type": "integer", "minimum": 0 },
+              "bytes_downloaded": { "type": "integer", "minimum": 0 },
+              "error_message": { "type": "string" },
+              "fetch_status": { "type": "string", "enum": ["success", "timeout", "forbidden", "not_found", "too_large", "invalid_content_type", "robots_blocked", "network_error", "unknown_error"] },
+              "idempotency": {
+                "type": "object",
+                "description": "Present when record was reused from previous run",
+                "additionalProperties": false,
+                "properties": {
+                  "reused_from_run_id": { "type": "string" },
+                  "original_crawl_timestamp": { "type": "string", "format": "date-time" },
+                  "original_crawl_method": { "type": "string" }
+                }
+              }
             }
           }
         }

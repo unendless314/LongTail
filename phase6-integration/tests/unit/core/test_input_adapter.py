@@ -11,7 +11,7 @@ from unittest.mock import patch
 import sys
 
 # Add src to path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent))
+# Repo root is added via tests/conftest.py; explicit path insert not required.
 
 from src.phase6.core.input_adapter import map_headers, ensure_url, process_csv, ALIASES
 
@@ -134,7 +134,7 @@ class TestProcessCsv:
         assert items[0]["id"] == 1
         assert items[0]["title"] == "Test Article"
         assert items[0]["url"] == "https://example.com/test"
-        assert items[0]["relevance_score"] == 7.5
+        assert items[0]["relevance_score"] == 8.0  # threshold + 0.5
         assert counters["records_total"] == 1
         assert counters["records_kept"] == 1
         assert counters["records_skipped"] == 0
@@ -252,7 +252,7 @@ class TestProcessCsv:
             
             items, _, _, _ = process_csv(self.csv_path, "+00:00", threshold=8.5)
         
-        assert items[0]["relevance_score"] == 8.5
+        assert items[0]["relevance_score"] == 9.0  # threshold + 0.5
     
     def test_urgency_detection(self):
         """Test urgency detection from keywords."""

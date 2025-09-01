@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/phase6/step2_meta.schema.json",
+  "title": "Phase 6 - Step 2 Metadata (Sidecar File)",
+  "description": "Schema for Step 2 .meta.json sidecar files containing processing and idempotency statistics",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["metadata", "processing_stats", "idempotency_stats"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "description": "Standard metadata block with run information",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "producer", "generated_at", "run_id", "input_file", "params"
+      ],
+      "properties": {
+        "schema_version": { 
+          "type": "string", 
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Schema version in semver format"
+        },
+        "producer": { 
+          "type": "string",
+          "description": "Component that generated this metadata"
+        },
+        "generated_at": { 
+          "type": "string", 
+          "format": "date-time",
+          "description": "ISO 8601 timestamp with Z suffix"
+        },
+        "run_id": { 
+          "type": "string",
+          "description": "Unique run identifier"
+        },
+        "input_file": { 
+          "type": "string",
+          "description": "Path to input file for this step"
+        },
+        "params": {
+          "type": "object",
+          "description": "Configuration parameters used for this run",
+          "additionalProperties": true,
+          "properties": {
+            "crawl_strategy": { 
+              "type": "string", 
+              "enum": ["stub", "live", "crawl4ai", "dryrun"],
+              "description": "Crawling strategy used"
+            },
+            "max_concurrent": { 
+              "type": "integer", 
+              "minimum": 1,
+              "description": "Maximum concurrent requests"
+            },
+            "respect_robots": { 
+              "type": "boolean",
+              "description": "Whether robots.txt was respected"
+            },
+            "crawl_timeout_s": { 
+              "type": "integer", 
+              "minimum": 1,
+              "description": "Timeout per request in seconds"
+            },
+            "max_html_bytes": { 
+              "type": "integer", 
+              "minimum": 1,
+              "description": "Maximum HTML content size in bytes"
+            },
+            "user_agent": { 
+              "type": "string",
+              "description": "User agent string used for requests"
+            }
+          }
+        }
+      }
+    },
+    "processing_stats": {
+      "type": "object",
+      "description": "Statistics about the crawling and processing performance",
+      "additionalProperties": false,
+      "required": [
+        "total_processed", "successful_crawls", "failed_crawls", 
+        "success_rate", "processing_duration_seconds", "articles_per_second",
+        "concurrent_workers", "processing_mode"
+      ],
+      "properties": {
+        "total_processed": { 
+          "type": "integer", 
+          "minimum": 0,
+          "description": "Total number of articles processed"
+        },
+        "successful_crawls": { 
+          "type": "integer", 
+          "minimum": 0,
+          "description": "Number of successful crawl operations"
+        },
+        "failed_crawls": { 
+          "type": "integer", 
+          "minimum": 0,
+          "description": "Number of failed crawl operations"
+        },
+        "success_rate": { 
+          "type": "number", 
+          "minimum": 0, 
+          "maximum": 1,
+          "description": "Success rate as decimal (0.0 to 1.0)"
+        },
+        "processing_duration_seconds": { 
+          "type": "number", 
+          "minimum": 0,
+          "description": "Total processing time in seconds"
+        },
+        "articles_per_second": { 
+          "type": "number", 
+          "minimum": 0,
+          "description": "Processing throughput rate"
+        },
+        "concurrent_workers": { 
+          "type": "integer", 
+          "minimum": 1,
+          "description": "Number of concurrent workers used"
+        },
+        "processing_mode": { 
+          "type": "string", 
+          "enum": ["concurrent", "sequential"],
+          "description": "Processing mode used"
+        }
+      }
+    },
+    "idempotency_stats": {
+      "type": "object",
+      "description": "Statistics about content reuse and idempotency",
+      "additionalProperties": false,
+      "required": [
+        "reused_records", "new_fetches", "force_recrawl", "reuse_rate"
+      ],
+      "properties": {
+        "reused_records": { 
+          "type": "integer", 
+          "minimum": 0,
+          "description": "Number of records reused from previous runs"
+        },
+        "new_fetches": { 
+          "type": "integer", 
+          "minimum": 0,
+          "description": "Number of new fetch operations performed"
+        },
+        "force_recrawl": { 
+          "type": "boolean",
+          "description": "Whether force recrawl was enabled (FORCE_RECRAWL=1)"
+        },
+        "reuse_rate": { 
+          "type": "number", 
+          "minimum": 0, 
+          "maximum": 1,
+          "description": "Reuse rate as decimal (0.0 to 1.0)"
+        }
+      }
+    }
+  }
+}

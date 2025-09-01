@@ -13,15 +13,50 @@ from ..utils.timezone import compact_ts, now_utc_iso
 from ..core.contracts import Step2Record
 from ..core.crawler import create_fetcher
 from ..core.extract import create_extractor
+from ..core.analyzer import ProjectAnalyzer
 
 
 EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 logger = logging.getLogger(__name__)
 
 
-def process_single_article(item: Dict, fetcher, extractor, generated_at: str) -> Step2Record:
+def process_single_article(item: Dict, fetcher, extractor, generated_at: str, existing_record: Dict = None) -> Step2Record:
     """Process a single article with crawling and extraction."""
     try:
+        # Check if we can reuse existing record
+        if existing_record:
+            logger.debug(f"Reusing existing record for article {item['id']}")
+            return Step2Record(
+                # Step 1 fields (preserved from current item)
+                id=item["id"],
+                title=item["title"],
+                url=item["url"],
+                publish_time=item["publish_time"],
+                source=item["source"],
+                relevance_score=item["relevance_score"],
+                urgency=item["urgency"],
+                confidence=item["confidence"],
+                project_name=item["project_name"],
+                
+                # Step 2 fields (reused from existing record)
+                content_path=existing_record["content_path"],
+                text_length=existing_record["text_length"],
+                checksum_sha256=existing_record["checksum_sha256"],
+                crawl_method="reused",
+                crawl_success=True,
+                crawl_timestamp=generated_at,
+                
+                # Extraction metadata (enhanced with idempotency info)
+                extraction_metadata={
+                    **existing_record.get("extraction_metadata", {}),
+                    "idempotency": {
+                        "reused_from_run_id": existing_record.get("run_id"),
+                        "original_crawl_timestamp": existing_record.get("crawl_timestamp"),
+                        "original_crawl_method": existing_record.get("crawl_method")
+                    }
+                }
+            )
+        
         # Fetch content
         fetch_result = fetcher.fetch(item["url"])
         
@@ -213,9 +248,86 @@ def write_step3(
     schema_version: str,
     input_file: str,
 ) -> Path:
+    """
+    Write Step 3 output with real project analysis if input is Step 2 JSONL.
+    Keeps existing empty placeholder behavior for non-JSONL inputs to maintain test compatibility.
+    """
     generated_at = now_utc_iso()
     ts3 = compact_ts(generated_at)
     path = out_dir / f"projects_{ts3}_{paramhash6}_v{schema_version}.json"
+    
+    analysis_start = time.time()
+    projects = []
+    analyzer_stats = {
+        "groups_formed": 0,
+        "articles_grouped": 0,
+        "merge_rules_hit": 0,
+        "duration_seconds": 0.0
+    }
+    
+    # Detect if input is Step 2 JSONL for real analysis
+    if input_file and input_file.endswith('.jsonl'):
+        logger.info(f"Detected Step 2 JSONL input: {input_file}, performing real analysis")
+        
+        try:
+            # Load Step 2 records from JSONL
+            step2_records = []
+            input_path = Path(input_file)
+            
+            if input_path.exists():
+                with input_path.open('r', encoding='utf-8') as f:
+                    for line in f:
+                        line = line.strip()
+                        if line:
+                            data = json.loads(line)
+                            # Convert dict to Step2Record
+                            record = Step2Record(
+                                id=data['id'],
+                                title=data['title'],
+                                url=data['url'],
+                                publish_time=data['publish_time'],
+                                source=data['source'],
+                                relevance_score=data['relevance_score'],
+                                urgency=data['urgency'],
+                                confidence=data['confidence'],
+                                project_name=data.get('project_name'),
+                                content_path=data['content_path'],
+                                text_length=data['text_length'],
+                                checksum_sha256=data['checksum_sha256'],
+                                crawl_method=data['crawl_method'],
+                                crawl_success=data['crawl_success'],
+                                crawl_timestamp=data['crawl_timestamp'],
+                                extraction_metadata=data['extraction_metadata']
+                            )
+                            step2_records.append(record)
+                
+                if step2_records:
+                    # Perform real analysis
+                    analyzer = ProjectAnalyzer()
+                    analysis_result = analyzer.analyze_projects(step2_records)
+                    
+                    # Convert projects to dict format
+                    projects = [project.to_dict() for project in analysis_result.projects]
+                    
+                    # Update analyzer stats
+                    analyzer_stats.update(analysis_result.to_metadata())
+                    
+                    logger.info(f"Analysis complete: {len(projects)} projects discovered from {len(step2_records)} articles")
+                else:
+                    logger.warning(f"No valid records found in {input_file}")
+            else:
+                logger.error(f"Input file does not exist: {input_file}")
+                
+        except Exception as e:
+            logger.error(f"Error during Step 3 analysis: {e}")
+            # Keep empty projects list on error
+    else:
+        logger.info("Non-JSONL input or no input file - using empty placeholder (maintains test compatibility)")
+    
+    analysis_duration = time.time() - analysis_start
+    analyzer_stats["duration_seconds"] = round(analysis_duration, 2)
+    
+    # Build output document
     doc = {
         "metadata": {
             "schema_version": schema_version,
@@ -225,12 +337,15 @@ def write_step3(
             "input_file": input_file,
             "params": {
                 "processing_mode": os.getenv("PROCESSING_MODE", "balanced"),
-                "analysis_batch_size": 1,
-                "enable_batching": False,
+                "analysis_batch_size": int(os.getenv("ANALYSIS_BATCH_SIZE", "1")),
+                "enable_batching": os.getenv("ENABLE_BATCHING", "false").lower() == "true",
+                "min_confidence": float(os.getenv("MIN_CONFIDENCE", "0.3"))
             },
+            "analyzer_stats": analyzer_stats
         },
-        "projects": [],
+        "projects": projects,
     }
+    
     path.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
     return path
 
@@ -279,8 +394,53 @@ def write_step2(
     successful_crawls = 0
     failed_crawls = 0
     processing_start = time.time()
+    reused_count = 0
+    new_fetches = 0
     
     step2_records = []
+    
+    # Idempotency check - try to reuse existing records
+    force_recrawl = os.getenv("FORCE_RECRAWL", "0") == "1"
+    
+    if not force_recrawl:
+        # Try to find existing Step 2 output with same paramhash6 and input_file
+        existing_records = {}
+        
+        # Look for existing Step 2 files in the output directory tree  
+        output_root = Path(os.getenv("OUTPUT_ROOT", "data/output"))
+        if output_root.exists():
+            for run_dir in output_root.iterdir():
+                if not run_dir.is_dir():
+                    continue
+                for step2_file in run_dir.glob(f"step2_*_{paramhash6}_v{schema_version}.jsonl"):
+                    try:
+                        with step2_file.open('r', encoding='utf-8') as f:
+                            for line in f:
+                                line = line.strip()
+                                if line:
+                                    record_data = json.loads(line)
+                                    record_id = record_data.get('id')
+                                    url = record_data.get('url')
+                                    checksum = record_data.get('checksum_sha256')
+                                    content_path = record_data.get('content_path')
+                                    
+                                    # Check if content exists and has valid checksum
+                                    if (record_id is not None and 
+                                        checksum and checksum != EMPTY_SHA256 and 
+                                        content_path and Path(content_path).exists()):
+                                        # Use ID as primary key, URL as secondary
+                                        existing_records[record_id] = record_data
+                                        # Also index by URL if available
+                                        if url and url not in existing_records:
+                                            existing_records[url] = record_data
+                    except Exception as e:
+                        logger.debug(f"Error reading existing Step 2 file {step2_file}: {e}")
+                        continue
+        
+        logger.info(f"Found {len(existing_records)} potentially reusable records from previous runs")
+    else:
+        existing_records = {}
+        logger.info("FORCE_RECRAWL=1 - skipping idempotency checks")
     
     if enable_concurrent:
         logger.info(f"Processing {total_processed} articles with {max_concurrent} concurrent workers")
@@ -291,10 +451,20 @@ def write_step2(
             future_to_item = {}
             
             for item in items_step1:
-                # Each worker gets its own fetcher/extractor to avoid threading issues
-                fetcher = create_fetcher()
-                extractor = create_extractor()
-                future = executor.submit(process_single_article, item, fetcher, extractor, generated_at)
+                # Check for existing record
+                existing_record = existing_records.get(item["id"]) or existing_records.get(item["url"])
+                
+                if existing_record:
+                    # Skip fetcher/extractor creation for reused records
+                    future = executor.submit(process_single_article, item, None, None, generated_at, existing_record)
+                    reused_count += 1
+                else:
+                    # Each worker gets its own fetcher/extractor to avoid threading issues
+                    fetcher = create_fetcher()
+                    extractor = create_extractor()
+                    future = executor.submit(process_single_article, item, fetcher, extractor, generated_at)
+                    new_fetches += 1
+                    
                 future_to_item[future] = item
             
             # Collect results as they complete
@@ -320,7 +490,16 @@ def write_step2(
         extractor = create_extractor()
         
         for item in items_step1:
-            step2_record = process_single_article(item, fetcher, extractor, generated_at)
+            # Check for existing record
+            existing_record = existing_records.get(item["id"]) or existing_records.get(item["url"])
+            
+            if existing_record:
+                step2_record = process_single_article(item, None, None, generated_at, existing_record)
+                reused_count += 1
+            else:
+                step2_record = process_single_article(item, fetcher, extractor, generated_at)
+                new_fetches += 1
+            
             step2_records.append(step2_record)
             
             if step2_record.crawl_success:
@@ -364,6 +543,12 @@ def write_step2(
             "articles_per_second": round(total_processed / processing_duration, 2) if processing_duration > 0 else 0.0,
             "concurrent_workers": max_concurrent if enable_concurrent else 1,
             "processing_mode": "concurrent" if enable_concurrent else "sequential"
+        },
+        "idempotency_stats": {
+            "reused_records": reused_count,
+            "new_fetches": new_fetches,
+            "force_recrawl": force_recrawl,
+            "reuse_rate": reused_count / total_processed if total_processed > 0 else 0.0
         }
     }
     

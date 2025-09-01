@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 
 # Add src to path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent))
+# Repo root is added via tests/conftest.py; explicit path insert not required.
 
 
 @pytest.mark.e2e

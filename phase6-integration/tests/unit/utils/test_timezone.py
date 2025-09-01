@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 # Add src to path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent))
+# Repo root is added via tests/conftest.py; explicit path insert not required.
 
 from src.phase6.utils.timezone import (
     now_utc_iso, compact_ts, parse_tz_offset, normalize_time

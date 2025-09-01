@@ -11,7 +11,7 @@ from pathlib import Path
 import sys
 
 # Add src to path for imports
-sys.path.insert(0, str(Path(__file__).parent.parent))
+# Repo root is added via tests/conftest.py; explicit path insert not required.
 
 from src.phase6.ai import OpenAIClient, PromptLoader, BudgetTracker
 from src.phase6.ai.client import APICallResult
