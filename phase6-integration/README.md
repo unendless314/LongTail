@@ -1,7 +1,7 @@
 # Phase 6 智能分析系統
 
-**狀態**: Core Framework Implemented - 工作中的 CLI 與基礎管道已實作  
-**下一階段**: AI 模組、爬蟲整合、Luigi 工作流
+**狀態**: Luigi Workflow Ready - 完整工作流編排系統已實作  
+**下一階段**: AI 模組、爬蟲整合、生產驗證
 
 ---
 
@@ -62,9 +62,28 @@ python run.py --input data/input/examples/sample_articles.csv --dry-run
 ```
 
 ### 基本使用
+
+#### Luigi 工作流（推薦）
+```bash
+# 完整管道執行
+python run.py luigi-flow --input-file data/input/examples/sample_articles.csv
+
+# 只執行特定步驟
+python run.py luigi-flow --input-file data/input/examples/sample_articles.csv --step step1
+
+# 使用實際爬蟲（非 stub 模式）
+python run.py luigi-flow --input-file data/input/examples/sample_articles.csv --crawl-mode live
+
+# 強制重新執行
+python run.py luigi-flow --input-file data/input/examples/sample_articles.csv --force
+
+# 詳細說明參見 docs/WORKFLOW_LUIGI.md
+```
+
+#### 傳統方式（向後相容）
 ```bash
 # 標準執行（dry-run 模式）
-python run.py --input data/input/examples/sample_articles.csv --dry-run --format json
+python run.py legacy --input data/input/examples/sample_articles.csv --dry-run --format json
 
 # 驗證輸出
 # 詳見 docs/CI_VALIDATION.md
@@ -81,6 +100,7 @@ python run.py --input data/input/examples/sample_articles.csv --dry-run --format
 
 ### 📘 說明性文檔（導航和概覽）
 - **[文檔導航](docs/README.md)** - 規範性 vs 非規範性說明
+- **[Luigi 工作流](docs/WORKFLOW_LUIGI.md)** - **✨ 新功能** - 工作流編排使用指南
 - **[產品需求](docs/PRD.md)** - 完整產品規劃和成功標準
 - **[檔案格式](docs/FILE_FORMATS.md)** - 範例和路徑說明
 - **[處理流程](docs/PROCESSING_FLOW.md)** - 流程概覽
@@ -128,14 +148,14 @@ python run.py --input data/input/examples/sample_articles.csv --dry-run --format
 - **驗證機制**：CI/CD 自動化驗證流程
 - **核心框架**：輸入適配器、hash basis、步驟寫入器、時區工具已實作（~400+ 行）
 - **工作中 CLI**：run.py 支援 dry-run 模式和基礎管道
-- **Luigi 設計**：工作流架構規範
+- **✨ Luigi 工作流系統**：完整任務編排、冪等性執行、斷點續傳、驗證機制
+- **整合測試**：Luigi 工作流 integration 測試覆蓋 idempotent 和恢復場景
 - **參考資源**：Luigi 和 Crawl4AI 代碼範本
 
 ### 🚧 待實作
 - **AI 模組整合**：OpenAI API 調用和處理
-- **爬蟲系統**：Crawl4AI + 備援爬蟲整合
-- **Luigi 任務實作**：工作流的具體實現
-- **生產模式**：完整 Step 2/3 處理邏輯
+- **爬蟲系統**：Crawl4AI + 備援爬蟲整合  
+- **生產驗證**：大規模資料測試和效能優化
 
 ## 📁 目錄結構
 
@@ -158,7 +178,7 @@ phase6-integration/
 │       ├── writers/       # 契約輸出寫入器（Step1/2/3 檔名與 sidecar）
 │       ├── ai/            # AI 分析模組（預留）
 │       ├── crawler/       # 爬蟲組件（預留）
-│       └── workflow/      # Luigi 工作流（預留）
+│       └── luigi/         # ✨ Luigi 工作流系統（已實作）
 ├── data/                  
 │   ├── input/examples/           # 測試輸入數據（Phase 1 → Phase 6 邊界：CSV）
 │   ├── output/examples/          # Golden 範例檔案

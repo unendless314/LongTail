@@ -38,8 +38,8 @@ tenacity>=8.2.0
 # beautifulsoup4>=4.12.0
 # lxml>=4.9.0
 
-# Luigi 工作流 (任務編排需要)
-# luigi>=3.5.0
+# Luigi 工作流 (任務編排需要) - 已啟用
+luigi>=3.5.0
 
 # 數據處理 (CSV/JSON 處理需要)
 # pandas>=2.0.0

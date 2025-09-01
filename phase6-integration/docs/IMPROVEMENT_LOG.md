@@ -10,6 +10,13 @@ Purpose: a living, lightweight backlog to track non‑blocking improvements for 
 - Live E2E tests: add fixture HTTP server; gate with `@pytest.mark.live` to keep CI offline and fast.
 - Step 3 bootstrap: define `ProjectRecord`, `AnalysisResult`; env `ENABLE_STEP3_AI`, `STEP3_AI_MODE`; start with deterministic heuristics, mock AI path.
 
+### Luigi Workflow Architecture Improvements
+- **Step2 Target Source-of-Truth**: `PatternTarget.exists()` should validate `.done` files first, then fallback to "latest" pair matching to prevent drift when files added manually.
+- **Constants Centralization**: Create `src/phase6/luigi/constants.py` for step names, regex patterns, filename formats currently hardcoded across `path_resolver.py`, `tasks.py`, `validation.py`.
+- **Strictness Consistency**: Simplify `FileValidator._validate_jsonl_file()` to pass `strict` parameter directly to schema validator instead of applying at file layer.
+- **Path Scanning Optimization**: Consider per-paramhash index for `find_across_runs()` when project scales beyond hundreds of runs.
+- **Luigi Testing**: Add focused unit tests for timestamp parsing, corrupted Step2 meta detection, environment variable isolation on failure.
+
 ## Mode Status (Step 2)
 - `stub`: default, offline; used in CI/integration.
 - `live`: needs `requests`/`bs4`; respects `RESPECT_ROBOTS_TXT`, size caps, MIME allowlist.
@@ -17,6 +24,9 @@ Purpose: a living, lightweight backlog to track non‑blocking improvements for 
 
 ## Config Quick‑Ref
 `CRAWL_MODE`, `CONCURRENT_REQUESTS`, `RESPECT_ROBOTS_TXT`, `USER_AGENT`, `MAX_HTML_BYTES`, `CRAWL_TIMEOUT_S`, `RETRY_MAX`, `RETRY_BACKOFF_MS`, `MAX_CONTENT_LENGTH`, `OUTPUT_ROOT`, `CONTENT_ROOT`, `LOGS_ROOT`.
+
+## Recent Completions (2025-09-01)
+✅ **Luigi Workflow Priority 1 Fixes**: Timestamp regex pattern updated to `YYYYMMDDTHHMMSSZ`, Step2 dry-run routing fixed, schema version standardized to semver `1.0.0`, environment variable isolation with `patched_env()`.
 
 ## References Map (Read These First)
 - Core contracts: `src/phase6/core/contracts.py` (CrawlMode, FetchStatus, FetchResult, ExtractResult, Step2Record, `EMPTY_SHA256`).
