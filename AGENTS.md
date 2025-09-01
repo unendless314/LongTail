@@ -1,43 +1,40 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-- Root docs: `docs/` (plans, decisions) and `archived/` (reference). Shared assets live in `shared/`; datasets in `data/`.
-- Active code: `phase1-rss-monitoring/` (Python RSS monitor). Key folders: `data/` (SQLite `rss.db`), `templates/` (Flask UI), `strategies/` (CSV keyword sets), `scripts/`, `img/`, `logs/` (runtime). Tests: `test_analysis.py`.
-- Upcoming phases: `phase2-…` to `phase6-…` are placeholders for later modules; keep each phase self-contained.
+- Root docs: `docs/` (plans, decisions) and `archived/` (reference). Shared assets in `shared/`; datasets in `data/`.
+- Active code: `phase1-rss-monitoring/` (Python RSS monitor)
+  - `data/` (SQLite `rss.db`), `templates/` (Flask UI), `strategies/` (CSV keyword sets), `scripts/`, `img/`, `logs/` (runtime).
+  - Tests: `test_analysis.py`.
+- Upcoming modules: `phase2-…` to `phase6-…` are placeholders. Keep each phase self‑contained; avoid cross‑phase imports.
 
 ## Build, Test, and Development Commands
-From Phase 1 directory:
-```bash
-cd phase1-rss-monitoring
-pip3 install -r requirements.txt      # Install Python deps
-python3 setup.py                      # Initialize DB + import feeds
-python3 main.py                       # Process feeds; write to SQLite
-python3 web.py                        # Start UI at http://localhost:5001
-python3 test_analysis.py              # Run detection logic tests
-RSS_STRATEGY=conservative python3 main.py   # Use specific strategy
-python3 switch_strategy.py compare balanced aggressive
-# Optional task board helpers:
-npm --prefix kanban run board:list
-```
+From Phase 1:
+- `cd phase1-rss-monitoring`
+- `pip3 install -r requirements.txt` — install Python dependencies.
+- `python3 setup.py` — initialize SQLite and import feeds.
+- `python3 main.py` — process feeds and write to DB. Use a strategy: `RSS_STRATEGY=conservative python3 main.py`.
+- `python3 web.py` — start UI at http://localhost:5001.
+- `python3 test_analysis.py` — run detection logic tests.
+- `python3 switch_strategy.py compare balanced aggressive` — compare keyword sets.
+- Optional: `npm --prefix kanban run board:list` — task board helpers.
 
 ## Coding Style & Naming Conventions
-- Python: PEP 8; 4-space indent; `snake_case` for files/functions, `PascalCase` for classes.
-- Tests: name as `test_*.py` (e.g., `test_analysis.py`). Keep fast, deterministic.
-- Modules: place strategy logic in `strategies/`; web views in `templates/` with minimal inline logic.
-- Logging: default `INFO`; use `config.LOG_LEVEL = "DEBUG"` when troubleshooting.
+- Python PEP 8; 4‑space indent. `snake_case` for files/functions; `PascalCase` for classes.
+- Place strategy logic in `strategies/`; keep `templates/` minimal (no heavy logic).
+- Logging default: `INFO`. For troubleshooting: `LOG_LEVEL=DEBUG python3 main.py` and `tail -f logs/rss_monitor.log`.
 
 ## Testing Guidelines
-- Unit tests: `python3 test_analysis.py`.
-- Add new tests alongside Phase 1 code using the `test_*.py` pattern.
-- Debugging: set `LOG_LEVEL=DEBUG`, run `python3 main.py`, and `tail -f logs/rss_monitor.log` to inspect parsing/cleaning.
+- Tests live with phase code and follow `test_*.py` naming (e.g., `test_analysis.py`).
+- Keep tests fast and deterministic; cover new strategies and parsing rules.
+- Run: `python3 test_analysis.py` from `phase1-rss-monitoring/`.
 
 ## Commit & Pull Request Guidelines
-- Commit style: use Conventional Commits (e.g., `feat(rss): add CSV strategies`). Keep changes focused and scoped to a phase.
-- PRs should include: clear description, linked issues, steps to verify (commands and expected output), and screenshots for UI changes.
-- Git flow: run all git operations from repo root. Do not `git commit/push` inside phase subdirectories (root handles VCS actions).
+- Commits use Conventional Commits (e.g., `feat(rss): add CSV strategies`).
+- PRs include: clear description, linked issues, verification steps (commands + expected output), and screenshots for UI changes.
+- Git flow: run all git operations from repo root. Do not commit/push inside phase subdirectories.
 
 ## Security & Configuration Tips
-- Copy `phase1-rss-monitoring/.env.example` to `.env`; set `SECRET_KEY` and `FLASK_ENV`. Never commit `.env`, `data/`, or `logs/`.
-- Configure behavior via env vars (e.g., `RSS_STRATEGY`) rather than hardcoding.
-- Validate external feed changes in a branch and include test evidence before merging.
+- Copy `phase1-rss-monitoring/.env.example` to `.env`; set `SECRET_KEY` and `FLASK_ENV`.
+- Never commit `.env`, `data/`, or `logs/`. Prefer env vars (e.g., `RSS_STRATEGY`) over hardcoding.
+- Validate external feed changes on a branch and include test evidence before merging.
 

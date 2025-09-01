@@ -1,0 +1,23 @@
+{
+  "metadata": {
+    "schema_version": "1.0.0",
+    "producer": "phase6:content_crawl_task",
+    "generated_at": "2025-09-01T01:17:31.406247Z",
+    "run_id": "20250901T011725Z-02278f",
+    "input_file": "temp/output/20250901T011725Z-02278f/step1_20250901T011725Z_02278f_v1.0.0.json",
+    "params": {
+      "crawl_strategy": "stub",
+      "max_concurrent": 3,
+      "respect_robots": true,
+      "crawl_timeout_s": 30,
+      "max_html_bytes": 500000,
+      "user_agent": "Phase6Crawler/1.0 (+https://example.org/contact)"
+    }
+  },
+  "processing_stats": {
+    "total_processed": 0,
+    "successful_crawls": 0,
+    "failed_crawls": 0,
+    "success_rate": 0.0
+  }
+}

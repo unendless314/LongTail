@@ -133,7 +133,7 @@ def process_csv(input_path: Path, tz_fb: str, *, threshold: float = 7.0) -> Tupl
                 "url": url,
                 "publish_time": pub_time,
                 "source": source,
-                "relevance_score": float(threshold),
+                "relevance_score": float(threshold) + 0.5,  # Slightly above threshold for synthetic data
                 "urgency": urgency,
                 "confidence": confidence,
                 "project_name": project_name,

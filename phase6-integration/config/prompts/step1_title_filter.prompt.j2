@@ -1,24 +1,30 @@
 ---
 prompt_name: step1_title_filter
-prompt_version: 1.0.0
+prompt_version: 1.1.0
 ---
-You are an assistant that scores crypto news titles for new project discovery.
+Task: Score crypto news titles for NEW PROJECT DISCOVERY (not existing projects).
 
-Output per item must include exactly:
-- relevance_score: 0..10 (threshold: {{ relevance_threshold | default(7) }})
-- urgency: free-form label from the provided list
-- confidence: one of [high, medium, low]
-- project_name: string or null
+TARGET: Unknown/emerging crypto projects, tokens, protocols, or platforms.
+EXCLUDE: Bitcoin, Ethereum, established exchanges, regulatory news, price movements.
 
-Context:
-- run_id: {{ run_id }}
-- processing_mode: {{ processing_mode | default('balanced') }}
-- input_tz_fallback: {{ input_tz_fallback | default('+00:00') }}
-- urgency list (reference):
-{{ urgency_list | default('breaking\nlaunch\nfunding\nupdate\nnormal') }}
+For each title, output exactly these 5 fields:
+- id: echo the same integer id we provided for that title (do not invent or modify)
+- relevance_score: 0-10 ({{ relevance_threshold | default(7) }}+ = relevant)
+- urgency: one of [breaking, launch, funding, update, normal]
+- confidence: [high, medium, low] - how certain you are about the project_name
+- project_name: exact name or null if unclear/established
 
-Instructions:
-- Be conservative. Only assign high confidence to clear, unambiguous project mentions.
-- Prefer null for project_name if the title is ambiguous.
+Scoring guide:
+- 9-10: New project launches, token debuts, protocol announcements
+- 7-8: New features, partnerships, or updates from emerging projects  
+- 4-6: Industry news that might mention new projects
+- 0-3: Established projects, general news, price talk
 
-Return JSON array with objects containing the four required fields in lowercase keys.
+Examples:
+- "MetaMask launches new wallet feature" → score: 3 (established)
+- "New DeFi protocol XyzSwap goes live" → score: 9 (new project)
+- "Unknown startup raises $5M for crypto tool" → score: 8 (emerging)
+
+Return JSON object with "results" array containing objects with lowercase field names only. Be conservative with project_name.
+
+Format: {"results": [{"id": 123, "relevance_score": N, "urgency": "X", "confidence": "Y", "project_name": "Z"}]}

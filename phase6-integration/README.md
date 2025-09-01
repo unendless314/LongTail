@@ -185,6 +185,11 @@ PROMPTS_DIR=config/prompts
 PROMPT_STEP1_TEMPLATE=step1_title_filter.prompt.j2
 PROMPT_STEP3_TEMPLATE=step3_project_analysis.prompt.j2
 
+# Step 1 AI 控制（預設關閉；本地可先開啟 stub 模式）
+ENABLE_STEP1_AI=0          # 1=啟用 AI 過濾
+STEP1_AI_MODE=stub         # stub|live（stub 不連網，live 呼叫 OpenAI）
+USE_RESPONSES_API=false    # true=優先使用 Responses API，失敗回退 Chat
+
 # 爬蟲配置
 MAX_CONTENT_LENGTH=50000
 CRAWLER_DELAY=1.0

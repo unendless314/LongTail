@@ -11,6 +11,7 @@
 - 乾跑與日誌：`docs/DRY_RUN.md` / `docs/LOGGING.md`
 - 爬蟲策略與示例：`docs/CRAWLER_POLICY.md` / `docs/CRAWLER_RECIPES.md`
 - 存儲與外掛：`docs/STORAGE_STRATEGY.md`
+- 改進與參考地圖：`docs/IMPROVEMENT_LOG.md`
 
 ## 文檔結構
 

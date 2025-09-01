@@ -60,12 +60,15 @@ Now analyze the following titles...
 
 ### Step 1（Title Filter）
 
-- 產出必須為每筆輸入計算：
+- 請模型回傳 JSON 物件：`{"results": [...]}`。
+- `results[]` 每筆必含以下鍵：
+  - `id`（int）：回傳「我們提交的 id」；不得創造或修改。用於穩健對齊與補呼叫。
   - `relevance_score`（0–10）
   - `urgency`（自由字串，值來自外部清單）
   - `confidence`（high|medium|low）
   - `project_name`（string|null）
-- 提示詞應清楚定義評分標準與門檻（`relevance_threshold`），並提供負例/邊界案例的說明。
+- 提示詞應清楚定義評分標準與門檻（`relevance_threshold`），並提供負例/邊界案例。
+- 合併策略：執行端優先以 `id` 對齊覆寫分數與欄位；若無 `id` 才退回順序對齊。
 
 ### Step 3（Project Analysis）
 
@@ -84,3 +87,10 @@ Now analyze the following titles...
 - 不在模板中硬編碼任何 API key 或敏感資訊。
 - 模板屬於版本控制的一部分，修改需經 Code Review。
 
+## 執行時行為（簡述）
+
+- API 端點：預設使用 Chat Completions；可透過 `USE_RESPONSES_API=true` 切換到 Responses API（新版模型）。
+- 參數：新模型（Responses）使用 `max_completion_tokens`；Chat 路徑對 `gpt-5-mini` 也使用 `max_completion_tokens`，其餘模型使用 `max_tokens`；JSON 格式以 `response_format={type:json_object}` 強化，若不支援會自動回退。
+- AI 開關：
+  - `ENABLE_STEP1_AI=0|1` 控制是否啟用 AI；
+  - `STEP1_AI_MODE=stub|live` 控制是否連網（stub 模式不觸網，供開發/CI 測試）。

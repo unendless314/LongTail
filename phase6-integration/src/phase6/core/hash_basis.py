@@ -53,6 +53,20 @@ def build_hash_basis(input_path: Path, dry_run: bool) -> Tuple[Dict, str]:
         max_content_length = int(os.getenv("MAX_CONTENT_LENGTH", "50000"))
     except Exception:
         max_content_length = 50000
+    
+    # Step 2 crawling parameters
+    crawl_mode = os.getenv("CRAWL_MODE", "stub")
+    respect_robots = os.getenv("RESPECT_ROBOTS_TXT", "1").lower() in {"1", "true", "yes"}
+    user_agent = os.getenv("USER_AGENT", "Mozilla/5.0 (compatible; Phase6Crawler/1.0)")
+    allowed_content_types = os.getenv("ALLOWED_CONTENT_TYPES", "text/html,application/xhtml+xml,text/plain")
+    try:
+        max_html_bytes = int(os.getenv("MAX_HTML_BYTES", "500000"))
+    except Exception:
+        max_html_bytes = 500000
+    try:
+        retry_max = int(os.getenv("RETRY_MAX", "3"))
+    except Exception:
+        retry_max = 3
 
     prompts_dir = Path(os.getenv("PROMPTS_DIR", "config/prompts"))
     p_s1 = prompts_dir / os.getenv("PROMPT_STEP1_TEMPLATE", "step1_title_filter.prompt.j2")
@@ -78,6 +92,13 @@ def build_hash_basis(input_path: Path, dry_run: bool) -> Tuple[Dict, str]:
         "concurrency": concurrency,
         "crawl_timeout_s": crawl_timeout_s,
         "max_content_length": max_content_length,
+        # Step 2 crawling parameters affect run_id  
+        "crawl_mode": crawl_mode,
+        "respect_robots_txt": respect_robots,
+        "user_agent": user_agent,
+        "allowed_content_types": allowed_content_types,
+        "max_html_bytes": max_html_bytes,
+        "retry_max": retry_max,
     }
     s = json.dumps(obj, ensure_ascii=False, separators=(",", ":"))
     ph = hashlib.sha256(s.encode("utf-8")).hexdigest()[:6]

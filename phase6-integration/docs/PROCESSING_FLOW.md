@@ -15,6 +15,10 @@ Phase 1 RSS → Step 1 Filter → Step 2 Crawl → Step 3 Analysis → Projects
      - 來源含時區 → 直接格式化為 ISO 8601；
      - 來源無時區 → 以 `INPUT_TZ_FALLBACK`（預設 `+00:00`）補上時區後再格式化；
      - 無法解析 → 跳過並記錄警告。
+   - AI 打分（可選）：
+     - 執行端將提交標題與整數型 `id` 給模型；模型回傳 `{"results": [{id, relevance_score, urgency, confidence, project_name}]}`。
+     - 合併邏輯優先以 `id` 對齊覆寫；若缺 `id` 才採用順序對齊；然後依 `relevance_threshold` 過濾，輸出契約的 `relevant_articles`。
+     - 開關：`ENABLE_STEP1_AI`、模式：`STEP1_AI_MODE=stub|live`；Responses API 可透過 `USE_RESPONSES_API` 啟用。
 2. **Content Crawl** - 爬取完整內容
 3. **Project Analysis** - AI 分析識別項目
 
