@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/schemas/phase6/projects_registry.schema.json",
+  "title": "Phase 6 - Projects Registry",
+  "description": "Cross-run project registry for deduplication and tracking",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["metadata", "entries"],
+  "properties": {
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version", "generated_at", "producer", "registry_version", "total_entries"
+      ],
+      "properties": {
+        "schema_version": { 
+          "type": "string", 
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "description": "Schema version following semver"
+        },
+        "generated_at": { 
+          "type": "string", 
+          "format": "date-time",
+          "description": "Registry generation timestamp (ISO 8601 with timezone)"
+        },
+        "producer": { 
+          "type": "string",
+          "description": "Tool/system that generated this registry"
+        },
+        "registry_version": {
+          "type": "string",
+          "description": "Version of the registry format/algorithm"
+        },
+        "total_entries": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total number of registry entries"
+        },
+        "last_run_processed": {
+          "type": ["string", "null"],
+          "description": "Last run ID that was processed into this registry"
+        },
+        "aggregation_policy": {
+          "type": "string",
+          "enum": ["strong_only", "medium", "weak"],
+          "description": "Aggregation policy used for merging projects",
+          "default": "strong_only"
+        },
+        "stats": {
+          "type": "object",
+          "description": "Registry statistics and health metrics",
+          "additionalProperties": false,
+          "properties": {
+            "runs_processed": { "type": "integer", "minimum": 0 },
+            "active_entries": { "type": "integer", "minimum": 0 },
+            "stale_entries": { "type": "integer", "minimum": 0 },
+            "id_collision_count": { "type": "integer", "minimum": 0 },
+            "domain_split_count": { "type": "integer", "minimum": 0 },
+            "id_split_count": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id", "canonical_name", "first_seen", "last_seen", "first_seen_run_id", "last_seen_run_id", "id_basis", "hash", "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^proj_[a-f0-9]{6,8}(-[a-z])?$",
+            "description": "Stable project ID (Step 3 format)"
+          },
+          "canonical_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Primary display name (most frequent or highest confidence)"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 50,
+            "description": "Alternative names discovered for this project"
+          },
+          "official_domains": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "hostname",
+              "description": "eTLD+1 domains (strong signals for aggregation)"
+            },
+            "maxItems": 10,
+            "description": "Official website domains (eTLD+1 format)"
+          },
+          "first_seen": {
+            "type": "string",
+            "format": "date-time",
+            "description": "First discovery timestamp (ISO 8601 with timezone)"
+          },
+          "last_seen": {
+            "type": "string",
+            "format": "date-time", 
+            "description": "Most recent discovery timestamp (ISO 8601 with timezone)"
+          },
+          "first_seen_run_id": {
+            "type": "string",
+            "description": "Run ID where this project was first discovered"
+          },
+          "last_seen_run_id": {
+            "type": "string",
+            "description": "Run ID where this project was most recently seen"
+          },
+          "sources_summary": {
+            "type": "object",
+            "patternProperties": {
+              "^[a-zA-Z0-9.-]+$": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["count", "runs_count", "last_seen_at"],
+                "properties": {
+                  "count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Total references from this source"
+                  },
+                  "runs_count": {
+                    "type": "integer", 
+                    "minimum": 1,
+                    "description": "Number of runs where this source appeared"
+                  },
+                  "last_seen_at": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Last reference timestamp from this source"
+                  }
+                }
+              }
+            },
+            "description": "Summary statistics by source domain"
+          },
+          "id_basis": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["type", "value", "algorithm", "version"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["domain", "name"],
+                "description": "Basis for ID generation"
+              },
+              "value": {
+                "type": "string",
+                "description": "The canonical value used for ID generation"
+              },
+              "algorithm": {
+                "type": "string",
+                "pattern": "^sha256-[0-9]+$",
+                "description": "Hash algorithm and length (e.g., 'sha256-6')"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^v[0-9]+$",
+                "description": "ID generation version (e.g., 'v1')"
+              }
+            }
+          },
+          "hash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "SHA256 hash of id_basis.value + sorted(official_domains) for stability"
+          },
+          "hash_v": {
+            "type": "string",
+            "pattern": "^v[0-9]+$",
+            "default": "v1",
+            "description": "Hash algorithm version"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["active", "stale"],
+            "description": "Entry status - active means seen recently"
+          },
+          "confidence_score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "Aggregated confidence score (weighted average)"
+          },
+          "category": {
+            "type": ["string", "null"],
+            "maxLength": 100,
+            "description": "Project category (if consistently identified)"
+          },
+          "stage": {
+            "type": ["string", "null"],
+            "maxLength": 100,
+            "description": "Project stage (if consistently identified)"
+          },
+          "token_symbol": {
+            "type": ["string", "null"],
+            "maxLength": 16,
+            "description": "Token symbol (if identified and consistent)"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 50
+            },
+            "maxItems": 20,
+            "description": "Aggregated tags from all discoveries"
+          },
+          "merge_trace": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["run_id", "rule", "confidence"],
+              "properties": {
+                "run_id": { "type": "string" },
+                "rule": { "type": "string" },
+                "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+                "merged_from": { 
+                  "type": "array", 
+                  "items": { "type": "string" },
+                  "description": "List of project IDs that were merged into this entry"
+                }
+              }
+            },
+            "maxItems": 100,
+            "description": "History of merge decisions and rules applied"
+          },
+          "analysis": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Additional analysis metadata (extensible)"
+          }
+        }
+      }
+    }
+  }
+}

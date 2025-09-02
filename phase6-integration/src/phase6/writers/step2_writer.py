@@ -10,13 +10,14 @@ import os
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Tuple, Optional
 
 from ..core.contracts import EMPTY_SHA256
 from ..core.crawler import create_fetcher
 from ..core.extract import create_extractor
 from ..core.cross_run_index import CrossRunIndex
 from ..utils.timezone import compact_ts, now_utc_iso
+from ..utils.event_logger import EventLogger
 
 from .dedup import deduplicate_articles
 from .reuse import build_existing_records_map, get_reuse_record_and_index_entry, record_reuse_stats
@@ -64,6 +65,7 @@ def write_step2_dryrun(
     input_file: str,
     items_step1: List[Dict],
     generated_at_override: str | None = None,
+    logger: Optional[EventLogger] = None,
 ) -> Tuple[Path, Path]:
     """
     Write Step 2 output in dry-run mode with placeholders.
@@ -83,6 +85,12 @@ def write_step2_dryrun(
     out_dir.mkdir(parents=True, exist_ok=True)
     ensure_empty_placeholder()
     generated_at = generated_at_override or now_utc_iso()
+    
+    if logger:
+        logger.log_event("step_start", 
+                        message="Starting Step2 dry-run processing",
+                        counts={"input_articles": len(items_step1)})
+    
     ts2 = compact_ts(generated_at)
     jsonl_path = out_dir / f"step2_{ts2}_{paramhash6}_v{schema_version}.jsonl"
     meta_path = out_dir / f"step2_{ts2}_{paramhash6}_v{schema_version}.meta.json"
@@ -173,6 +181,7 @@ def write_step2(
     items_step1: List[Dict],
     dry_run: bool = False,
     generated_at: str | None = None,
+    logger: Optional[EventLogger] = None,
 ) -> Tuple[Path, Path]:
     """
     Write Step 2 output with actual crawling and extraction.
@@ -191,15 +200,29 @@ def write_step2(
     """
     if dry_run:
         return write_step2_dryrun(
-            out_dir, run_id, paramhash6, schema_version, input_file, items_step1, generated_at
+            out_dir, run_id, paramhash6, schema_version, input_file, items_step1, generated_at, logger
         )
     
     # Ensure output directory exists
     out_dir.mkdir(parents=True, exist_ok=True)
 
+    if logger:
+        logger.log_event("step_start", 
+                        message="Starting Step2 processing",
+                        counts={"input_articles": len(items_step1)})
+
     # Per-run deduplication
     enable_dedup = os.getenv("ENABLE_DEDUPLICATION", "1").lower() in {"1", "true", "yes"}
     deduplicated_items, dedup_stats = deduplicate_articles(items_step1, enable_dedup)
+    
+    if logger:
+        logger.log_event("dedup_complete", 
+                        message="Deduplication completed",
+                        counts={
+                            "before_dedup": dedup_stats.input_count,
+                            "after_dedup": dedup_stats.output_count,
+                            "duplicates_removed": dedup_stats.duplicates_removed
+                        })
     
     # Use deduplicated items for processing
     items_to_process = deduplicated_items
@@ -219,6 +242,9 @@ def write_step2(
     # Configure concurrency
     max_concurrent = int(os.getenv("CONCURRENT_REQUESTS", "3"))
     enable_concurrent = max_concurrent > 1 and len(items_to_process) > 1
+    
+    # Configure force recrawl behavior
+    force_recrawl = os.getenv("FORCE_RECRAWL", "0") == "1"
     
     # Initialize statistics tracker
     stats = Step2Stats(
@@ -241,6 +267,13 @@ def write_step2(
     
     if enable_concurrent:
         logger.info(f"Processing {stats.total_processed} articles with {max_concurrent} concurrent workers")
+        
+        if logger:
+            logger.log_event("batch_start", 
+                            message=f"Starting concurrent processing",
+                            counts={"batch_size": stats.total_processed, "max_workers": max_concurrent})
+        
+        start_time = time.time()
         
         # Concurrent processing
         with ThreadPoolExecutor(max_workers=max_concurrent) as executor:
@@ -387,4 +420,25 @@ def write_step2(
     )
     
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    
+    # Log final processing statistics
+    if logger:
+        processing_duration_ms = int((time.time() - processing_start) * 1000)
+        logger.log_event("batch_complete", 
+                        message="Step2 batch processing completed",
+                        counts={
+                            "total_processed": stats.total_processed,
+                            "successful_crawls": stats.successful_crawls,
+                            "failed_crawls": stats.failed_crawls,
+                            "reused_count": stats.reused_count,
+                            "index_reused_count": stats.index_reused_count,
+                            "new_fetches": stats.new_fetches
+                        },
+                        durations_ms={"batch_total": processing_duration_ms})
+        
+        logger.log_event("file_written", 
+                        message="Step2 output files written",
+                        counts={"records_written": len(step2_records)},
+                        file={"output_path": str(jsonl_path), "meta_path": str(meta_path)})
+    
     return jsonl_path, meta_path

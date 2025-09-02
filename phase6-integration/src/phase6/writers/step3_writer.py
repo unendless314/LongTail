@@ -8,10 +8,12 @@ import logging
 import os
 import time
 from pathlib import Path
+from typing import Optional
 
 from ..core.contracts import Step2Record
 from ..core.analyzer import ProjectAnalyzer
 from ..utils.timezone import compact_ts, now_utc_iso
+from ..utils.event_logger import EventLogger
 
 
 logger = logging.getLogger(__name__)
@@ -24,6 +26,7 @@ def write_step3(
     schema_version: str,
     input_file: str,
     generated_at: str | None = None,
+    event_logger: Optional[EventLogger] = None,
 ) -> Path:
     """
     Write Step 3 output with real project analysis if input is Step 2 JSONL.
@@ -44,6 +47,11 @@ def write_step3(
     generated_at = generated_at or now_utc_iso()
     ts3 = compact_ts(generated_at)
     path = out_dir / f"projects_{ts3}_{paramhash6}_v{schema_version}.json"
+    
+    if event_logger:
+        event_logger.log_event("step_start", 
+                              message="Starting Step3 project analysis",
+                              file={"input_path": input_file})
     
     analysis_start = time.time()
     projects = []
@@ -136,4 +144,21 @@ def write_step3(
     }
     
     path.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+    
+    # Log final analysis results
+    if event_logger:
+        event_logger.log_event("step_complete", 
+                              message="Step3 analysis completed",
+                              counts={
+                                  "projects_discovered": len(projects),
+                                  "articles_analyzed": analyzer_stats.get("articles_grouped", 0),
+                                  "groups_formed": analyzer_stats.get("groups_formed", 0)
+                              },
+                              durations_ms={"analysis_total": int(analysis_duration * 1000)})
+        
+        event_logger.log_event("file_written", 
+                              message="Step3 output written",
+                              counts={"projects_written": len(projects)},
+                              file={"output_path": str(path)})
+    
     return path

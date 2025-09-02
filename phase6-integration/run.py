@@ -30,7 +30,7 @@ def should_use_click_interface(args):
     if not args or args[0] in ['--help', '-h']:
         return True
     
-    if args[0] in ['luigi-flow', 'legacy']:
+    if args[0] in ['luigi-flow', 'legacy', 'stats', 'tools']:
         return True
         
     # If --input appears anywhere in args, use legacy mode for compatibility

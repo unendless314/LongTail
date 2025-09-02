@@ -12,8 +12,8 @@ from typing import Dict, List
 
 from ...core.hash_basis import build_hash_basis
 from ...core.input_adapter import process_csv
-from ...utils.events import write_events
 from ...utils.timezone import now_utc_iso, compact_ts
+from ...utils.events import write_events
 from ...writers.step_writers import write_step1, write_step2, write_step3
 from ...ai.client import OpenAIClient
 from ...version import SCHEMA_VERSION
@@ -39,10 +39,11 @@ def run(args):
     generated_at_step1 = now_utc_iso()
     run_id = f"{compact_ts(generated_at_step1)}-{paramhash6}"
 
+    # Legacy events list (to be migrated to EventLogger)
     events: List[Dict] = []
     events.append({
         "ts": generated_at_step1,
-        "level": "info",
+        "level": "info", 
         "run_id": run_id,
         "step": "step1",
         "event": "start",

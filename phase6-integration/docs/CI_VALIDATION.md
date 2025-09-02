@@ -6,11 +6,14 @@
 
 ## 本地驗證
 
-### Step 1 和 Step 3 驗證
+### Step 1, Step 3 和 Registry 驗證
 
 ```bash
 jsonschema -i data/output/examples/step1.json docs/api/STEP1_TITLE_FILTER.schema.json
 jsonschema -i data/output/examples/step3.json docs/api/STEP3_PROJECTS.schema.json
+
+# Projects Registry 驗證（如果存在）
+jsonschema -i data/catalog/projects_registry.json docs/api/PROJECTS_REGISTRY.schema.json
 ```
 
 ### Step 2 JSONL 逐行驗證
@@ -137,9 +140,51 @@ def normalize_ts(s: str) -> str:
     raise ValueError(f'Cannot parse timestamp: {s!r}')
 ```
 
+## 統一驗證工具
+
+推薦使用統一的驗證工具進行所有格式檢查：
+
+```bash
+# 驗證目錄中的所有文件
+python tools/validate_jsonl.py --input-dir data/output --strict
+
+# 驗證特定文件類型  
+python tools/validate_jsonl.py --input "projects_*.json" --strict
+
+# 驗證 registry 文件（如果存在）
+python tools/validate_jsonl.py --input "data/catalog/projects_registry*.json" --strict
+```
+
+## 跨 Run 統計分析
+
+分析項目重複率和漂移檢測：
+
+```bash
+# 基本統計分析
+python run.py stats project-summary --input-dir data/output
+
+# 生成 JSON 報告
+python run.py stats project-summary --input-dir data/output --summary-json temp/registry_summary.json
+
+# 僅分析項目 ID 重複
+python run.py stats project-summary --input-dir data/output --by id
+```
+
 ## GitHub Actions
 
 CI 驗證工作流詳見 `.github/workflows/validate.yml`
+
+### Registry 驗證（CI 建議）
+
+如果 `data/catalog/projects_registry*.json*` 存在，則執行以下驗證：
+
+```bash
+# Schema 驗證
+python tools/validate_jsonl.py --input-dir data/catalog --strict
+
+# 統計健康度檢查
+python run.py stats project-summary --input-dir data/output --summary-json temp/ci_registry_check.json
+```
 
 ### 可選：時區後綴檢查（本地）
 

@@ -26,6 +26,10 @@ def cli(ctx, verbose):
 # Register commands
 from .commands.legacy import legacy_cli
 from .commands.luigi_flow import luigi_flow
+from .commands.tools import tools_cli
+from .commands.stats import stats_cli
 
 cli.add_command(legacy_cli, name="legacy")
 cli.add_command(luigi_flow)
+cli.add_command(tools_cli, name="tools")
+cli.add_command(stats_cli, name="stats")

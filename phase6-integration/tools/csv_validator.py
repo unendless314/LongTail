@@ -48,7 +48,8 @@ class CSVValidator:
     def validate_and_normalize(
         self, 
         input_path: Path, 
-        output_path: Optional[Path] = None
+        output_path: Optional[Path] = None,
+        all_fields: bool = False
     ) -> Tuple[ValidationSummary, Optional[Path]]:
         """
         Validate and normalize CSV file.
@@ -98,7 +99,7 @@ class CSVValidator:
             # Write normalized CSV if requested
             output_file_path = None
             if output_path:
-                output_file_path = self._write_normalized_csv(items, field_mapping, output_path)
+                output_file_path = self._write_normalized_csv(items, field_mapping, output_path, all_fields)
                 
             return summary, output_file_path
             
@@ -110,19 +111,23 @@ class CSVValidator:
         self, 
         items: List[Dict], 
         field_mapping: Dict[str, Optional[str]], 
-        output_path: Path
+        output_path: Path,
+        all_fields: bool = False
     ) -> Path:
         """Write normalized CSV output."""
         output_path.parent.mkdir(parents=True, exist_ok=True)
         
-        # Define canonical field order
+        # Define canonical field order (fixed 9-field output as per spec)
         canonical_fields = [
             'id', 'title', 'url', 'publish_time', 'source', 'project_name',
-            'detected_at', 'keywords_matched', 'phase1_confidence'
+            'relevance_score', 'urgency', 'confidence'
         ]
         
-        # Filter to only fields that were found in the input
-        output_fields = [f for f in canonical_fields if field_mapping.get(f)]
+        # Filter to only fields that were found in the input, unless --all-fields
+        if all_fields:
+            output_fields = canonical_fields
+        else:
+            output_fields = [f for f in canonical_fields if field_mapping.get(f)]
         
         with output_path.open('w', encoding='utf-8', newline='') as f:
             writer = csv.DictWriter(f, fieldnames=output_fields)

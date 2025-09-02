@@ -69,3 +69,49 @@
 ## 可選的增強
 - 跨 run 穩定表：`data/catalog/projects_registry.json`（把已知主域名 → 穩定 ID/別名），能進一步減少碰撞與漂移。
 - 額外訊號：白皮書、合約地址、docs 網域等，作為次要比對依據。
+
+## Registry 結構與關係
+
+### Registry 與 ID Basis 關係
+
+項目註冊表（Projects Registry）建立在 `id_basis` 概念之上：
+
+- **ID 生成**：每個項目的穩定 ID 基於 `id_basis.value`（domain 或 name）計算
+- **跨 run 追蹤**：Registry 累積歷史數據，記錄每個項目的首次/最後發現時間
+- **漂移檢測**：當同一 `id_basis.value` 產生不同 ID，或同一 ID 對應不同 `id_basis.value` 時觸發警告
+
+### ID 長度升級策略
+
+當前使用 6 位 SHA256 前綴（`proj_abc123`），未來可升級：
+
+1. **碰撞檢測**：Registry 自動監測 `id_basis.value` 對應多個 ID 的情況
+2. **升級觸發**：碰撞率達到閾值（建議 >1%）時考慮升級至 8 位（`proj_abc12345`）
+3. **版本管理**：透過 `id_basis.version` 和 `hash_v` 追蹤算法版本
+4. **向後相容**：舊 ID 保留在 `analysis.aliases[]` 中，確保可追溯性
+
+### Registry 格式
+
+- **JSON 格式**：完整 registry 結構，包含 metadata 和 entries 數組
+- **JSONL 格式**：每行一個 entry，用於增量追加和分散處理
+- **Schema 驗證**：透過 `docs/api/PROJECTS_REGISTRY.schema.json` 確保格式一致性
+
+### 統計分析工具
+
+使用 `python run.py stats project-summary` 分析：
+
+- **重複率檢測**：by ID 和 by domain 的重複比例
+- **漂移分析**：domain→多 ID 或 ID→多 domain 的異常情況
+- **碰撞監測**：早期發現潛在 ID 碰撞問題
+- **決策支援**：自動建議是否需要實作完整 Registry 系統
+
+### 實作建議
+
+**階段性實作**：
+1. **統計階段**（已完成）：跨 run 分析工具，量化重複和漂移問題
+2. **最小 Registry**：當統計數據顯示必要時，實作輕量級 JSONL 追加機制
+3. **完整 Registry**：包含自動合併、衝突解決、Web UI 等進階功能
+
+**觸發條件**：
+- 跨 run 重複率 > 10-15%（by domain 或 by id）
+- 觀測到明顯 ID/域名漂移（>5 個案例）
+- 出現實際或疑似 ID 碰撞

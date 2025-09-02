@@ -14,6 +14,7 @@ Refactored modules:
 - metadata.py: Step 2 metadata construction
 """
 from __future__ import annotations
+from typing import Optional
 
 # Re-export main step writers for backward compatibility
 from .step1_writer import write_step1
@@ -25,6 +26,7 @@ from .step2_writer import (
     ensure_empty_placeholder,
 )
 from .step3_writer import write_step3 as _write_step3_impl
+from ..utils.event_logger import EventLogger
 
 # Re-export helper functions that may be used externally
 from .dedup import deduplicate_articles
@@ -47,19 +49,19 @@ logger = logging.getLogger(__name__)
 import os as _os
 
 
-def write_step2(out_dir, run_id, paramhash6, schema_version, input_file, items_step1, dry_run=False):
+def write_step2(out_dir, run_id, paramhash6, schema_version, input_file, items_step1, dry_run=False, logger: Optional[EventLogger] = None):
     """Backward-compatible wrapper that preserves now_utc_iso() patching in tests."""
     # Use the facade's now_utc_iso so tests can patch src.phase6.writers.step_writers.now_utc_iso
     generated_at = now_utc_iso()
     return _write_step2_impl(
-        out_dir, run_id, paramhash6, schema_version, input_file, items_step1, dry_run=dry_run, generated_at=generated_at
+        out_dir, run_id, paramhash6, schema_version, input_file, items_step1, dry_run=dry_run, generated_at=generated_at, logger=logger
     )
 
 
-def write_step3(out_dir, run_id, paramhash6, schema_version, input_file):
+def write_step3(out_dir, run_id, paramhash6, schema_version, input_file, event_logger: Optional[EventLogger] = None):
     """Backward-compatible wrapper to preserve deterministic timestamps in tests."""
     generated_at = now_utc_iso()
-    return _write_step3_impl(out_dir, run_id, paramhash6, schema_version, input_file, generated_at=generated_at)
+    return _write_step3_impl(out_dir, run_id, paramhash6, schema_version, input_file, generated_at=generated_at, event_logger=event_logger)
 
 
 def process_single_article(item, fetcher, extractor, generated_at, existing_record=None, index_entry=None):

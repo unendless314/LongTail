@@ -5,9 +5,10 @@ Handles writing title-filtered articles to JSON format.
 """
 import json
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from ..utils.timezone import compact_ts
+from ..utils.event_logger import EventLogger
 
 
 def write_step1(
@@ -19,6 +20,7 @@ def write_step1(
     input_file: str,
     params: Dict,
     items: List[Dict],
+    logger: Optional[EventLogger] = None,
 ) -> Path:
     """
     Write Step 1 output with title-filtered articles.
@@ -32,10 +34,15 @@ def write_step1(
         input_file: Input file path
         params: Processing parameters
         items: Filtered article items
+        logger: Optional EventLogger for structured logging
         
     Returns:
         Path to written Step 1 JSON file
     """
+    if logger:
+        logger.log_event("step_start", 
+                        message=f"Writing Step1 output",
+                        counts={"articles_to_write": len(items)})
     out_dir.mkdir(parents=True, exist_ok=True)
     ts1 = compact_ts(generated_at)
     path = out_dir / f"step1_{ts1}_{paramhash6}_v{schema_version}.json"
@@ -53,4 +60,11 @@ def write_step1(
     }
     
     path.write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8")
+    
+    if logger:
+        logger.log_event("file_written", 
+                        message=f"Step1 output written",
+                        counts={"articles_written": len(items)},
+                        file={"output_path": str(path)})
+    
     return path

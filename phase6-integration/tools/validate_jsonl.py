@@ -93,7 +93,8 @@ class SchemaValidator:
             "STEP2_CONTENT_CRAWL": "STEP2_CONTENT_CRAWL.schema.json",
             "STEP2_META": "STEP2_META.schema.json",
             "STEP2_URL_INDEX": "STEP2_URL_INDEX.schema.json",
-            "STEP3_PROJECTS": "STEP3_PROJECTS.schema.json"
+            "STEP3_PROJECTS": "STEP3_PROJECTS.schema.json",
+            "PROJECTS_REGISTRY": "PROJECTS_REGISTRY.schema.json"
         }
         
         for schema_name, filename in schema_files.items():
@@ -130,7 +131,11 @@ class SchemaValidator:
         elif re.match(r'step2_.*\.jsonl$', filename) or filename.endswith('step2.jsonl'):
             return "STEP2_CONTENT_CRAWL"
         
-        # Step 3: projects_*.json or step3.json
+        # Projects Registry: projects_registry.json, projects_registry-*.jsonl (check before generic projects_*)
+        elif re.match(r'projects_registry.*\.(json|jsonl)$', filename):
+            return "PROJECTS_REGISTRY"
+        
+        # Step 3: projects_*.json or step3.json  
         elif re.match(r'projects_.*\.json$', filename) or filename.endswith('step3.json'):
             return "STEP3_PROJECTS"
         
@@ -257,14 +262,21 @@ class SchemaValidator:
                     try:
                         record = json.loads(line)
                         
-                        # For Step 2 JSONL, validate individual records
-                        # Schema expects {"metadata": ..., "crawled_articles": [...]},
-                        # but JSONL contains individual article records
+                        # Handle different JSONL formats
                         if schema_name == "STEP2_CONTENT_CRAWL":
-                            # Validate record against the crawled_articles.items schema
+                            # For Step 2 JSONL, validate individual records
+                            # Schema expects {"metadata": ..., "crawled_articles": [...]},
+                            # but JSONL contains individual article records
                             items_schema = self.schemas[schema_name]["properties"]["crawled_articles"]["items"]
                             items_validator = Draft202012Validator(items_schema)
                             schema_errors = list(items_validator.iter_errors(record))
+                        elif schema_name == "PROJECTS_REGISTRY":
+                            # For Projects Registry JSONL, validate individual entries
+                            # Schema expects {"metadata": ..., "entries": [...]},
+                            # but JSONL contains individual entry records
+                            entries_schema = self.schemas[schema_name]["properties"]["entries"]["items"]
+                            entries_validator = Draft202012Validator(entries_schema)
+                            schema_errors = list(entries_validator.iter_errors(record))
                         else:
                             schema_errors = list(validator.iter_errors(record))
                         
@@ -451,7 +463,8 @@ Examples:
             "step2_*.jsonl", "step2.jsonl",
             "step2_*.meta.json", "step2.meta.json",
             "step2_url_index*.jsonl",  # Add URL index pattern
-            "projects_*.json", "step3.json"
+            "projects_*.json", "step3.json",
+            "projects_registry*.json", "projects_registry*.jsonl"  # Add registry patterns
         ]
         for pattern in patterns:
             files_to_validate.extend(args.input_dir.rglob(pattern))  # Use rglob for recursive

@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+import os
+import threading
 import time
 from contextlib import contextmanager
 from pathlib import Path
@@ -12,12 +14,16 @@ from .timezone import now_utc_iso
 
 @dataclass
 class EventLogger:
-    """Context manager for structured event logging following LOGGING.md specs."""
+    """Context manager for structured event logging following LOGGING.md specs.
+    
+    Thread-safe event logging with proper LOGS_ROOT support.
+    """
     
     run_id: str
     step: str
     events: List[Dict[str, Any]] = field(default_factory=list)
-    logs_root: str = field(default="logs")
+    logs_root: str = field(default_factory=lambda: os.getenv("LOGS_ROOT", "logs"))
+    _lock: threading.Lock = field(default_factory=threading.Lock, init=False)
     
     def __post_init__(self):
         """Initialize logs directory."""
@@ -71,18 +77,23 @@ class EventLogger:
         # Add any extra fields
         event_data.update(extra)
         
-        self.events.append(event_data)
+        # Thread-safe event recording
+        with self._lock:
+            self.events.append(event_data)
     
     def flush_events(self) -> None:
-        """Write accumulated events to JSONL file."""
-        if not self.events:
-            return
+        """Write accumulated events to JSONL file (thread-safe)."""
+        with self._lock:
+            if not self.events:
+                return
             
-        with self.events_file.open("a", encoding="utf-8") as f:
-            for event in self.events:
-                f.write(json.dumps(event, ensure_ascii=False) + "\n")
+            events_to_write = self.events.copy()
+            self.events.clear()
         
-        self.events.clear()
+        # Write outside the lock to minimize contention
+        with self.events_file.open("a", encoding="utf-8") as f:
+            for event in events_to_write:
+                f.write(json.dumps(event, ensure_ascii=False) + "\n")
     
     def __enter__(self) -> 'EventLogger':
         """Context manager entry."""
@@ -102,7 +113,7 @@ class EventLogger:
 
 
 @contextmanager
-def step_logger(run_id: str, step: str, logs_root: str = "logs") -> Generator[EventLogger, None, None]:
+def step_logger(run_id: str, step: str, logs_root: Optional[str] = None) -> Generator[EventLogger, None, None]:
     """Convenience context manager for step-level logging.
     
     Usage:
@@ -113,6 +124,8 @@ def step_logger(run_id: str, step: str, logs_root: str = "logs") -> Generator[Ev
                            counts={"processed": 100, "succeeded": 95, "failed": 5},
                            durations_ms={"step_total": 30000})
     """
+    if logs_root is None:
+        logs_root = os.getenv("LOGS_ROOT", "logs")
     logger = EventLogger(run_id, step, logs_root=logs_root)
     
     # Log step start
