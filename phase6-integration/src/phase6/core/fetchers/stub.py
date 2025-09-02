@@ -6,7 +6,6 @@ import os
 import time
 from .base import BaseFetcher
 from ..contracts import FetchResult, FetchStatus, DEFAULT_USER_AGENT
-from ..robots import check_robots_allowed
 
 
 class StubFetcher(BaseFetcher):
@@ -25,7 +24,9 @@ class StubFetcher(BaseFetcher):
         start_time = time.time()
         
         # Check robots.txt (even in stub mode for testing)
-        robots_allowed = check_robots_allowed(url, self.user_agent)
+        # Import via crawler module to preserve test patching behavior
+        from .. import crawler as _crawler
+        robots_allowed = _crawler.check_robots_allowed(url, self.user_agent)
         
         if not robots_allowed:
             duration_ms = int((time.time() - start_time) * 1000)

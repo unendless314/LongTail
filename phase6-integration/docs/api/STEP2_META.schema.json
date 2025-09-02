@@ -156,6 +156,16 @@
           "description": "Reuse rate as decimal (0.0 to 1.0)"
         }
       }
+    },
+    "cross_run_index_stats": {
+      "type": "object",
+      "description": "Optional: Cross-run index statistics",
+      "additionalProperties": true
+    },
+    "deduplication_stats": {
+      "type": "object",
+      "description": "Optional: Per-run deduplication statistics",
+      "additionalProperties": true
     }
   }
 }

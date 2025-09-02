@@ -47,6 +47,30 @@ JSON 變體（小批量除錯）：
 - 產出寫入 `data/output/{run_id}/`；檔名遵循 `{task}_{timestamp}_{param_hash}_v{schema_version}.jsonl`；sidecar 使用同名 `.meta.json`。
 - `producer` 固定為 `phase6:content_crawl_task`。
 
+### Cross-Run Index Integration（新增）
+
+Step 2 整合跨執行重複去重索引以節省抓取成本：
+
+**索引檔案**（MUST）：
+- 位置：`OUTPUT_ROOT/index/step2_url_index.jsonl`（可透過 `INDEX_FILE_PATH` 環境變數覆寫）
+- Schema：`docs/api/STEP2_URL_INDEX.schema.json`
+- 格式：每行一個 JSON 物件，包含 `canonical_url`, `checksum_sha256`, `content_relpath`, `run_id`, `fetched_at`, `crawl_method` 等欄位
+
+**重用機制**（MUST）：
+- 查找順序：Cross-run index → 現有檔案掃描 → 新抓取
+- 重用條件：項目未過期（`INDEX_MAX_AGE_DAYS` 預設14天）且內容檔存在且 checksum 非空
+- 強制重抓：`FORCE_RECRAWL=1` 時跳過所有重用機制
+
+**Metadata 增強**（MUST）：
+- Sidecar 新增 `cross_run_index_stats` 區塊
+- 必要欄位：`cache_state`, `index_loaded_entries`, `index_reused_count`, `index_reuse_rate`, `total_reuse_rate`
+- 重用記錄在 `extraction_metadata.idempotency` 中標記 `reuse_source`：`"cross_run_index"` 或 `"file_scan"`
+
+**併發控制**（MUST）：
+- 每次執行產生 Delta 檔案：`{run_dir}/index.delta.jsonl`
+- 透過 `OUTPUT_ROOT/index/.lock` 檔案鎖進行原子性追加
+- 鎖定失敗不影響主流程，僅跳過索引更新並記錄警告
+
 ## <a id="step3"></a>Step 3: Projects
 
 共通規則參見 CONVENTIONS.md 對應錨點。

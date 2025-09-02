@@ -6,7 +6,6 @@ import os
 import time
 from .base import BaseFetcher
 from ..contracts import FetchResult, FetchStatus, DEFAULT_USER_AGENT
-from ..robots import check_robots_allowed
 from ..rate_limit import get_rate_limiter
 
 
@@ -49,8 +48,9 @@ class LiveFetcher(BaseFetcher):
         
         start_time = time.time()
         
-        # Check robots.txt first
-        robots_allowed = check_robots_allowed(url, self.user_agent)
+        # Check robots.txt first (import via crawler module to preserve test patching)
+        from .. import crawler as _crawler
+        robots_allowed = _crawler.check_robots_allowed(url, self.user_agent)
         
         if not robots_allowed:
             duration_ms = int((time.time() - start_time) * 1000)
@@ -84,51 +84,52 @@ class LiveFetcher(BaseFetcher):
                     allow_redirects=True
                 )
                 
-                # Check content type
-                content_type = response.headers.get('content-type', '').lower()
-                main_type = content_type.split(';')[0].strip()
-                
-                if main_type not in self.allowed_types:
-                    duration_ms = int((time.time() - start_time) * 1000)
-                    return FetchResult(
-                        success=False,
-                        url=url,
-                        final_url=response.url,
-                        status_code=response.status_code,
-                        content_type=main_type,
-                        error_message=f"Content type not allowed: {main_type}",
-                        fetch_status=FetchStatus.INVALID_CONTENT_TYPE,
-                        robots_allowed=True,
-                        duration_ms=duration_ms
-                    )
-                
-                # Stream content with size limit
-                content_chunks = []
-                bytes_downloaded = 0
-                
-                for chunk in response.iter_content(chunk_size=8192):
-                    if chunk:
-                        bytes_downloaded += len(chunk)
-                        if bytes_downloaded > self.max_html_bytes:
-                            duration_ms = int((time.time() - start_time) * 1000)
-                            return FetchResult(
-                                success=False,
-                                url=url,
-                                final_url=response.url,
-                                status_code=response.status_code,
-                                content_type=main_type,
-                                error_message=f"Content too large: {bytes_downloaded} bytes",
-                                fetch_status=FetchStatus.TOO_LARGE,
-                                robots_allowed=True,
-                                duration_ms=duration_ms,
-                                bytes_downloaded=bytes_downloaded
-                            )
-                        content_chunks.append(chunk)
-                
-                content_bytes = b''.join(content_chunks)
-                duration_ms = int((time.time() - start_time) * 1000)
-                
+                # Handle status codes first
                 if response.status_code == 200:
+                    # Check content type only for successful responses
+                    content_type = response.headers.get('content-type', '').lower()
+                    main_type = content_type.split(';')[0].strip()
+                    
+                    if main_type not in self.allowed_types:
+                        duration_ms = int((time.time() - start_time) * 1000)
+                        return FetchResult(
+                            success=False,
+                            url=url,
+                            final_url=response.url,
+                            status_code=response.status_code,
+                            content_type=main_type,
+                            error_message=f"Content type not allowed: {main_type}",
+                            fetch_status=FetchStatus.INVALID_CONTENT_TYPE,
+                            robots_allowed=True,
+                            duration_ms=duration_ms
+                        )
+                    
+                    # Stream content with size limit
+                    content_chunks = []
+                    bytes_downloaded = 0
+                    
+                    for chunk in response.iter_content(chunk_size=8192):
+                        if chunk:
+                            bytes_downloaded += len(chunk)
+                            if bytes_downloaded > self.max_html_bytes:
+                                duration_ms = int((time.time() - start_time) * 1000)
+                                return FetchResult(
+                                    success=False,
+                                    url=url,
+                                    final_url=response.url,
+                                    status_code=response.status_code,
+                                    content_type=main_type,
+                                    error_message=f"Content too large: {bytes_downloaded} bytes",
+                                    fetch_status=FetchStatus.TOO_LARGE,
+                                    robots_allowed=True,
+                                    duration_ms=duration_ms,
+                                    bytes_downloaded=bytes_downloaded
+                                )
+                            content_chunks.append(chunk)
+                    
+                    content_bytes = b''.join(content_chunks)
+                    duration_ms = int((time.time() - start_time) * 1000)
+                    
                     return FetchResult(
                         success=True,
                         url=url,

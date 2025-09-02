@@ -25,6 +25,14 @@ def parse_tz_offset(offset_str: str) -> timezone:
     return timezone(sign * timedelta(hours=hh, minutes=mm))
 
 
+def parse_datetime_or_default(iso_str: str, default_dt: datetime) -> datetime:
+    """Parse ISO datetime string, return default if parsing fails."""
+    try:
+        return dtparser.isoparse(iso_str)
+    except Exception:
+        return default_dt
+
+
 def normalize_time(value: str, fallback_tz: str) -> str | None:
     if value is None:
         return None
