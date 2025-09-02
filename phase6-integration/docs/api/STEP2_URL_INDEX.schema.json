@@ -39,7 +39,7 @@
       "description": "Method used to fetch this content"
     },
     "source_jsonl_relpath": {
-      "type": "string",
+      "type": ["string", "null"],
       "description": "Optional: Path to source Step 2 JSONL relative to OUTPUT_ROOT"
     },
     "text_length": {
@@ -60,7 +60,7 @@
       "description": "Optional: Index schema version for future compatibility"
     },
     "canonicalizer_version": {
-      "type": "string",
+      "type": ["string", "null"],
       "pattern": "^url_utils@.+$",
       "description": "Optional: Version of URL canonicalizer used (e.g., 'url_utils@1.0.0')"
     }

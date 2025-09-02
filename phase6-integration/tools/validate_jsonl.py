@@ -92,6 +92,7 @@ class SchemaValidator:
             "STEP1_TITLE_FILTER": "STEP1_TITLE_FILTER.schema.json",
             "STEP2_CONTENT_CRAWL": "STEP2_CONTENT_CRAWL.schema.json",
             "STEP2_META": "STEP2_META.schema.json",
+            "STEP2_URL_INDEX": "STEP2_URL_INDEX.schema.json",
             "STEP3_PROJECTS": "STEP3_PROJECTS.schema.json"
         }
         
@@ -120,6 +121,10 @@ class SchemaValidator:
         # Step 2 Meta: step2_*.meta.json (check before .jsonl)
         elif re.match(r'step2_.*\.meta\.json$', filename) or filename.endswith('step2.meta.json'):
             return "STEP2_META"
+        
+        # Step 2 URL Index: step2_url_index*.jsonl (check before generic step2)
+        elif re.match(r'step2_url_index.*\.jsonl$', filename) or filename.endswith('step2_url_index.jsonl'):
+            return "STEP2_URL_INDEX"
             
         # Step 2 JSONL: step2_*.jsonl
         elif re.match(r'step2_.*\.jsonl$', filename) or filename.endswith('step2.jsonl'):
@@ -440,15 +445,16 @@ Examples:
         if not args.input_dir.exists():
             parser.error(f"Input directory does not exist: {args.input_dir}")
         
-        # Find all relevant files
+        # Find all relevant files recursively
         patterns = [
             "step1_*.json", "step1.json", 
             "step2_*.jsonl", "step2.jsonl",
-            "step2_*.meta.json", "step2.meta.json", 
+            "step2_*.meta.json", "step2.meta.json",
+            "step2_url_index*.jsonl",  # Add URL index pattern
             "projects_*.json", "step3.json"
         ]
         for pattern in patterns:
-            files_to_validate.extend(args.input_dir.glob(pattern))
+            files_to_validate.extend(args.input_dir.rglob(pattern))  # Use rglob for recursive
     
     if not files_to_validate:
         print("ERROR: No files found to validate", file=sys.stderr)

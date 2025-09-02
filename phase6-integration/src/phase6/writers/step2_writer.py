@@ -113,6 +113,8 @@ def write_step2_dryrun(
             }
             f2.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
+    # Build dry-run compatible stats
+    item_count = len(items_step1)
     meta = {
         "metadata": {
             "schema_version": schema_version,
@@ -125,6 +127,37 @@ def write_step2_dryrun(
                 "max_concurrent": int(os.getenv("CONCURRENT_REQUESTS", "3")),
                 "respect_robots": os.getenv("RESPECT_ROBOTS_TXT", "true").lower() == "true",
             },
+        },
+        "processing_stats": {
+            "total_processed": item_count,
+            "successful_crawls": 0,
+            "failed_crawls": item_count,
+            "success_rate": 0.0,
+            "processing_duration_seconds": 0.0,
+            "articles_per_second": 0.0,
+            "concurrent_workers": 1,
+            "processing_mode": "sequential"
+        },
+        "idempotency_stats": {
+            "reused_records": 0,
+            "new_fetches": 0,
+            "force_recrawl": False,
+            "reuse_rate": 0.0
+        },
+        "cross_run_index_stats": {
+            "total_entries": 0,
+            "index_reused_count": 0,
+            "index_reuse_rate": 0.0,
+            "total_reuse_rate": 0.0
+        },
+        "deduplication_stats": {
+            "total_input": item_count,
+            "duplicates_removed": 0,
+            "final_count": item_count,
+            "canonical_url_dups": 0,
+            "title_similarity_dups": 0,
+            "deduplication_rate": 0.0,
+            "enabled": False
         }
     }
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")

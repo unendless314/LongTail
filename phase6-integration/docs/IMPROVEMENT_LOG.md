@@ -3,6 +3,7 @@
 Purpose: a living, lightweight backlog to track non‑blocking improvements for the POC/MVP, plus a quick map to important technical docs so nothing is missed.
 
 ## Prioritized Backlog (Non‑Blocking)
+- Event logging unification: migrate legacy `write_events()` call sites to EventLogger for consistency (low priority, only affects legacy_runner.py).
 - Concurrency: current ThreadPoolExecutor works. Next: per‑worker session reuse (live mode), optional writer queue for huge batches, tune `CONCURRENT_REQUESTS`.
 - Crawl4AI mode: status = planned. `CRAWL_MODE=crawl4ai` logs and falls back to stub. Implement when live extraction quality/perf require it; uncomment deps in `requirements.txt` when ready.
 - Observability: enrich Step 2 events (durations, retries, content bytes), optionally add structured logs; document event fields in `docs/LOGGING.md`.

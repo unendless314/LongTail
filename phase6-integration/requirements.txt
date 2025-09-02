@@ -44,6 +44,9 @@ luigi>=3.5.0
 # 數據處理 (CSV/JSON 處理需要)
 # pandas>=2.0.0
 
+# 系統監控與基準測試（benchmark 工具使用）
+psutil>=5.9.0
+
 # 命令行介面 (run.py 實作時需要)
 # click>=8.1.0  # 已於上方 PoC 最小集啟用
 # rich>=13.0.0  # 已於上方 PoC 最小集啟用

@@ -5,7 +5,7 @@
   "description": "Schema for Step 2 .meta.json sidecar files containing processing and idempotency statistics",
   "type": "object",
   "additionalProperties": false,
-  "required": ["metadata", "processing_stats", "idempotency_stats"],
+  "required": ["metadata", "processing_stats", "idempotency_stats", "cross_run_index_stats", "deduplication_stats"],
   "properties": {
     "metadata": {
       "type": "object",
