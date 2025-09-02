@@ -94,8 +94,10 @@ class SchemaValidator:
     def validate_step2_record_schema(self, record: Dict, strict: bool = True) -> ValidationResult:
         """Validate individual Step 2 JSONL record against schema."""
         try:
-            schema = self._load_schema("STEP2_CONTENT_CRAWL")
-            jsonschema.validate(record, schema)
+            full_schema = self._load_schema("STEP2_CONTENT_CRAWL")
+            # Extract the individual record schema from crawled_articles.items
+            record_schema = full_schema["properties"]["crawled_articles"]["items"]
+            jsonschema.validate(record, record_schema)
             
             # Additional Step 2 record checks
             errors = []

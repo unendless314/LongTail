@@ -32,11 +32,11 @@ openai>=1.12.0
 tiktoken>=0.5.0
 tenacity>=8.2.0
 
-# 智能爬蟲 (Step 2 需要)
-# crawl4ai>=0.2.0
-# requests>=2.31.0
-# beautifulsoup4>=4.12.0
-# lxml>=4.9.0
+# 智能爬蟲 (Step 2 需要) - 已根據 CRAWL_MODE 啟用
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+# crawl4ai>=0.2.0  # Optional: Only required for CRAWL_MODE=crawl4ai
 
 # Luigi 工作流 (任務編排需要) - 已啟用
 luigi>=3.5.0
@@ -68,13 +68,28 @@ pytest-mock>=3.11.0
 # 使用說明
 # =============================================================================
 #
-# 當前 Framework Ready 階段僅需安裝：
-# pip install jsonschema python-dotenv
+# 基礎安裝（所有模式）：
+# pip install -r requirements.txt
 #
-# 實作階段請依照開發進度逐步啟用上述註解的依賴：
-# 1. DataSource 實作階段 -> 啟用 pandas, click
-# 2. AI 模組實作階段 -> 啟用 openai, tiktoken  
-# 3. 爬蟲系統實作階段 -> 啟用 crawl4ai, requests, beautifulsoup4, lxml
-# 4. Luigi 工作流實作階段 -> 啟用 luigi
-# 5. 生產準備階段 -> 啟用 structlog, pytest 等
+# 爬蟲模式依賴安裝：
+# 1. CRAWL_MODE=stub（測試模式）：
+#    - 無額外依賴，使用內建模擬器
+# 
+# 2. CRAWL_MODE=live（標準爬蟲）：
+#    - requests, beautifulsoup4, lxml 已包含在 requirements.txt
+#
+# 3. CRAWL_MODE=crawl4ai（進階爬蟲）：
+#    - pip install crawl4ai>=0.2.0
+#    - 注意：crawl4ai 可能有額外系統依賴（如 Chrome/Playwright）
+#
+# 完整安裝（包含可選依賴）：
+# pip install -r requirements.txt crawl4ai>=0.2.0
+#
+# 實作階段進度：
+# 1. ✅ Framework Ready -> jsonschema, python-dotenv, click, rich  
+# 2. ✅ AI 模組 -> openai, tiktoken, tenacity
+# 3. ✅ 爬蟲系統 -> requests, beautifulsoup4, lxml, (crawl4ai)
+# 4. ✅ Luigi 工作流 -> luigi
+# 5. ✅ 測試框架 -> pytest, pytest-mock
+# 6. 🚧 生產準備 -> structlog 等（待後續階段）
 #

@@ -14,6 +14,7 @@ from ..core.contracts import Step2Record
 from ..core.crawler import create_fetcher
 from ..core.extract import create_extractor
 from ..core.analyzer import ProjectAnalyzer
+from ..core.url_utils import canonicalize_url, normalize_title, urls_likely_duplicate
 
 
 EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
@@ -191,6 +192,8 @@ def write_step2_dryrun(
     input_file: str,
     items_step1: List[Dict],
 ) -> Tuple[Path, Path]:
+    # Ensure output directory exists
+    out_dir.mkdir(parents=True, exist_ok=True)
     ensure_empty_placeholder()
     generated_at = now_utc_iso()
     ts2 = compact_ts(generated_at)
@@ -252,6 +255,8 @@ def write_step3(
     Write Step 3 output with real project analysis if input is Step 2 JSONL.
     Keeps existing empty placeholder behavior for non-JSONL inputs to maintain test compatibility.
     """
+    # Ensure output directory exists
+    out_dir.mkdir(parents=True, exist_ok=True)
     generated_at = now_utc_iso()
     ts3 = compact_ts(generated_at)
     path = out_dir / f"projects_{ts3}_{paramhash6}_v{schema_version}.json"
@@ -350,6 +355,100 @@ def write_step3(
     return path
 
 
+def deduplicate_articles(items: List[Dict], enable_dedup: bool = True) -> Tuple[List[Dict], Dict]:
+    """
+    Perform per-run deduplication of articles based on URL canonicalization and title normalization.
+    
+    Args:
+        items: List of article items from Step 1
+        enable_dedup: Whether to enable deduplication (can be disabled for testing)
+        
+    Returns:
+        Tuple of (deduplicated_items, dedup_stats)
+    """
+    if not enable_dedup:
+        return items, {
+            "total_input": len(items),
+            "duplicates_removed": 0,
+            "final_count": len(items),
+            "canonical_url_dups": 0,
+            "title_similarity_dups": 0,
+            "enabled": False
+        }
+    
+    total_input = len(items)
+    logger.info(f"Starting per-run deduplication on {total_input} articles")
+    
+    # Track statistics
+    canonical_url_dups = 0
+    title_similarity_dups = 0
+    
+    # Maps for deduplication
+    canonical_url_to_item = {}  # canonical_url -> first item with that URL
+    normalized_title_to_item = {}  # normalized_title -> first item with that title
+    
+    deduplicated_items = []
+    seen_canonical_urls = set()
+    seen_normalized_titles = set()
+    
+    for item in items:
+        url = item.get("url", "")
+        title = item.get("title", "")
+        
+        if not url or not title:
+            # Keep items without URL or title as-is (shouldn't happen in normal data)
+            deduplicated_items.append(item)
+            continue
+        
+        # Canonicalize URL
+        canonical_url = canonicalize_url(url)
+        
+        # Check for URL duplicates
+        if canonical_url in seen_canonical_urls:
+            canonical_url_dups += 1
+            logger.debug(f"Skipping URL duplicate: {url} -> {canonical_url}")
+            continue
+        
+        # Normalize title for comparison
+        normalized_title = normalize_title(title)
+        
+        # Check for title similarity duplicates
+        title_is_duplicate = False
+        if normalized_title and len(normalized_title) > 10:  # Only check titles with meaningful length
+            if normalized_title in seen_normalized_titles:
+                title_similarity_dups += 1
+                logger.debug(f"Skipping title duplicate: '{title}' -> '{normalized_title}'")
+                title_is_duplicate = True
+        
+        if not title_is_duplicate:
+            # This is a unique item - add it to results
+            deduplicated_items.append(item)
+            seen_canonical_urls.add(canonical_url)
+            if normalized_title and len(normalized_title) > 10:
+                seen_normalized_titles.add(normalized_title)
+    
+    # Prepare statistics
+    final_count = len(deduplicated_items)
+    duplicates_removed = total_input - final_count
+    
+    dedup_stats = {
+        "total_input": total_input,
+        "duplicates_removed": duplicates_removed,
+        "final_count": final_count,
+        "canonical_url_dups": canonical_url_dups,
+        "title_similarity_dups": title_similarity_dups,
+        "deduplication_rate": duplicates_removed / total_input if total_input > 0 else 0.0,
+        "enabled": True
+    }
+    
+    logger.info(f"Deduplication complete: {total_input} -> {final_count} articles "
+               f"({duplicates_removed} duplicates removed, {dedup_stats['deduplication_rate']:.1%} rate)")
+    logger.info(f"  URL canonicalization removed {canonical_url_dups} duplicates")
+    logger.info(f"  Title normalization removed {title_similarity_dups} duplicates")
+    
+    return deduplicated_items, dedup_stats
+
+
 def write_step2(
     out_dir: Path,
     run_id: str,
@@ -379,6 +478,16 @@ def write_step2(
             out_dir, run_id, paramhash6, schema_version, input_file, items_step1
         )
     
+    # Ensure output directory exists
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    # Per-run deduplication
+    enable_dedup = os.getenv("ENABLE_DEDUPLICATION", "1").lower() in {"1", "true", "yes"}
+    deduplicated_items, dedup_stats = deduplicate_articles(items_step1, enable_dedup)
+    
+    # Use deduplicated items for processing
+    items_to_process = deduplicated_items
+
     # Real Step 2 processing
     generated_at = now_utc_iso()
     ts2 = compact_ts(generated_at)
@@ -387,10 +496,10 @@ def write_step2(
     
     # Configure concurrency
     max_concurrent = int(os.getenv("CONCURRENT_REQUESTS", "3"))
-    enable_concurrent = max_concurrent > 1 and len(items_step1) > 1
+    enable_concurrent = max_concurrent > 1 and len(items_to_process) > 1
     
     # Process statistics
-    total_processed = len(items_step1)
+    total_processed = len(items_to_process)
     successful_crawls = 0
     failed_crawls = 0
     processing_start = time.time()
@@ -450,7 +559,7 @@ def write_step2(
             # Create fetcher and extractor instances for each worker
             future_to_item = {}
             
-            for item in items_step1:
+            for item in items_to_process:
                 # Check for existing record
                 existing_record = existing_records.get(item["id"]) or existing_records.get(item["url"])
                 
@@ -489,7 +598,7 @@ def write_step2(
         fetcher = create_fetcher()
         extractor = create_extractor()
         
-        for item in items_step1:
+        for item in items_to_process:
             # Check for existing record
             existing_record = existing_records.get(item["id"]) or existing_records.get(item["url"])
             
@@ -549,7 +658,8 @@ def write_step2(
             "new_fetches": new_fetches,
             "force_recrawl": force_recrawl,
             "reuse_rate": reused_count / total_processed if total_processed > 0 else 0.0
-        }
+        },
+        "deduplication_stats": dedup_stats
     }
     
     meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
