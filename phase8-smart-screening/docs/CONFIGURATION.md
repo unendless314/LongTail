@@ -41,9 +41,9 @@ CLAUDE_API_KEY=your-claude-api-key-here
 ### LLM 設定
 ```bash
 # OpenAI 設定
-OPENAI_MODEL=gpt-3.5-turbo                  # 可選: gpt-3.5-turbo, gpt-4, gpt-4-turbo
-OPENAI_MAX_TOKENS=200                       # Stage1:200, Stage2建議5000+
-OPENAI_TEMPERATURE=0.1                      # 0.0-1.0, 越低越一致
+OPENAI_MODEL=gpt-5-mini                  # 可選: gpt-5-mini, gpt-4o-mini, gpt-5-nano
+OPENAI_MAX_TOKENS=2000                       # Stage1:2000, Stage2建議5000+
+OPENAI_TEMPERATURE=1                      # 0.0-1.0, 越低越一致
 OPENAI_RATE_LIMIT=60                        # 每分鐘請求數
 
 # Claude 設定

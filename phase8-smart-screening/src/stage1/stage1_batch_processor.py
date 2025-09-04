@@ -125,7 +125,14 @@ class Stage1BatchProcessor:
         batch_articles = self.get_next_batch()
         if not batch_articles:
             logger.info("沒有待處理的文章")
-            return None
+            return {
+                'status': 'no_pending_articles',
+                'processed_count': 0,
+                'successful_count': 0,
+                'error_count': 0,
+                'relevant_count': 0,
+                'processing_time': 0.0
+            }
         
         batch_start_time = time.time()
         logger.info(f"開始處理批次：{len(batch_articles)} 篇文章")
@@ -151,6 +158,7 @@ class Stage1BatchProcessor:
         except Exception as e:
             logger.error(f"批次處理失敗: {e}")
             return {
+                'status': 'error',
                 'processed_count': 0,
                 'successful_count': 0,
                 'error_count': len(batch_articles),
@@ -164,6 +172,7 @@ class Stage1BatchProcessor:
         processing_time = time.time() - start_time
         
         stats = {
+            'status': 'success',
             'processed_count': len(results),
             'successful_count': len([r for r in results if r['stage1_result'] != 'error']),
             'error_count': len([r for r in results if r['stage1_result'] == 'error']),

@@ -6,4 +6,4 @@
 • uncertain: 可能相關但資訊不足
 
 JSON 回應：
-{"result": "relevant|irrelevant|uncertain", "confidence": "high|medium|low", "reasoning": "判斷理由(50字內)"}
+{"result": "relevant|irrelevant|uncertain", "confidence": "high|medium|low"}

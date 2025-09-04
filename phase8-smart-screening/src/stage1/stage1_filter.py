@@ -84,7 +84,7 @@ class Stage1Filter:
 • uncertain: 可能相關但資訊不足
 
 JSON 回應：
-{"result": "relevant|irrelevant|uncertain", "confidence": "high|medium|low", "reasoning": "判斷理由(50字內)"}"""
+{"result": "relevant|irrelevant|uncertain", "confidence": "high|medium|low"}"""
             
             # 使用配置系統載入提示詞
             loaded_prompt = config.load_system_prompt(prompt_file, default_prompt)
@@ -102,14 +102,15 @@ JSON 回應：
 • uncertain: 可能相關但資訊不足
 
 JSON 回應：
-{"result": "relevant|irrelevant|uncertain", "confidence": "high|medium|low", "reasoning": "判斷理由(50字內)"}"""
+{"result": "relevant|irrelevant|uncertain", "confidence": "high|medium|low"}"""
     
-    def filter_articles(self, articles_batch: List[Dict]) -> List[Dict]:
+    def filter_articles(self, articles_batch: List[Dict], use_batch_mode: bool = True) -> List[Dict]:
         """
-        批次處理文章篩選
+        批次處理文章篩選 - 支援批量推理和逐一處理兩種模式
         
         Args:
             articles_batch: 文章清單，每個包含 id, title, url, lead, published
+            use_batch_mode: 是否使用批量推理模式 (True=批量, False=逐一)
             
         Returns:
             List[Dict]: 篩選結果清單
@@ -118,7 +119,88 @@ JSON 回應：
             logger.warning("空的文章批次")
             return []
         
-        logger.info(f"開始處理 {len(articles_batch)} 篇文章批次")
+        logger.info(f"開始處理 {len(articles_batch)} 篇文章批次 (模式: {'批量推理' if use_batch_mode else '逐一處理'})")
+        
+        # 動態選擇處理模式
+        actual_batch_mode = self._should_use_batch_mode(articles_batch, use_batch_mode)
+        
+        if actual_batch_mode:
+            return self._filter_articles_batch_mode(articles_batch)
+        else:
+            return self._filter_articles_sequential_mode(articles_batch)
+    
+    def _should_use_batch_mode(self, articles_batch: List[Dict], user_preference: bool) -> bool:
+        """
+        決定是否使用批量模式
+        
+        考慮因素：
+        1. 用戶偏好
+        2. 批次大小 (太小沒必要批量)
+        3. LLM客戶端是否支持批量處理
+        4. Token限制估算
+        """
+        # 用戶明確要求逐一處理
+        if not user_preference:
+            return False
+        
+        # 批次太小，逐一處理更好
+        if len(articles_batch) < 3:
+            logger.debug("批次過小，使用逐一處理模式")
+            return False
+        
+        # 檢查LLM客戶端是否支持批量處理
+        if not hasattr(self.llm_client, 'batch_complete'):
+            logger.debug("LLM客戶端不支持批量處理，使用逐一處理模式")
+            return False
+        
+        # 估算總token數，避免超出限制
+        total_content = sum(
+            len(article.get('title', '') or '') + len((article.get('lead', '') or '')[:200])
+            for article in articles_batch
+        )
+        
+        # 粗略估算：如果總內容超過8000字符可能會有token問題
+        if total_content > 8000:
+            logger.debug(f"內容過多 ({total_content} 字符)，使用逐一處理避免token超限")
+            return False
+        
+        logger.debug("條件滿足，使用批量推理模式")
+        return True
+    
+    def _filter_articles_batch_mode(self, articles_batch: List[Dict]) -> List[Dict]:
+        """批量推理模式處理"""
+        try:
+            logger.debug(f"使用批量推理處理 {len(articles_batch)} 篇文章")
+            
+            # 調用LLM客戶端的批量處理方法
+            batch_results = self.llm_client.batch_complete(
+                articles_batch, 
+                self.system_prompt,
+                max_tokens=2000,
+                temperature=1.0
+            )
+            
+            # 轉換為標準格式
+            results = []
+            for result in batch_results:
+                filter_result = {
+                    'article_id': result.get('article_id'),
+                    'stage1_result': result.get('result', 'uncertain'),
+                    'stage1_confidence': result.get('confidence', 'low'),
+                    'processed_at': datetime.now(),
+                    'tokens_used': result.get('tokens_used', 0)
+                }
+                results.append(filter_result)
+            
+            logger.info(f"批量推理完成，成功 {len([r for r in results if r['stage1_result'] != 'error'])} 篇")
+            return results
+            
+        except Exception as e:
+            logger.error(f"批量推理失敗，回退到逐一處理: {e}")
+            return self._filter_articles_sequential_mode(articles_batch)
+    
+    def _filter_articles_sequential_mode(self, articles_batch: List[Dict]) -> List[Dict]:
+        """逐一處理模式 (原有邏輯)"""
         results = []
         
         for i, article in enumerate(articles_batch):
@@ -136,7 +218,6 @@ JSON 回應：
                     'article_id': article['id'],
                     'stage1_result': result['result'],
                     'stage1_confidence': result['confidence'],
-                    'reasoning': result.get('reasoning', ''),
                     'processed_at': datetime.now(),
                     'tokens_used': self._estimate_tokens(prompt, response)
                 }
@@ -150,14 +231,13 @@ JSON 回應：
                     'article_id': article.get('id', 'unknown'),
                     'stage1_result': 'error',
                     'stage1_confidence': 'unknown',
-                    'reasoning': f'處理錯誤: {str(e)}',
                     'processed_at': datetime.now(),
                     'tokens_used': 0
                 }
                 results.append(error_result)
                 logger.error(f"處理文章 {article.get('id', 'unknown')} 時發生錯誤: {e}")
         
-        logger.info(f"批次處理完成，成功 {len([r for r in results if r['stage1_result'] != 'error'])} 篇")
+        logger.info(f"逐一處理完成，成功 {len([r for r in results if r['stage1_result'] != 'error'])} 篇")
         return results
     
     def _build_filter_prompt(self, article: Dict) -> str:
@@ -239,7 +319,6 @@ JSON 回應：
             
             # 設定預設值
             result.setdefault('confidence', 'medium')
-            result.setdefault('reasoning', '自動分析結果')
             
             # 驗證 confidence 值
             if result['confidence'] not in ['high', 'medium', 'low', 'unknown']:
@@ -251,16 +330,14 @@ JSON 回應：
             logger.error(f"JSON 解析錯誤: {e}, 原始回應: {response[:200]}")
             return {
                 'result': 'uncertain',
-                'confidence': 'low',
-                'reasoning': 'JSON 解析錯誤'
+                'confidence': 'low'
             }
         
         except Exception as e:
             logger.error(f"解析回應時發生錯誤: {e}")
             return {
                 'result': 'uncertain',
-                'confidence': 'low',
-                'reasoning': f'解析錯誤: {str(e)[:30]}'
+                'confidence': 'low'
             }
     
     def _estimate_tokens(self, prompt: str, response: str) -> int:
@@ -390,11 +467,11 @@ def main():
         def complete(self, prompt: str) -> str:
             # 簡單的模擬回應
             if "launch" in prompt.lower() or "ido" in prompt.lower():
-                return '{"result": "relevant", "confidence": "high", "reasoning": "包含項目發布關鍵詞"}'
+                return '{"result": "relevant", "confidence": "high"}'
             elif "market" in prompt.lower() or "analysis" in prompt.lower():
-                return '{"result": "irrelevant", "confidence": "medium", "reasoning": "市場分析內容"}'
+                return '{"result": "irrelevant", "confidence": "medium"}'
             else:
-                return '{"result": "uncertain", "confidence": "low", "reasoning": "需要更多資訊"}'
+                return '{"result": "uncertain", "confidence": "low"}'
     
     # 測試資料
     test_articles = [
@@ -428,7 +505,6 @@ def main():
         
         for result in results:
             print(f"   文章 {result['article_id']}: {result['stage1_result']} ({result['stage1_confidence']})")
-            print(f"      理由: {result['reasoning']}")
             print(f"      tokens: {result['tokens_used']}")
         
         # 測試統計

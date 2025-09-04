@@ -6,8 +6,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Phase 8 Smart Screening is a two-stage intelligent filtering system that processes Web3 RSS articles to discover cryptocurrency project information efficiently. The system uses a cost-optimized architecture with SQLite indexing and file system content storage.
 
-## Core Architecture
-
 ### Two-Stage Processing Pipeline
 ```
 Stage 1: Title-level rapid screening (200 tokens/article, 85% accuracy target)
@@ -17,19 +15,14 @@ Stage 2: Deep content analysis (5K tokens/article, 80% completeness target)
   └── Extracts structured project data from relevant articles
 ```
 
-### Storage Pattern
-- **SQLite index database**: `data/index.db` - metadata and processing status
-- **File system storage**: `data/content/YYYY/MM/` - full article content
-- **Results storage**: `data/results/` - structured project data
-
 ## Quick Start Commands
 
-### Initialize System
+### System Setup
 ```bash
 # Initialize configuration
 python3 config.py --init
 
-# Fill in API keys (interactive)
+# Setup API keys (interactive)
 python3 config.py --setup
 
 # Setup database and tables
@@ -39,64 +32,30 @@ python3 scripts/init_database.py
 python3 scripts/fetch_all.py
 ```
 
-### Configuration Management
-```bash
-# Check configuration status
-python3 config.py --check
-
-# Interactive API key setup
-python3 config.py --setup
-
-# Initialize .env from sample
-python3 config.py --init
-```
-
 ### Processing Pipeline
 ```bash
 # Stage 1 filtering
-cd src/stage1 && python3 integration_test.py
+python3 tests/integration/integration_test.py
 
 # Check processing status
 sqlite3 data/index.db "SELECT COUNT(*) FROM articles_index WHERE stage1_processed = 0;"
+
+# Configuration management
+python3 config.py --check
 ```
 
-## Key Technical Decisions
+### Testing Suite
+```bash
+# Run all tests
+cd tests && ./run_tests.sh
 
-### Why SQLite Index + File Storage?
-- **Scalability**: Content growth doesn't impact query performance
-- **Cost control**: Avoids database bloat with large content
-- **Backup flexibility**: Selective backup of important data
-- **Zero configuration**: No external database service required
+# Test overview
+python3 tests/test_summary.py
 
-### Batch Processing Design
-- **User-controlled pacing**: Each batch waits for user confirmation
-- **Interruption recovery**: Supports resume from breakpoints  
-- **Progress tracking**: Complete batch execution logging
-- **Error handling**: Graceful failure recovery with detailed logs
-
-### Design Decisions from Technical Review
-
-#### Dual Storage Strategy
-- **Primary**: SQLite database for structured data and fast queries
-- **Backup**: JSON files for disaster recovery and complete data preservation
-- **Indexing**: Use `stage2_data_path` in database to locate result files directly
-
-#### Error Handling Strategy  
-- **Tolerant processing**: Single article failure doesn't stop batch processing
-- **Retry mechanism**: Simple one-retry approach for transient failures
-- **Detailed logging**: Track which articles failed and why
-- **Continue on error**: Mark failed articles and proceed with batch
-
-#### Content Strategy
-- **WebFetch over RSS**: RSS content often truncated, WebFetch provides complete HTML
-- **Rely on AI parsing**: Use built-in Claude/GPT content extraction vs custom HTML parsing
-- **Quality threshold**: Skip articles with insufficient content rather than force processing
-
-#### Configuration Strategy
-- **Complete .env configuration**: All 60+ parameters externalized from code
-- **Configurable System Prompts**: AI behavior fully customizable via text files
-- **Fallback mechanisms**: Robust defaults ensure system works out-of-the-box
-- **User-friendly setup**: Interactive configuration and comprehensive validation
+# Individual tests (no API keys needed)
+python3 tests/stage1/batch_mode_test.py
+python3 tests/stage1/data_consistency_test.py
+```
 
 ## Module Structure
 
@@ -107,35 +66,36 @@ src/
 ├── stage1/           # Title-level filtering and batch processing
 └── stage2/           # Deep content analysis (planned)
 
-scripts/
-├── init_database.py   # Database setup and schema creation
-├── fetch_all.py      # Automated RSS article collection
-└── db_manager.py     # Database maintenance utilities
+tests/                 # Comprehensive test suite (7 tests)
+├── stage1/           # Smart filtering core tests
+├── rss_sources/      # RSS infrastructure tests  
+├── storage/          # Storage system tests
+└── integration/      # End-to-end tests
 
-prompts/
-├── stage1_system.txt  # Stage1 AI filtering prompts
-├── stage2_system.txt  # Stage2 AI extraction prompts
-├── stage1_example.txt # Stage1 prompt writing guide
-└── stage2_example.txt # Stage2 prompt writing guide
-
-config.py              # Unified .env configuration management
-.env.sample           # Configuration template with 60+ parameters
+scripts/              # Database setup and utilities
+prompts/              # AI system prompts (configurable)
+config.py             # Unified .env configuration management
 ```
 
-## Processing Pipeline
+## Storage Pattern
+- **SQLite index database**: `data/index.db` - metadata and processing status
+- **File system storage**: `data/content/YYYY/MM/` - full article content
+- **Results storage**: `data/results/` - structured project data
 
-1. **RSS Collection**: Fetch from 600+ Web3 sources → Store with deduplication
-2. **Stage 1 Filter**: Title/summary analysis → Mark relevant articles  
-3. **Stage 2 Analysis**: Full content extraction → Structured project data
-4. **Result Storage**: JSON files + database indexing for discovery
+## Key Features
+- **Batch Processing**: 93.7% speed improvement with single API requests
+- **Zero Configuration**: SQLite database, no external services required
+- **Cost Optimized**: Two-stage filtering reduces processing by 80%
+- **Fault Tolerant**: Resume from breakpoints, graceful error handling
+- **Configurable**: 60+ parameters in .env, customizable AI prompts
 
 ## Data Source
+**RAW (RSS Aggregator for Web3)**: 600+ curated Web3 RSS feeds from projects, GitHub, media, and research sources. See `raw-base/RAW.opml` for complete list.
 
-**RAW (RSS Aggregator for Web3)**: 600+ curated Web3 RSS feeds including:
-- 300+ direct project sources (L1/L2 chains, DApps, dev tools)
-- 120+ GitHub update feeds  
-- 10+ media/aggregators (CoinDesk, Messari)
-- 30+ research/VC feeds
-- Various newsletters and community sources
+## Documentation
+- **Architecture & Design**: `docs/specs/00-OVERVIEW.md`
+- **Development Guide**: `docs/DEVELOPMENT.md` 
+- **Individual Modules**: `docs/specs/01-06-*.md`
+- **Enhancement Roadmap**: `docs/ENHANCEMENT_ROADMAP.md`
 
-The RAW.opml file in `raw-base/` is the authoritative source for all RSS feeds.
+**Important**: Always run tests before major changes. The comprehensive test suite validates all critical functionality.

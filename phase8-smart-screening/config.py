@@ -220,7 +220,7 @@ class Config:
             return {
                 'model': self.get_env('OPENAI_MODEL', 'gpt-3.5-turbo'),
                 'max_tokens': self.get_env_int('OPENAI_MAX_TOKENS', 200),
-                'temperature': self.get_env_float('OPENAI_TEMPERATURE', 0.1),
+                'temperature': self.get_env_float('OPENAI_TEMPERATURE', 1.0),
                 'rate_limit': self.get_env_int('OPENAI_RATE_LIMIT', 60)
             }
         elif provider.lower() == 'claude':
@@ -229,6 +229,13 @@ class Config:
                 'max_tokens': self.get_env_int('CLAUDE_MAX_TOKENS', 200),
                 'temperature': self.get_env_float('CLAUDE_TEMPERATURE', 0.1),
                 'rate_limit': self.get_env_int('CLAUDE_RATE_LIMIT', 60)
+            }
+        elif provider.lower() == 'mock':
+            return {
+                'model': 'mock-llm-v1',
+                'max_tokens': 200,
+                'temperature': 0.1,
+                'rate_limit': 0  # 無限制
             }
         else:
             raise ConfigError(f"❌ 未知的 LLM 提供商: {provider}")
