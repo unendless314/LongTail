@@ -12,8 +12,10 @@ from pathlib import Path
 script_dir = Path(__file__).parent
 project_root = script_dir.parent
 sys.path.append(str(project_root / "src"))
+sys.path.append(str(project_root))
 
 from rss_sources.rss_fetcher import RSSFetcher
+from config import get_config, ConfigError
 import logging
 import sqlite3
 from datetime import datetime, timedelta
@@ -49,22 +51,32 @@ def main():
             print("❌ 數據庫不存在，請先執行：python3 scripts/init_database.py")
             return
         
-        # 初始化 fetcher
-        fetcher = RSSFetcher('data/index.db', 'data/content')
+        # 載入配置
+        try:
+            config = get_config()
+            storage_config = config.get_storage_config()
+            rss_config = config.get_rss_config()
+        except ConfigError as e:
+            print(f"❌ 配置載入失敗: {e}")
+            return
         
-        # 獲取所有需要處理的源
-        with sqlite3.connect('data/index.db') as conn:
+        # 初始化 fetcher（使用配置路徑）
+        fetcher = RSSFetcher()
+        
+        # 獲取所有需要處理的源（使用配置的更新間隔）
+        update_hours = rss_config['update_hours']
+        with sqlite3.connect(storage_config['database_path']) as conn:
             cursor = conn.execute("""
                 SELECT id FROM sources 
                 WHERE active = 1 AND (
                     last_success IS NULL 
-                    OR last_success < datetime('now', '-24 hours')
+                    OR last_success < datetime('now', '-{} hours')
                     OR error_count > 0
                 )
                 ORDER BY 
                     CASE WHEN last_success IS NULL THEN 0 ELSE 1 END,
                     last_success ASC NULLS FIRST
-            """)
+            """.format(update_hours))
             source_ids = [row[0] for row in cursor.fetchall()]
         
         if not source_ids:
@@ -73,7 +85,11 @@ def main():
         
         print(f"📋 將處理 {len(source_ids)} 個源")
         print(f"🔄 無錯誤上限，將嘗試處理所有源")
-        print(f"⏱️  預估時間: {len(source_ids) * 3 // 60} 分鐘")
+        
+        # 使用配置的時間估算係數
+        time_factor = rss_config['time_estimate_factor']
+        estimated_minutes = len(source_ids) * time_factor // 60
+        print(f"⏱️  預估時間: {estimated_minutes} 分鐘")
         
         # 詢問確認
         confirm = input(f"\n確定要處理 {len(source_ids)} 個源嗎? (y/N): ")
@@ -96,7 +112,7 @@ def main():
         print(f"   • 錯誤率: {stats['errors']/len(source_ids)*100:.1f}%")
         
         # 檢查剩餘源
-        with sqlite3.connect('data/index.db') as conn:
+        with sqlite3.connect(storage_config['database_path']) as conn:
             cursor = conn.execute("""
                 SELECT COUNT(*) FROM sources 
                 WHERE active = 1 AND (

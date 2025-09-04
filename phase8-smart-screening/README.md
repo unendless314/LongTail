@@ -4,12 +4,24 @@
 
 ## 快速開始
 
-### 1. 初始化數據庫
+### 1. 初始化配置
+```bash
+# 初始化 .env 配置檔案
+python3 config.py --init
+
+# 互動式設定 API keys
+python3 config.py --setup
+
+# 檢查配置狀態
+python3 config.py --check
+```
+
+### 2. 初始化數據庫
 ```bash
 python3 scripts/init_database.py
 ```
 
-### 2. 抓取 RSS 文章
+### 3. 抓取 RSS 文章
 ```bash
 # 日常更新 (推薦 - 智能錯誤上限)
 python3 scripts/fetch_update.py
@@ -18,10 +30,32 @@ python3 scripts/fetch_update.py
 python3 scripts/fetch_all.py
 ```
 
-### 3. 執行 Stage 1 篩選
+### 4. 配置 API Keys (可選)
+
+**🚀 快速開始**:
 ```bash
-cd src/stage1
-python3 integration_test.py
+# Mock 模式 (無需 API key)
+python3 cli.py --llm mock
+
+# 真實 API (互動式設定)
+python3 config.py --setup
+python3 cli.py --llm claude  # 推薦: 最經濟
+```
+
+**💰 API 選擇**:
+- **Claude Haiku**: ~$0.05/1000篇 - **推薦**
+- **OpenAI GPT-3.5**: ~$0.40/1000篇
+- **Mock 模式**: 免費測試
+
+**🔒 .env 配置**: 統一環境變數配置，支援 API keys、RSS 參數、System Prompts、所有調教參數，詳見 [配置指南](CONFIGURATION.md)
+
+### 5. 執行智能篩選
+```bash
+# 使用新的統一 CLI (推薦)
+python3 cli.py
+
+# 或使用原始測試模式
+cd src/stage1 && python3 integration_test.py
 ```
 
 ## 系統架構
@@ -39,6 +73,32 @@ Stage 2: 深度內容分析 (5K tokens/文章, 80% 完整度目標)
 - **SQLite 索引**: `data/index.db` - 元數據和處理狀態
 - **文章內容**: `data/content/YYYY/MM/` - 按日期組織的文件存儲
 - **分析結果**: `data/results/` - Stage 2 結構化輸出
+
+## CLI 使用說明
+
+### 新的統一介面
+```bash
+# 顯示系統資訊
+python3 cli.py --info
+
+# 檢查系統狀態
+python3 cli.py --status
+
+# 設定 API keys
+python3 cli.py --setup-keys
+
+# 啟動互動模式
+python3 cli.py --llm openai    # 使用 OpenAI
+python3 cli.py --llm claude    # 使用 Claude  
+python3 cli.py --llm mock      # 使用 Mock (預設)
+```
+
+**互動模式功能**:
+- ✅ 批次處理控制 (用戶確認每個批次)
+- ✅ 即時進度顯示和統計
+- ✅ 智能操作推薦
+- ✅ 錯誤處理和恢復
+- ✅ 結果匯出功能
 
 ## 主要命令
 
@@ -113,6 +173,27 @@ python3 scripts/db_manager.py --help
 - SQLite 3
 - 網路連接 (抓取 RSS)
 
+## 配置管理
+
+### 📝 System Prompts
+系統支援完全可配置的 AI 提示詞：
+
+```
+prompts/
+├── stage1_system.txt        # Stage1 篩選提示詞
+├── stage2_system.txt        # Stage2 分析提示詞
+├── stage1_example.txt       # Stage1 撰寫指南
+└── stage2_example.txt       # Stage2 撰寫指南
+```
+
+### 🎛️ 可配置參數
+- **API Keys**: OpenAI, Claude
+- **LLM 設定**: 模型、tokens、temperature
+- **RSS 抓取**: 超時、重試、間隔、User-Agent
+- **批次處理**: 大小、重試、成本控制
+- **System Prompts**: 完全自訂 AI 分析邏輯
+- **存儲路徑**: 資料庫、內容、結果目錄
+
 ## RSS 抓取策略
 
 ### 使用場景選擇
@@ -172,12 +253,26 @@ cd src/stage1 && python3 stage1_batch_processor.py
 
 - ✅ RSS 源管理系統 (100%)
 - ✅ 數據存儲架構 (100%) 
-- ✅ Stage 1 篩選模組 (90%)
+- ✅ Stage 1 篩選模組 (100%) - **新增統一 CLI 介面**
+- ✅ 批次處理和用戶介面 (100%) - **互動式控制完成**
 - 🚧 Stage 2 分析模組 (架構完成，待實現)
-- 🚧 批次處理自動化 (需用戶確認機制)
+
+### 🎉 最新更新
+- ✅ 統一 CLI 介面 (`cli.py`)
+- ✅ 完全 .env 配置系統 (`config.py`)
+- ✅ 可配置 System Prompts (`prompts/`)
+- ✅ 互動式批次處理控制
+- ✅ 用戶確認和進度追蹤
+- ✅ 多 LLM 支援 (OpenAI, Claude, Mock)
+- ✅ 60+ 個可配置參數
 
 ## 相關文檔
 
+### 用戶文檔
+- [配置管理指南](CONFIGURATION.md) - API keys 和系統配置
+- [README.md](README.md) - 基本使用說明 (本檔案)
+
+### 技術文檔  
 詳細技術文檔請參見 `docs/` 目錄：
 - `docs/PRD.md` - 產品需求文檔
 - `docs/ENHANCEMENT_ROADMAP.md` - 功能增強路線圖

@@ -14,28 +14,95 @@ Stage 1 篩選器 - 標題級快速篩選
 import json
 import sqlite3
 import urllib.parse
+import sys
+import os
+from pathlib import Path
 from typing import Dict, List, Optional, Any
 from datetime import datetime
 import logging
+
+# 添加項目根目錄到路徑以導入 config
+project_root = Path(__file__).parent.parent.parent
+sys.path.append(str(project_root))
+
+# 確保配置系統在正確的工作目錄下運行
+original_cwd = Path.cwd()
+if Path.cwd().name != "phase8-smart-screening":
+    os.chdir(project_root)
+
+from config import get_config, ConfigError
 
 logger = logging.getLogger(__name__)
 
 class Stage1Filter:
     """階段1篩選器 - 標題級語意篩選"""
     
-    def __init__(self, llm_client: Any, db_path: str = "data/index.db"):
+    def __init__(self, llm_client: Any, db_path: str = "data/index.db", system_prompt: str = ""):
         """
         初始化篩選器
         
         Args:
             llm_client: LLM 客戶端 (OpenAI/Claude 等)
             db_path: 資料庫路徑
+            system_prompt: 系統提示詞 (可選，從配置讀取)
         """
         self.llm_client = llm_client
         self.db_path = db_path
         
+        # 載入系統提示詞
+        self.system_prompt = self._load_system_prompt(system_prompt)
+        
         if not self.db_path:
             raise ValueError("資料庫路徑不能為空")
+    
+    def _load_system_prompt(self, custom_prompt: str = "") -> str:
+        """
+        載入系統提示詞，支援配置檔案和 fallback
+        
+        Args:
+            custom_prompt: 自訂提示詞（優先使用）
+            
+        Returns:
+            str: 載入的系統提示詞
+        """
+        # 1. 如果直接傳入了自訂提示詞，使用它
+        if custom_prompt:
+            return custom_prompt
+        
+        # 2. 嘗試從配置載入
+        try:
+            config = get_config()
+            prompt_config = config.get_prompt_config()
+            prompt_file = prompt_config['stage1_prompt_file']
+            
+            # 預設 fallback prompt
+            default_prompt = """你是專業 Web3 內容分析師。請分析文章是否描述新加密貨幣項目發布。
+
+判斷標準：
+• relevant: 明確的新項目/代幣發布、IDO/ICO 公告、項目啟動
+• irrelevant: 技術討論、市場分析、教育內容、舊項目更新
+• uncertain: 可能相關但資訊不足
+
+JSON 回應：
+{"result": "relevant|irrelevant|uncertain", "confidence": "high|medium|low", "reasoning": "判斷理由(50字內)"}"""
+            
+            # 使用配置系統載入提示詞
+            loaded_prompt = config.load_system_prompt(prompt_file, default_prompt)
+            logger.info(f"載入 Stage1 系統提示詞: {prompt_file if Path(prompt_file).exists() else 'fallback'}")
+            return loaded_prompt
+            
+        except ConfigError as e:
+            logger.error(f"載入配置失敗，使用預設提示詞: {e}")
+            # 3. 配置載入失敗時的 fallback
+            return """你是專業 Web3 內容分析師。請分析文章是否描述新加密貨幣項目發布。
+
+判斷標準：
+• relevant: 明確的新項目/代幣發布、IDO/ICO 公告、項目啟動
+• irrelevant: 技術討論、市場分析、教育內容、舊項目更新
+• uncertain: 可能相關但資訊不足
+
+JSON 回應：
+{"result": "relevant|irrelevant|uncertain", "confidence": "high|medium|low", "reasoning": "判斷理由(50字內)"}"""
     
     def filter_articles(self, articles_batch: List[Dict]) -> List[Dict]:
         """
@@ -127,21 +194,14 @@ class Stage1Filter:
         if len(lead_text) > 200:
             lead_text = lead_text[:200] + "..."
         
-        prompt = f"""你是專業 Web3 內容分析師。請分析文章是否描述新加密貨幣項目發布。
+        # 使用載入的系統提示詞 + 文章資訊
+        prompt = f"""{self.system_prompt}
 
 文章資訊：
 標題：{article.get('title', '')}
 網站：{site_domain}
 時間：{published_str}
-摘要：{lead_text}
-
-判斷標準：
-• relevant: 明確的新項目/代幣發布、IDO/ICO 公告、項目啟動
-• irrelevant: 技術討論、市場分析、教育內容、舊項目更新
-• uncertain: 可能相關但資訊不足
-
-JSON 回應：
-{{"result": "relevant|irrelevant|uncertain", "confidence": "high|medium|low", "reasoning": "判斷理由(50字內)"}}"""
+摘要：{lead_text}"""
         
         return prompt
     

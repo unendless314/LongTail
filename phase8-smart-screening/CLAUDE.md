@@ -26,11 +26,29 @@ Stage 2: Deep content analysis (5K tokens/article, 80% completeness target)
 
 ### Initialize System
 ```bash
+# Initialize configuration
+python3 config.py --init
+
+# Fill in API keys (interactive)
+python3 config.py --setup
+
 # Setup database and tables
 python3 scripts/init_database.py
 
 # Fetch RSS articles (all 600+ sources)
-python3 scripts/fetch_all_articles.py
+python3 scripts/fetch_all.py
+```
+
+### Configuration Management
+```bash
+# Check configuration status
+python3 config.py --check
+
+# Interactive API key setup
+python3 config.py --setup
+
+# Initialize .env from sample
+python3 config.py --init
 ```
 
 ### Processing Pipeline
@@ -74,6 +92,12 @@ sqlite3 data/index.db "SELECT COUNT(*) FROM articles_index WHERE stage1_processe
 - **Rely on AI parsing**: Use built-in Claude/GPT content extraction vs custom HTML parsing
 - **Quality threshold**: Skip articles with insufficient content rather than force processing
 
+#### Configuration Strategy
+- **Complete .env configuration**: All 60+ parameters externalized from code
+- **Configurable System Prompts**: AI behavior fully customizable via text files
+- **Fallback mechanisms**: Robust defaults ensure system works out-of-the-box
+- **User-friendly setup**: Interactive configuration and comprehensive validation
+
 ## Module Structure
 
 ```
@@ -85,8 +109,17 @@ src/
 
 scripts/
 ├── init_database.py   # Database setup and schema creation
-├── fetch_all_articles.py  # Automated RSS article collection
+├── fetch_all.py      # Automated RSS article collection
 └── db_manager.py     # Database maintenance utilities
+
+prompts/
+├── stage1_system.txt  # Stage1 AI filtering prompts
+├── stage2_system.txt  # Stage2 AI extraction prompts
+├── stage1_example.txt # Stage1 prompt writing guide
+└── stage2_example.txt # Stage2 prompt writing guide
+
+config.py              # Unified .env configuration management
+.env.sample           # Configuration template with 60+ parameters
 ```
 
 ## Processing Pipeline

@@ -13,16 +13,32 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 import xml.etree.ElementTree as ET
+import sys
+
+# 添加項目根目錄到路徑以導入 config
+project_root = Path(__file__).parent.parent.parent
+sys.path.append(str(project_root))
+
+from config import get_config, ConfigError
 
 logger = logging.getLogger(__name__)
 
 class RSSFetcher:
     """RSS 內容抓取器"""
     
-    def __init__(self, db_path: str = "../../data/index.db", 
-                 content_root: str = "../../data/content"):
-        self.db_path = Path(db_path)
-        self.content_root = Path(content_root)
+    def __init__(self, db_path: str = None, content_root: str = None):
+        # 載入配置
+        try:
+            config = get_config()
+            storage_config = config.get_storage_config()
+            rss_config = config.get_rss_config()
+        except ConfigError as e:
+            logger.error(f"配置載入失敗: {e}")
+            raise
+        
+        # 使用配置或預設路徑
+        self.db_path = Path(db_path or storage_config['database_path'])
+        self.content_root = Path(content_root or storage_config['content_base_path'])
         
         if not self.db_path.exists():
             raise FileNotFoundError(f"資料庫不存在: {self.db_path}")
@@ -30,10 +46,17 @@ class RSSFetcher:
         # 確保內容目錄存在
         self.content_root.mkdir(parents=True, exist_ok=True)
         
-        # 設定請求參數
-        self.request_timeout = 30
-        self.request_delay = 1  # 請求間隔（秒）
-        self.max_retries = 3
+        # 從配置載入請求參數
+        self.request_timeout = rss_config['request_timeout']
+        self.request_delay = rss_config['request_delay']
+        self.max_retries = rss_config['max_retries']
+        self.backoff_base = rss_config['backoff_base']
+        self.user_agent = rss_config['user_agent']
+        self.progress_interval = rss_config['progress_interval']
+        self.title_max_length = rss_config['title_max_length']
+        self.lead_max_length = rss_config['lead_max_length']
+        
+        logger.info(f"RSS Fetcher 已初始化，配置: timeout={self.request_timeout}s, delay={self.request_delay}s, retries={self.max_retries}")
         
     def fetch_from_source(self, source_id: int) -> Dict[str, int]:
         """
@@ -88,18 +111,26 @@ class RSSFetcher:
             time.sleep(self.request_delay)
     
     def fetch_from_multiple_sources(self, source_ids: List[int], 
-                                  max_errors: int = 10) -> Dict[str, int]:
+                                  max_errors: int = None) -> Dict[str, int]:
         """
         從多個源抓取內容
         
         Args:
             source_ids: RSS 源 ID 清單
-            max_errors: 最大容許錯誤數
+            max_errors: 最大容許錯誤數（None 則使用配置預設值）
             
         Returns:
             Dict: 總計抓取統計
         """
-        logger.info(f"開始批次抓取 {len(source_ids)} 個源")
+        # 使用配置的預設 max_errors
+        if max_errors is None:
+            try:
+                config = get_config()
+                max_errors = config.get_rss_config()['max_errors']
+            except ConfigError:
+                max_errors = 10  # 最後的預設值
+        
+        logger.info(f"開始批次抓取 {len(source_ids)} 個源，最大錯誤數: {max_errors}")
         
         total_stats = {'new_articles': 0, 'updated_articles': 0, 'errors': 0}
         error_count = 0
@@ -120,8 +151,8 @@ class RSSFetcher:
                     logger.warning(f"錯誤數量達到上限 ({max_errors})，停止抓取")
                     break
             
-            # 進度報告
-            if i % 10 == 0:
+            # 進度報告（使用配置的間隔）
+            if i % self.progress_interval == 0:
                 logger.info(f"已處理 {i}/{len(source_ids)} 個源，新文章: {total_stats['new_articles']}")
         
         logger.info(f"批次抓取完成: {total_stats}")
@@ -161,9 +192,9 @@ class RSSFetcher:
         
         for attempt in range(self.max_retries):
             try:
-                # 設定 User-Agent
+                # 設定 User-Agent（使用配置）
                 req = urllib.request.Request(url)
-                req.add_header('User-Agent', 'Phase8-RSS-Fetcher/1.0')
+                req.add_header('User-Agent', self.user_agent)
                 req.add_header('Accept', 'application/rss+xml, application/xml, text/xml')
                 
                 with urllib.request.urlopen(req, timeout=self.request_timeout) as response:
@@ -182,7 +213,7 @@ class RSSFetcher:
                 logger.warning(f"抓取錯誤 {url} (嘗試 {attempt + 1}/{self.max_retries}): {e}")
             
             if attempt < self.max_retries - 1:
-                time.sleep(2 ** attempt)  # 指數退避
+                time.sleep(self.backoff_base ** attempt)  # 指數退避（使用配置）
         
         return None
     
@@ -269,9 +300,9 @@ class RSSFetcher:
                 return None
             
             return {
-                'title': title[:500],  # 限制長度
+                'title': title[:self.title_max_length],  # 使用配置的長度限制
                 'url': url,
-                'lead': description[:1000] if description else None,
+                'lead': description[:self.lead_max_length] if description else None,
                 'published': published,
                 'content': content,
                 'source_info': source_info
@@ -315,9 +346,9 @@ class RSSFetcher:
                 return None
             
             return {
-                'title': title[:500],
+                'title': title[:self.title_max_length],  # 使用配置的長度限制
                 'url': url.strip(),
-                'lead': summary[:1000] if summary else None,
+                'lead': summary[:self.lead_max_length] if summary else None,
                 'published': published,
                 'content': content,
                 'source_info': source_info
