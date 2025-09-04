@@ -1,0 +1,74 @@
+{
+  "validation_summary": {
+    "total_records": 0,
+    "valid_records": 0,
+    "skipped_records": 0,
+    "success_rate": 1.0
+  },
+  "field_mapping": {
+    "id": "ID",
+    "title": "文章標題",
+    "url": "文章URL",
+    "publish_time": "發布時間",
+    "source": "來源",
+    "project_name": "項目名稱",
+    "detected_at": "發現時間",
+    "keywords_matched": "關鍵詞",
+    "phase1_confidence": "信心度"
+  },
+  "data_quality": {
+    "timezone_fixes_applied": 0,
+    "url_fixes_applied": 5,
+    "total_errors": 0,
+    "total_warnings": 5
+  },
+  "supported_field_aliases": {
+    "id": [
+      "ID",
+      "id"
+    ],
+    "title": [
+      "文章標題",
+      "article_title",
+      "title"
+    ],
+    "url": [
+      "文章URL",
+      "article_url",
+      "url"
+    ],
+    "publish_time": [
+      "發布時間",
+      "published",
+      "publish_time"
+    ],
+    "source": [
+      "來源",
+      "source_title",
+      "source"
+    ],
+    "project_name": [
+      "項目名稱",
+      "project_name"
+    ],
+    "detected_at": [
+      "發現時間",
+      "detected_at"
+    ],
+    "keywords_matched": [
+      "關鍵詞",
+      "keywords_matched"
+    ],
+    "phase1_confidence": [
+      "信心度"
+    ]
+  },
+  "errors": [],
+  "warnings": [
+    "row_skipped_invalid_url",
+    "row_skipped_invalid_url",
+    "row_skipped_invalid_url",
+    "row_skipped_invalid_url",
+    "row_skipped_invalid_url"
+  ]
+}

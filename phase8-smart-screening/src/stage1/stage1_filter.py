@@ -1,0 +1,391 @@
+#!/usr/bin/env python3
+"""
+Stage 1 篩選器 - 標題級快速篩選
+
+基於文章標題、摘要、發布資訊進行語意分析，
+快速篩選出與「新加密貨幣項目發布」相關的文章。
+
+設計特點：
+- 低成本：約 200 tokens/篇
+- 高速度：50 篇/批次，2-3 分鐘
+- 高精度：>85% 語意判斷準確性
+"""
+
+import json
+import sqlite3
+import urllib.parse
+from typing import Dict, List, Optional, Any
+from datetime import datetime
+import logging
+
+logger = logging.getLogger(__name__)
+
+class Stage1Filter:
+    """階段1篩選器 - 標題級語意篩選"""
+    
+    def __init__(self, llm_client: Any, db_path: str = "data/index.db"):
+        """
+        初始化篩選器
+        
+        Args:
+            llm_client: LLM 客戶端 (OpenAI/Claude 等)
+            db_path: 資料庫路徑
+        """
+        self.llm_client = llm_client
+        self.db_path = db_path
+        
+        if not self.db_path:
+            raise ValueError("資料庫路徑不能為空")
+    
+    def filter_articles(self, articles_batch: List[Dict]) -> List[Dict]:
+        """
+        批次處理文章篩選
+        
+        Args:
+            articles_batch: 文章清單，每個包含 id, title, url, lead, published
+            
+        Returns:
+            List[Dict]: 篩選結果清單
+        """
+        if not articles_batch:
+            logger.warning("空的文章批次")
+            return []
+        
+        logger.info(f"開始處理 {len(articles_batch)} 篇文章批次")
+        results = []
+        
+        for i, article in enumerate(articles_batch):
+            try:
+                # 建構篩選提示
+                prompt = self._build_filter_prompt(article)
+                
+                # LLM 分析
+                logger.debug(f"處理文章 {article.get('id', 'unknown')} ({i+1}/{len(articles_batch)})")
+                response = self.llm_client.complete(prompt)
+                result = self._parse_response(response)
+                
+                # 記錄結果
+                filter_result = {
+                    'article_id': article['id'],
+                    'stage1_result': result['result'],
+                    'stage1_confidence': result['confidence'],
+                    'reasoning': result.get('reasoning', ''),
+                    'processed_at': datetime.now(),
+                    'tokens_used': self._estimate_tokens(prompt, response)
+                }
+                
+                results.append(filter_result)
+                logger.debug(f"文章 {article['id']} 結果: {result['result']} ({result['confidence']})")
+                
+            except Exception as e:
+                # 單篇文章錯誤不影響批次處理
+                error_result = {
+                    'article_id': article.get('id', 'unknown'),
+                    'stage1_result': 'error',
+                    'stage1_confidence': 'unknown',
+                    'reasoning': f'處理錯誤: {str(e)}',
+                    'processed_at': datetime.now(),
+                    'tokens_used': 0
+                }
+                results.append(error_result)
+                logger.error(f"處理文章 {article.get('id', 'unknown')} 時發生錯誤: {e}")
+        
+        logger.info(f"批次處理完成，成功 {len([r for r in results if r['stage1_result'] != 'error'])} 篇")
+        return results
+    
+    def _build_filter_prompt(self, article: Dict) -> str:
+        """
+        建構篩選提示詞
+        
+        設計原則：
+        - 明確的判斷標準
+        - 結構化的輸出格式
+        - 控制 token 數量 (~200 tokens)
+        """
+        # 提取網站域名
+        site_domain = "未知"
+        try:
+            if article.get('url'):
+                parsed_url = urllib.parse.urlparse(article['url'])
+                site_domain = parsed_url.netloc
+        except Exception:
+            pass
+        
+        # 格式化發布時間
+        published_str = "未知"
+        if article.get('published'):
+            try:
+                if isinstance(article['published'], str):
+                    published_str = article['published'][:10]  # YYYY-MM-DD
+                else:
+                    published_str = article['published'].strftime('%Y-%m-%d')
+            except Exception:
+                pass
+        
+        # 限制摘要長度以控制 token 數量
+        lead_text = article.get('lead', '')
+        if len(lead_text) > 200:
+            lead_text = lead_text[:200] + "..."
+        
+        prompt = f"""你是專業 Web3 內容分析師。請分析文章是否描述新加密貨幣項目發布。
+
+文章資訊：
+標題：{article.get('title', '')}
+網站：{site_domain}
+時間：{published_str}
+摘要：{lead_text}
+
+判斷標準：
+• relevant: 明確的新項目/代幣發布、IDO/ICO 公告、項目啟動
+• irrelevant: 技術討論、市場分析、教育內容、舊項目更新
+• uncertain: 可能相關但資訊不足
+
+JSON 回應：
+{{"result": "relevant|irrelevant|uncertain", "confidence": "high|medium|low", "reasoning": "判斷理由(50字內)"}}"""
+        
+        return prompt
+    
+    def _parse_response(self, response: str) -> Dict:
+        """
+        解析 LLM 回應
+        
+        容錯處理：
+        - 清理 markdown 標記
+        - 處理格式錯誤
+        - 提供預設值
+        """
+        try:
+            # 清理回應文字
+            cleaned_response = response.strip()
+            
+            # 移除可能的 markdown 標記
+            if cleaned_response.startswith('```json'):
+                cleaned_response = cleaned_response[7:]
+            elif cleaned_response.startswith('```'):
+                cleaned_response = cleaned_response[3:]
+            
+            if cleaned_response.endswith('```'):
+                cleaned_response = cleaned_response[:-3]
+            
+            # 解析 JSON
+            result = json.loads(cleaned_response.strip())
+            
+            # 驗證必要欄位
+            if 'result' not in result:
+                raise ValueError("回應缺少 'result' 欄位")
+            
+            if result['result'] not in ['relevant', 'irrelevant', 'uncertain']:
+                raise ValueError(f"無效的 result 值: {result['result']}")
+            
+            # 設定預設值
+            result.setdefault('confidence', 'medium')
+            result.setdefault('reasoning', '自動分析結果')
+            
+            # 驗證 confidence 值
+            if result['confidence'] not in ['high', 'medium', 'low', 'unknown']:
+                result['confidence'] = 'medium'
+            
+            return result
+            
+        except json.JSONDecodeError as e:
+            logger.error(f"JSON 解析錯誤: {e}, 原始回應: {response[:200]}")
+            return {
+                'result': 'uncertain',
+                'confidence': 'low',
+                'reasoning': 'JSON 解析錯誤'
+            }
+        
+        except Exception as e:
+            logger.error(f"解析回應時發生錯誤: {e}")
+            return {
+                'result': 'uncertain',
+                'confidence': 'low',
+                'reasoning': f'解析錯誤: {str(e)[:30]}'
+            }
+    
+    def _estimate_tokens(self, prompt: str, response: str) -> int:
+        """
+        粗略估算 token 使用量
+        
+        使用簡單的字符數估算：
+        - 英文: ~4 字符 = 1 token
+        - 中文: ~1.5 字符 = 1 token
+        """
+        try:
+            total_chars = len(prompt) + len(response)
+            # 混合中英文的粗略估算
+            estimated_tokens = int(total_chars / 2.5)
+            return max(estimated_tokens, 50)  # 最小值保護
+        except Exception:
+            return 200  # 預設估算值
+    
+    def update_article_status(self, results: List[Dict]) -> bool:
+        """
+        更新文章的階段1處理狀態
+        
+        Args:
+            results: 篩選結果清單
+            
+        Returns:
+            bool: 更新是否成功
+        """
+        if not results:
+            return True
+        
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                # 批次更新 articles_index
+                for result in results:
+                    conn.execute("""
+                        UPDATE articles_index 
+                        SET stage1_processed = 1,
+                            stage1_result = ?,
+                            stage1_confidence = ?,
+                            stage1_processed_at = ?
+                        WHERE id = ?
+                    """, (
+                        result['stage1_result'],
+                        result['stage1_confidence'],
+                        result['processed_at'],
+                        result['article_id']
+                    ))
+                
+                conn.commit()
+                logger.info(f"更新 {len(results)} 篇文章的處理狀態")
+                return True
+                
+        except Exception as e:
+            logger.error(f"更新文章狀態失敗: {e}")
+            return False
+    
+    def get_filter_statistics(self) -> Dict:
+        """
+        獲取篩選統計資料
+        
+        Returns:
+            Dict: 包含各種統計資料
+        """
+        try:
+            with sqlite3.connect(self.db_path) as conn:
+                conn.row_factory = sqlite3.Row
+                
+                # 基本統計
+                cursor = conn.execute("""
+                    SELECT 
+                        COUNT(*) as total_articles,
+                        SUM(CASE WHEN stage1_processed = 1 THEN 1 ELSE 0 END) as processed,
+                        SUM(CASE WHEN stage1_processed = 0 OR stage1_processed IS NULL THEN 1 ELSE 0 END) as pending
+                    FROM articles_index
+                """)
+                basic_stats = cursor.fetchone()
+                
+                # 結果分佈
+                cursor = conn.execute("""
+                    SELECT stage1_result, COUNT(*) as count
+                    FROM articles_index 
+                    WHERE stage1_processed = 1 AND stage1_result IS NOT NULL
+                    GROUP BY stage1_result
+                """)
+                result_distribution = {row['stage1_result']: row['count'] for row in cursor.fetchall()}
+                
+                # 信心度分佈
+                cursor = conn.execute("""
+                    SELECT stage1_confidence, COUNT(*) as count
+                    FROM articles_index 
+                    WHERE stage1_processed = 1 AND stage1_confidence IS NOT NULL
+                    GROUP BY stage1_confidence
+                """)
+                confidence_distribution = {row['stage1_confidence']: row['count'] for row in cursor.fetchall()}
+                
+                return {
+                    'total_articles': basic_stats['total_articles'],
+                    'processed_articles': basic_stats['processed'],
+                    'pending_articles': basic_stats['pending'],
+                    'result_distribution': result_distribution,
+                    'confidence_distribution': confidence_distribution,
+                    'relevant_count': result_distribution.get('relevant', 0),
+                    'relevant_rate': result_distribution.get('relevant', 0) / max(basic_stats['processed'], 1)
+                }
+                
+        except Exception as e:
+            logger.error(f"獲取統計資料失敗: {e}")
+            return {
+                'total_articles': 0,
+                'processed_articles': 0,
+                'pending_articles': 0,
+                'result_distribution': {},
+                'confidence_distribution': {},
+                'relevant_count': 0,
+                'relevant_rate': 0.0
+            }
+
+
+def main():
+    """測試 Stage1Filter"""
+    import logging
+    logging.basicConfig(level=logging.INFO)
+    
+    # 模擬 LLM 客戶端
+    class MockLLMClient:
+        def complete(self, prompt: str) -> str:
+            # 簡單的模擬回應
+            if "launch" in prompt.lower() or "ido" in prompt.lower():
+                return '{"result": "relevant", "confidence": "high", "reasoning": "包含項目發布關鍵詞"}'
+            elif "market" in prompt.lower() or "analysis" in prompt.lower():
+                return '{"result": "irrelevant", "confidence": "medium", "reasoning": "市場分析內容"}'
+            else:
+                return '{"result": "uncertain", "confidence": "low", "reasoning": "需要更多資訊"}'
+    
+    # 測試資料
+    test_articles = [
+        {
+            'id': 1,
+            'title': 'New DeFi Protocol Launches with $10M IDO',
+            'url': 'https://defiproject.com/news/launch',
+            'lead': 'A revolutionary DeFi protocol is launching next week with a $10M initial DEX offering.',
+            'published': '2024-12-01'
+        },
+        {
+            'id': 2,
+            'title': 'Bitcoin Market Analysis for December',
+            'url': 'https://cryptonews.com/analysis/btc',
+            'lead': 'Technical analysis shows Bitcoin forming a bullish pattern as we enter December.',
+            'published': '2024-12-01'
+        }
+    ]
+    
+    try:
+        # 初始化篩選器
+        mock_client = MockLLMClient()
+        filter_instance = Stage1Filter(mock_client, "data/index.db")
+        
+        print("🧪 測試 Stage1Filter")
+        print("=" * 50)
+        
+        # 測試篩選
+        print("\\n1️⃣ 測試文章篩選")
+        results = filter_instance.filter_articles(test_articles)
+        
+        for result in results:
+            print(f"   文章 {result['article_id']}: {result['stage1_result']} ({result['stage1_confidence']})")
+            print(f"      理由: {result['reasoning']}")
+            print(f"      tokens: {result['tokens_used']}")
+        
+        # 測試統計
+        print("\\n2️⃣ 測試統計功能")
+        stats = filter_instance.get_filter_statistics()
+        print(f"   總文章數: {stats['total_articles']}")
+        print(f"   已處理: {stats['processed_articles']}")
+        print(f"   待處理: {stats['pending_articles']}")
+        print(f"   相關文章: {stats['relevant_count']} ({stats['relevant_rate']:.1%})")
+        
+        print("\\n✅ Stage1Filter 測試完成")
+        
+    except Exception as e:
+        print(f"❌ 測試失敗: {e}")
+        import traceback
+        traceback.print_exc()
+
+
+if __name__ == "__main__":
+    main()

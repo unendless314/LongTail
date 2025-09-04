@@ -1,0 +1,101 @@
+{
+  "metadata": {
+    "schema_version": "1.0.0",
+    "producer": "phase6:project_analysis_task",
+    "generated_at": "2025-09-02T09:57:47.707295Z",
+    "run_id": "20250902T095723Z-dacc2c",
+    "input_file": "temp/test_out/20250902T095723Z-dacc2c/step2_20250902T095747Z_dacc2c_v1.0.0.jsonl",
+    "params": {
+      "processing_mode": "balanced",
+      "analysis_batch_size": 1,
+      "enable_batching": false,
+      "min_confidence": 0.3
+    },
+    "analyzer_stats": {
+      "groups_formed": 1,
+      "articles_grouped": 1,
+      "merge_rules_hit": 0,
+      "duration_seconds": 0.0,
+      "rule": "strong_only",
+      "id_basis_count": 1,
+      "merge_trace_count": 1
+    }
+  },
+  "projects": [
+    {
+      "id": "proj_e386d2",
+      "name": "Issuer Due Diligence",
+      "description": "Aggregated from 1 sources (1 unique); main domain elliptic.co",
+      "confidence_score": 0.6,
+      "discovered_at": "2025-09-02T09:57:47.707534Z",
+      "category": null,
+      "stage": null,
+      "timing_sensitivity": null,
+      "official_website": "https://www.elliptic.co/blog/introducing-issuer-due-diligence-the-first-stablecoin-compliance-solution-for-banks-custodians-and-asset-managers",
+      "token_symbol": null,
+      "tags": [],
+      "analysis": {
+        "articles_count": 1,
+        "confidence_range": [
+          0.6,
+          0.6
+        ],
+        "sources": [
+          "Elliptic Blog"
+        ],
+        "id_basis": {
+          "type": "domain",
+          "value": "elliptic.co",
+          "algorithm": "sha256-6",
+          "version": "v1"
+        },
+        "merge_trace": [
+          "Group formation: domain:elliptic.co (domain=elliptic.co)",
+          "Articles aggregated: 1 items (3435)",
+          "Stable ID generated: proj_e386d2 from SHA256(elliptic.co)[:6]",
+          "Name selection: 'Issuer Due Diligence' (from 1 candidate sources)",
+          "Confidence aggregation: max(1 values) = 0.600",
+          "Merge result: project proj_e386d2 'Issuer Due Diligence' with 1 source articles"
+        ],
+        "evidence": {
+          "group_type": "domain",
+          "group_value": "elliptic.co",
+          "signals": {
+            "domain": [
+              "elliptic.co"
+            ],
+            "normalized_name": [
+              "issuer"
+            ]
+          },
+          "article_ids": [
+            3435
+          ]
+        },
+        "confidence_evidence": {
+          "strategy": "max",
+          "values": [
+            0.6
+          ],
+          "mapping": [
+            {
+              "article_id": 3435,
+              "original_confidence": "medium",
+              "mapped_confidence": 0.6
+            }
+          ],
+          "max_contributors": [
+            3435
+          ]
+        }
+      },
+      "source_refs": [
+        {
+          "article_id": 3435,
+          "url": "https://www.elliptic.co/blog/introducing-issuer-due-diligence-the-first-stablecoin-compliance-solution-for-banks-custodians-and-asset-managers",
+          "title": "Introducing Issuer Due Diligence: The first stablecoin compliance solution for banks, custodians, and asset managers"
+        }
+      ]
+    }
+  ]
+}

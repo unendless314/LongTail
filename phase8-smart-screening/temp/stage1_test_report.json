@@ -1,0 +1,45 @@
+{
+  "report_generated_at": "2025-09-04T01:37:59.811773",
+  "summary": {
+    "total_articles": 10,
+    "processed_articles": 0,
+    "pending_articles": 10,
+    "processing_rate": 0.0,
+    "results_distribution": {},
+    "confidence_distribution": {},
+    "relevant_count": 0,
+    "relevant_rate": 0.0,
+    "filter_efficiency": 0.0
+  },
+  "quality_metrics": {
+    "filter_efficiency": 0.0,
+    "processing_success_rate": 0.0,
+    "high_confidence_rate": 0.0,
+    "error_rate": 0.0,
+    "uncertain_rate": 0.0,
+    "target_filter_rate_min": 0.1,
+    "target_filter_rate_max": 0.2,
+    "meets_target_range": false,
+    "overall_quality_score": 0.0
+  },
+  "source_analysis": {
+    "total_sources": 0,
+    "sources": [],
+    "top_relevant_sources": [],
+    "high_error_sources": []
+  },
+  "temporal_analysis": {
+    "analysis_period_days": 30,
+    "daily_stats": [],
+    "total_processed": 0,
+    "total_relevant": 0,
+    "average_daily_processed": 0.0,
+    "average_relevant_rate": 0.0
+  },
+  "detailed_results": {
+    "relevant": [],
+    "irrelevant": [],
+    "uncertain": [],
+    "error": []
+  }
+}
