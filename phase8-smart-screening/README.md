@@ -44,7 +44,7 @@ python3 cli.py --llm claude  # 推薦: 最經濟
 
 **💰 API 選擇**:
 - **Claude Haiku**: ~$0.05/1000篇 - **推薦**
-- **OpenAI GPT-3.5**: ~$0.40/1000篇
+- **OpenAI GPT-5-mini**: ~$0.40/1000篇
 - **Mock 模式**: 免費測試
 
 **🔒 .env 配置**: 統一環境變數配置，支援 API keys、RSS 參數、System Prompts、所有調教參數，詳見 [配置指南](CONFIGURATION.md)
