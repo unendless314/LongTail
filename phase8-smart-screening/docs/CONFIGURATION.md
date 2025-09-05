@@ -30,6 +30,23 @@ python3 config.py --init
 python3 config.py --setup
 ```
 
+### 4. 模組布局與建議用法（Phase 8 優化後）
+- `config.py`: 薄殼入口，保留原有匯出與 CLI
+- `config_pkg/core.py`: 核心（解析/驗證/分組/熱重載）
+- `config_pkg/cli_tools.py`: CLI 工具（setup/init/check）
+- 建議透過 `utils.config_loader` 使用，以避免路徑問題：
+
+```python
+from utils.config_loader import get_config, reload_config
+
+cfg = get_config()
+llm_cfg = cfg.get_llm_config('openai')
+
+# 修改 .env 後做原子化重載
+if not reload_config():
+    print('reload failed; keep previous config')
+```
+
 ## 🎛️ 可配置項目
 
 ### API Keys (.env)
@@ -41,14 +58,14 @@ CLAUDE_API_KEY=your-claude-api-key-here
 ### LLM 設定
 ```bash
 # OpenAI 設定
-OPENAI_MODEL=gpt-5-mini                  # 可選: gpt-5-mini, gpt-4o-mini, gpt-5-nano
-OPENAI_MAX_TOKENS=2000                       # Stage1:2000, Stage2建議5000+
-OPENAI_TEMPERATURE=1                      # 0.0-1.0, 越低越一致
+OPENAI_MODEL=gpt-5-mini                  # 與程式預設一致（見 .env.sample）
+OPENAI_MAX_TOKENS=2000                     # 預設 2000（Stage1 用）
+OPENAI_TEMPERATURE=1.0                    # 0.0-1.0, 越低越一致
 OPENAI_RATE_LIMIT=60                        # 每分鐘請求數
 
 # Claude 設定
 CLAUDE_MODEL=claude-3-haiku-20240307        # 可選: haiku, sonnet, opus
-CLAUDE_MAX_TOKENS=200                       # Stage1:200, Stage2建議5000+
+CLAUDE_MAX_TOKENS=2000                       # 預設 2000（Stage1 用）
 CLAUDE_TEMPERATURE=0.1                      # 0.0-1.0, 越低越一致
 CLAUDE_RATE_LIMIT=60                        # 每分鐘請求數
 ```

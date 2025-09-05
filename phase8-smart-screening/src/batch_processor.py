@@ -158,6 +158,11 @@ class InteractiveBatchController:
                         self._run_stage1_interactive()
                     else:
                         print("❌ 階段1處理器未初始化")
+                elif action == 'stage1-auto':
+                    if self.processor.stage1_processor:
+                        self._run_stage1_auto()
+                    else:
+                        print("❌ 階段1處理器未初始化")
                 elif action == 'stage2':
                     if self.processor.stage2_processor:
                         self._run_stage2_interactive()
@@ -205,7 +210,8 @@ class InteractiveBatchController:
     def _get_user_choice(self) -> str:
         """獲取用戶選擇"""
         print("請選擇操作:")
-        print("  1) 執行階段1篩選 (stage1)")
+        print("  1) 手動執行階段1篩選 (stage1)")
+        print("  1a) 自動執行階段1篩選 (stage1-auto)")
         print("  2) 執行階段2分析 (stage2)")
         print("  3) 匯出結果 (export)")
         print("  4) 查看狀態 (status)")
@@ -215,6 +221,7 @@ class InteractiveBatchController:
         
         choice_mapping = {
             '1': 'stage1', 'stage1': 'stage1',
+            '1a': 'stage1-auto', 'stage1-auto': 'stage1-auto',
             '2': 'stage2', 'stage2': 'stage2', 
             '3': 'export', 'export': 'export',
             '4': 'status', 'status': 'status',
@@ -267,6 +274,61 @@ class InteractiveBatchController:
                     continue_choice = input("是否繼續？(y/n): ").strip().lower()
                     if continue_choice != 'y':
                         break
+    
+    def _run_stage1_auto(self):
+        """自動執行階段1（無人工確認）"""
+        print("\n🤖 開始階段1自動篩選...")
+        
+        pending_count = self.processor.stage1_processor.get_pending_articles_count()
+        if pending_count == 0:
+            print("✅ 沒有待處理的文章")
+            return
+        
+        estimated_batches = (pending_count + 49) // 50
+        print(f"待處理文章: {pending_count:,} 篇")
+        print(f"預估批次: {estimated_batches} 個")
+        print("🚀 自動模式：將連續處理所有批次直到完成\n")
+        
+        processed_batches = 0
+        total_processed = 0
+        total_relevant = 0
+        start_time = datetime.now()
+        
+        while True:
+            # 處理一個批次
+            print(f"📊 處理批次 {processed_batches + 1}...")
+            result = self.processor.stage1_processor.process_batch()
+            
+            if result['status'] == 'no_pending_articles':
+                print("\n✅ 階段1自動處理完成!")
+                break
+            
+            processed_batches += 1
+            total_processed += result['processed_count']
+            total_relevant += result.get('relevant_count', 0)
+            
+            self._display_batch_result(result, processed_batches, 1)
+            
+            # 顯示進度摘要
+            remaining = self.processor.stage1_processor.get_pending_articles_count()
+            if remaining > 0:
+                elapsed = (datetime.now() - start_time).total_seconds()
+                avg_time_per_batch = elapsed / processed_batches
+                estimated_remaining_time = avg_time_per_batch * ((remaining + 49) // 50)
+                
+                print(f"   📈 進度: {total_processed:,} 已處理, {remaining:,} 剩餘")
+                print(f"   🎯 發現相關: {total_relevant} 篇")
+                print(f"   ⏱️  預估剩餘時間: {estimated_remaining_time:.0f} 秒")
+                print("   " + "="*50)
+        
+        # 最終摘要
+        total_time = (datetime.now() - start_time).total_seconds()
+        print(f"\n🎉 自動處理完成摘要:")
+        print(f"   📊 總批次: {processed_batches}")
+        print(f"   📝 總處理: {total_processed:,} 篇")
+        print(f"   🎯 發現相關: {total_relevant} 篇")
+        print(f"   ⏱️  總耗時: {total_time:.1f} 秒")
+        print(f"   🚀 平均速度: {total_processed/total_time:.1f} 篇/秒")
     
     def _run_stage2_interactive(self):
         """互動式執行階段2 (待實現)"""

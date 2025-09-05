@@ -100,6 +100,15 @@ def get_config_error():
     return config_module.ConfigError
 
 
+def reload_config() -> bool:
+    """便利函數：嘗試熱重載當前配置實例"""
+    cfg = get_config()
+    try:
+        return bool(getattr(cfg, 'reload', lambda: False)())
+    except Exception:
+        return False
+
+
 # 便利函數：直接獲取配置類別
 def get_storage_config() -> dict:
     """獲取存儲配置"""

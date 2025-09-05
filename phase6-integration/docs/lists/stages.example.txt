@@ -1,8 +1,0 @@
-# Stages controlled list (example)
-# One value per line. Lines starting with # are comments.
-concept
-development
-testnet
-mainnet
-live
-unknown

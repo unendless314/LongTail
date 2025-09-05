@@ -1,7 +1,0 @@
-# Urgency levels controlled list (example)
-# One value per line. Lines starting with # are comments.
-breaking
-launch
-funding
-update
-normal

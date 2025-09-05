@@ -1,9 +1,0 @@
-# Categories controlled list (example)
-# One value per line. Lines starting with # are comments.
-defi
-nft
-gaming
-infrastructure
-layer1
-layer2
-other

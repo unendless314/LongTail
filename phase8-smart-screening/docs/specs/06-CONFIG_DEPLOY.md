@@ -3,45 +3,37 @@
 ## 模組職責
 提供統一的 .env 配置管理、System Prompts 管理、環境設定、部署腳本和系統初始化功能。
 
+## 模組布局（Phase 8 無悔優化後）
+
+- `config.py`: 薄殼入口（保留對外介面與 CLI）
+  - 匯出：`Config`, `ConfigError`, `get_config()`, `setup_api_keys()`, `config` 全域實例
+  - CLI：`--init`、`--setup`、`--check`
+- `config_pkg/core.py`: 核心（.env 解析、驗證、分組 getters、原子化熱重載）
+- `config_pkg/cli_tools.py`: CLI 互動工具（API key 設定、初始化、狀態檢查）
+- `src/utils/config_loader.py`: 建議使用的載入器；新增 `reload_config()` 便利函數
+
+相容性：既有 `from config import ...` 與 CLI 指令不變。
+
 ## 核心配置
 
 ### 1. .env 配置系統
 
-完全基於環境變數的配置管理，支援 60+ 個可配置參數：
+完全基於環境變數的配置管理，支援 60+ 個可配置參數；核心特性：
+- 原子化熱重載：`Config.reload()` 驗證通過才套用，失敗不污染現況
+- 常數中心化：`ENV_KEYS`/`DEFAULTS` 統一管理鍵名與預設值
+- 分組讀取：`get_llm_config/get_rss_config/...` 一致輸出
+- 友善驗證：明確錯誤聚合、範圍/型別檢查
 
 ```python
-# config.py - 統一配置管理器
-import os
-import shutil
-import logging
-from pathlib import Path
-from typing import Dict, Optional, Any, Union
+# 推薦用法（避免路徑相依）：
+from utils.config_loader import get_config, reload_config
 
-class Config:
-    """配置管理類 - 基於 .env 配置"""
-    
-    def __init__(self):
-        self.env_file = Path(".env")
-        self.sample_file = Path(".env.sample")
-        self._load_config()
-    
-    def get_api_key(self, provider: str) -> str:
-        """獲取 API key，支援 OpenAI 和 Claude"""
-        
-    def get_llm_config(self, provider: str) -> Dict[str, Any]:
-        """獲取 LLM 配置（模型、tokens、temperature 等）"""
-        
-    def get_rss_config(self) -> Dict[str, Any]:
-        """獲取 RSS 抓取配置（超時、重試、User-Agent 等）"""
-        
-    def get_processing_config(self, stage: str) -> Dict[str, Any]:
-        """獲取批次處理配置"""
-        
-    def get_prompt_config(self) -> Dict[str, str]:
-        """獲取 System Prompts 配置"""
-        
-    def load_system_prompt(self, prompt_file_path: str, default_prompt: str = "") -> str:
-        """載入系統提示詞，支援檔案載入和 fallback"""
+cfg = get_config()
+llm = cfg.get_llm_config('openai')
+rss = cfg.get_rss_config()
+
+# 修改 .env 後
+reload_ok = reload_config()  # 原子化套用，失敗則維持原值
 ```
 
 ### 2. 配置參數分類
@@ -54,17 +46,17 @@ CLAUDE_API_KEY=your-claude-api-key-here
 
 #### LLM 設定
 ```bash
-# OpenAI 設定
-OPENAI_MODEL=gpt-3.5-turbo                  # 模型選擇
-OPENAI_MAX_TOKENS=200                       # Stage1:200, Stage2建議5000+
-OPENAI_TEMPERATURE=0.1                      # 0.0-1.0, 越低越一致
-OPENAI_RATE_LIMIT=60                        # 每分鐘請求數
+# OpenAI 設定（預設見 .env.sample）
+OPENAI_MODEL=gpt-4o-mini
+OPENAI_MAX_TOKENS=200
+OPENAI_TEMPERATURE=1.0
+OPENAI_RATE_LIMIT=60
 
 # Claude 設定  
-CLAUDE_MODEL=claude-3-haiku-20240307        # 模型選擇
-CLAUDE_MAX_TOKENS=200                       # Stage1:200, Stage2建議5000+
-CLAUDE_TEMPERATURE=0.1                      # 0.0-1.0, 越低越一致
-CLAUDE_RATE_LIMIT=60                        # 每分鐘請求數
+CLAUDE_MODEL=claude-3-haiku-20240307
+CLAUDE_MAX_TOKENS=200
+CLAUDE_TEMPERATURE=0.1
+CLAUDE_RATE_LIMIT=60
 ```
 
 #### RSS 抓取設定
@@ -159,14 +151,10 @@ def _load_system_prompt(self, custom_prompt: str = "") -> str:
 ### 4. 配置管理工具
 
 #### 命令列介面
-```python
-# config.py --help
-def main():
-    """配置管理工具"""
-    parser = argparse.ArgumentParser(description='Phase 8 配置管理工具')
-    parser.add_argument('--init', help='初始化配置檔案（從 sample 複製）')
-    parser.add_argument('--setup', help='互動式設定 API keys')
-    parser.add_argument('--check', help='檢查配置狀態和驗證')
+```bash
+python3 config.py --init     # 從 .env.sample 建立 .env
+python3 config.py --setup    # 互動式設定 API keys
+python3 config.py --check    # 檢查與驗證配置
 ```
 
 #### 使用方式
@@ -293,9 +281,10 @@ CMD ["python3", "cli.py"]
 
 ### 2. 可維護性  
 - ✅ 單一配置來源（.env）
-- ✅ 完整的參數文檔和註釋
-- ✅ 配置驗證和錯誤提示
-- ✅ 向後兼容的 fallback 機制
+- ✅ 常數中心化（`ENV_KEYS/DEFAULTS`）避免預設值漂移
+- ✅ 原子化熱重載（`reload_config()`）安全套用變更
+- ✅ 配置驗證與清楚錯誤訊息
+- ✅ 向後兼容的 CLI 與介面
 
 ### 3. 用戶體驗
 - ✅ 自動初始化和範本複製

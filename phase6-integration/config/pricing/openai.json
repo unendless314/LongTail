@@ -1,8 +1,0 @@
-{
-  "version": "2025-01-01",
-  "currency": "USD",
-  "gpt-5-mini": { "input": 0.00025, "output": 0.002 },
-  "gpt-4o-mini": { "input": 0.00015, "output": 0.0006 },
-  "gpt-4o": { "input": 0.005, "output": 0.015 },
-  "gpt-4": { "input": 0.03, "output": 0.06 }
-}

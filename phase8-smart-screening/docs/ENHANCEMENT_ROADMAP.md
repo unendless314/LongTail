@@ -5,6 +5,33 @@
 
 ---
 
+## 改善項目 #0: 配置系統演進（已啟動）
+
+### 當前狀態（完成）
+- 薄殼化 `config.py`，核心移至 `config_pkg/`（`core.py`/`cli_tools.py`）
+- 原子化熱重載：驗證通過才套用，失敗不污染現況
+- 常數中心化：`ENV_KEYS/DEFAULTS`，消除預設值漂移
+- `.env.sample` 與程式預設對齊
+- 新增 `utils.config_loader.reload_config()` 便利函數
+
+### 下一步（低風險、可分段）
+- 模組細分（內部）：
+  - `parsers.py`（.env 解析）
+  - `validators.py`（跨領域驗證，含數值範圍）
+  - `constants.py`（依領域拆分 ENV/DEFAULTS 並合併）
+  - `domains/`（`llm.py`, `processing.py`, `rss.py`, `storage.py`, `security.py`, `logging.py`, 未來 `stage2.py`）
+- 輸出結構型別：以 `TypedDict`/`dataclass` 強化 `get_*_config` 的可讀性
+- 測試：為解析/驗證/重載建立黃金用例與快照輸出
+
+### 驗收標準
+- 對外介面與 CLI 不變；現有測試全通過
+- 內聚清晰：單檔 < 300 行、職責明確、無重複預設
+- 新增 Stage 2 配置不需修改既有模組（以 registry/接口擴展）
+
+### 風險與緩解
+- 風險：拆分導致行為漂移 → 緩解：先加測試再搬運、逐步小步提交
+- 風險：路徑導入異常 → 緩解：持續以 `utils.config_loader` 為建議入口
+
 ## 改善項目 #1: 並行處理升級
 
 ## 當前狀態 (MVP)
