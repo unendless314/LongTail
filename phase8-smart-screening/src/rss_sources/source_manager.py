@@ -5,6 +5,7 @@ RSS 源管理模組
 """
 
 import sqlite3
+from utils.db import connect_db
 import logging
 from typing import List, Dict, Optional, Tuple
 from datetime import datetime
@@ -73,7 +74,7 @@ class SourceManager:
         """將源清單匯入到資料庫"""
         stats = {'imported': 0, 'updated': 0, 'skipped': 0, 'errors': 0}
         
-        with sqlite3.connect(self.db_path) as conn:
+        with connect_db(self.db_path) as conn:
             for source in sources:
                 try:
                     result = self._import_single_source(conn, source, update_existing)
@@ -127,7 +128,7 @@ class SourceManager:
     
     def get_all_sources(self, active_only: bool = True) -> List[Dict]:
         """獲取所有 RSS 源"""
-        with sqlite3.connect(self.db_path) as conn:
+        with connect_db(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             
             if active_only:
@@ -147,7 +148,7 @@ class SourceManager:
     
     def get_sources_by_category(self, category: str, active_only: bool = True) -> List[Dict]:
         """根據分類獲取 RSS 源"""
-        with sqlite3.connect(self.db_path) as conn:
+        with connect_db(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             
             if active_only:
@@ -167,7 +168,7 @@ class SourceManager:
     
     def get_categories(self) -> List[Dict]:
         """獲取所有分類及其統計"""
-        with sqlite3.connect(self.db_path) as conn:
+        with connect_db(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.execute("""
                 SELECT 
@@ -186,7 +187,7 @@ class SourceManager:
     def update_source_status(self, source_id: int, active: bool) -> bool:
         """更新源的啟用狀態"""
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 cursor = conn.execute("""
                     UPDATE sources SET active = ? WHERE id = ?
                 """, (active, source_id))
@@ -205,7 +206,7 @@ class SourceManager:
     def update_check_status(self, source_id: int, success: bool, error_msg: str = None):
         """更新源的檢查狀態"""
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 if success:
                     conn.execute("""
                         UPDATE sources 
@@ -234,7 +235,7 @@ class SourceManager:
     
     def get_source_statistics(self) -> Dict:
         """獲取源統計資訊"""
-        with sqlite3.connect(self.db_path) as conn:
+        with connect_db(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             
             # 基本統計
@@ -278,7 +279,7 @@ class SourceManager:
     def cleanup_inactive_sources(self, days_inactive: int = 30) -> int:
         """清理長期無效的源"""
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 # 找到長期無效的源 (超過指定天數未成功 + 錯誤次數 >= 5)
                 cursor = conn.execute("""
                     SELECT id, title FROM sources 

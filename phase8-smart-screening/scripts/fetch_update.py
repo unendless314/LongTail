@@ -14,20 +14,10 @@ project_root = script_dir.parent
 sys.path.append(str(project_root / "src"))
 
 from rss_sources.rss_fetcher import RSSFetcher
+from utils.logging_setup import setup_logging
 import logging
 import sqlite3
 from datetime import datetime, timedelta
-
-def setup_logging():
-    """設置日誌"""
-    logging.basicConfig(
-        level=logging.INFO,
-        format='%(asctime)s - %(levelname)s - %(message)s',
-        handlers=[
-            logging.FileHandler('logs/fetch_update.log'),
-            logging.StreamHandler()
-        ]
-    )
 
 def get_failed_or_stale_sources(hours_threshold=24):
     """獲取失敗或過期的源
@@ -48,7 +38,7 @@ def get_failed_or_stale_sources(hours_threshold=24):
             )
             ORDER BY 
                 CASE WHEN last_success IS NULL THEN 0 ELSE 1 END,  -- 從未成功的優先
-                last_success ASC NULLS FIRST
+                last_success ASC
         """, (cutoff_time,))
         
         return cursor.fetchall()

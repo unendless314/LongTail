@@ -15,21 +15,11 @@ sys.path.append(str(project_root / "src"))
 sys.path.append(str(project_root))
 
 from rss_sources.rss_fetcher import RSSFetcher
-from config import get_config, ConfigError
+from utils.logging_setup import setup_logging
+from utils.config_loader import get_config
 import logging
 import sqlite3
 from datetime import datetime, timedelta
-
-def setup_logging():
-    """設置日誌"""
-    logging.basicConfig(
-        level=logging.INFO,
-        format='%(asctime)s - %(levelname)s - %(message)s',
-        handlers=[
-            logging.FileHandler('logs/fetch_all.log'),
-            logging.StreamHandler()
-        ]
-    )
 
 def main():
     """主程序 - 無限制抓取所有源"""
@@ -52,13 +42,9 @@ def main():
             return
         
         # 載入配置
-        try:
-            config = get_config()
-            storage_config = config.get_storage_config()
-            rss_config = config.get_rss_config()
-        except ConfigError as e:
-            print(f"❌ 配置載入失敗: {e}")
-            return
+        config = get_config()
+        storage_config = config.get_storage_config()
+        rss_config = config.get_rss_config()
         
         # 初始化 fetcher（使用配置路徑）
         fetcher = RSSFetcher()
@@ -75,7 +61,7 @@ def main():
                 )
                 ORDER BY 
                     CASE WHEN last_success IS NULL THEN 0 ELSE 1 END,
-                    last_success ASC NULLS FIRST
+                    last_success ASC
             """.format(update_hours))
             source_ids = [row[0] for row in cursor.fetchall()]
         
@@ -118,7 +104,7 @@ def main():
                 WHERE active = 1 AND (
                     last_success IS NULL 
                     OR last_success < datetime('now', '-24 hours')
-                    OR last_error > last_success
+                    OR error_count > 0
                 )
             """)
             remaining = cursor.fetchone()[0]

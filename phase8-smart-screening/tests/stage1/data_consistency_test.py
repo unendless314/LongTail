@@ -15,7 +15,11 @@
 
 import logging
 from typing import Dict, List
-from llm_client import BaseLLMClient
+import sys
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../src'))
+
+from stage1.llm_client import BaseLLMClient
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -29,7 +33,7 @@ class ConsistencyTestClient(BaseLLMClient):
     
     def complete(self, prompt: str, max_tokens: int = 150, temperature: float = 0.1) -> str:
         """不使用，仅用于兼容性"""
-        return '{"result": "uncertain", "confidence": "low", "reasoning": "测试模式"}'
+        return '{"result": "uncertain", "confidence": "low"}'
     
     def estimate_cost(self, prompt_tokens: int, completion_tokens: int) -> float:
         """测试成本为0"""
@@ -72,7 +76,6 @@ class ConsistencyTestClient(BaseLLMClient):
                 'id': article['id'],  # 使用id字段，匹配验证期望
                 'result': 'relevant' if article['id'] % 2 == 1 else 'irrelevant',
                 'confidence': 'high',
-                'reasoning': '正常处理结果'
             })
         return results
     
@@ -87,7 +90,6 @@ class ConsistencyTestClient(BaseLLMClient):
                 'id': article['id'],
                 'result': 'relevant',
                 'confidence': 'medium',
-                'reasoning': 'ID遗漏测试-保留的结果'
             })
         
         logger.info(f"ID遗漏测试：输入 {len(articles)} 篇，返回 {len(results)} 篇")
@@ -103,7 +105,6 @@ class ConsistencyTestClient(BaseLLMClient):
                 'id': article['id'],
                 'result': 'relevant',
                 'confidence': 'high',
-                'reasoning': '重复测试-第一次结果'
             })
         
         # 重复返回前两篇
@@ -113,7 +114,6 @@ class ConsistencyTestClient(BaseLLMClient):
                     'id': articles[i]['id'],
                     'result': 'irrelevant',
                     'confidence': 'low',
-                    'reasoning': '重复测试-重复结果'
                 })
         
         logger.info(f"ID重复测试：输入 {len(articles)} 篇，返回 {len(results)} 篇 (含重复)")
@@ -130,7 +130,6 @@ class ConsistencyTestClient(BaseLLMClient):
                     'id': article['id'],
                     'result': 'relevant',
                     'confidence': 'high',
-                    'reasoning': '错误ID测试-正确结果'
                 })
         
         # 添加错误ID
@@ -140,7 +139,6 @@ class ConsistencyTestClient(BaseLLMClient):
                 'id': fake_id,
                 'result': 'uncertain',
                 'confidence': 'low',
-                'reasoning': '错误ID测试-虚假结果'
             })
         
         logger.info(f"错误ID测试：输入 {len(articles)} 篇，返回 {len(results)} 篇 (含虚假ID)")
@@ -157,21 +155,18 @@ class ConsistencyTestClient(BaseLLMClient):
                     'id': article['id'],
                     'result': 'relevant',
                     'confidence': 'high',
-                    'reasoning': '完整结果'
                 })
             elif i % 3 == 1:
                 # 缺少confidence
                 results.append({
                     'id': article['id'],
                     'result': 'irrelevant',
-                    'reasoning': '缺少confidence字段'
                 })
             else:
                 # 缺少result
                 results.append({
                     'id': article['id'],
                     'confidence': 'medium',
-                    'reasoning': '缺少result字段'
                 })
         
         logger.info(f"不完整结果测试：返回 {len(results)} 篇，部分字段缺失")
@@ -187,7 +182,6 @@ class ConsistencyTestClient(BaseLLMClient):
                 'id': article['id'],
                 'result': 'relevant' if article['id'] % 2 == 0 else 'irrelevant',
                 'confidence': 'medium',
-                'reasoning': '顺序混乱测试'
             })
         
         # 打乱顺序
@@ -207,7 +201,6 @@ class ConsistencyTestClient(BaseLLMClient):
                 'id': articles[i]['id'],
                 'result': 'relevant',
                 'confidence': 'high',
-                'reasoning': '部分失败测试-成功结果'
             })
         
         # 后一半各种异常
@@ -221,7 +214,6 @@ class ConsistencyTestClient(BaseLLMClient):
                     'id': articles[i]['id'],
                     'result': 'invalid_value',  # 非法枚举值
                     'confidence': 'super_high',  # 非法信心度
-                    'reasoning': '部分失败测试-异常结果'
                 })
         
         logger.info(f"部分失败测试：输入 {len(articles)} 篇，返回 {len(results)} 篇")
@@ -310,7 +302,7 @@ def verify_validation_results(input_articles: List[Dict], validated_results: Lis
             return False
     
     # 格式完整性检查
-    required_fields = ['article_id', 'result', 'confidence', 'reasoning']
+    required_fields = ['article_id', 'result', 'confidence']
     for result in validated_results:
         for field in required_fields:
             if field not in result:

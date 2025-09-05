@@ -8,6 +8,7 @@
 """
 
 import sqlite3
+from utils.db import connect_db
 import json
 import os
 from pathlib import Path
@@ -77,7 +78,7 @@ class DualStorageManager:
     def _save_to_database(self, result: Dict) -> bool:
         """儲存到 stage2_results 資料庫表"""
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 # 檢查是否已存在
                 cursor = conn.execute("""
                     SELECT id FROM stage2_results WHERE article_id = ?
@@ -184,7 +185,7 @@ class DualStorageManager:
     def _update_article_status(self, article_id: int, db_success: bool, file_path: str):
         """更新 articles_index 的階段2處理狀態"""
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 conn.execute("""
                     UPDATE articles_index 
                     SET stage2_processed = TRUE,
@@ -223,7 +224,7 @@ class DualStorageManager:
     
     def _load_from_database(self, limit: int = None, confidence: str = None) -> List[Dict]:
         """從資料庫載入階段2結果"""
-        with sqlite3.connect(self.db_path) as conn:
+        with connect_db(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             
             # 構建查詢
@@ -400,7 +401,7 @@ class DualStorageManager:
                     continue
                 
                 # 檢查資料庫是否已有這筆記錄
-                with sqlite3.connect(self.db_path) as conn:
+                with connect_db(self.db_path) as conn:
                     cursor = conn.execute(
                         "SELECT COUNT(*) FROM stage2_results WHERE article_id = ?", 
                         (article_id,)
@@ -419,7 +420,7 @@ class DualStorageManager:
     def get_storage_statistics(self) -> Dict:
         """獲取雙重儲存統計資訊"""
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 conn.row_factory = sqlite3.Row
                 
                 # 資料庫統計

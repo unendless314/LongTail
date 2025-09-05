@@ -14,6 +14,7 @@ from datetime import datetime
 from typing import Dict, Optional, Tuple, List
 from pathlib import Path
 import logging
+from utils.db import connect_db
 
 logger = logging.getLogger(__name__)
 
@@ -194,7 +195,7 @@ class ContentStorage:
     def _save_index_record(self, article_data: Dict, content_path: str) -> int:
         """儲存索引記錄，返回 article_id"""
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 # 檢查是否已存在相同內容
                 cursor = conn.execute("""
                     SELECT id FROM articles_index 
@@ -241,7 +242,7 @@ class ContentStorage:
             bool: 是否成功刪除
         """
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 conn.row_factory = sqlite3.Row
                 
                 # 獲取文章資訊
@@ -276,7 +277,7 @@ class ContentStorage:
     def get_storage_stats(self) -> Dict:
         """獲取儲存統計資訊"""
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 conn.row_factory = sqlite3.Row
                 
                 # 文章數量統計
@@ -348,7 +349,7 @@ class ContentStorage:
         logger.info("開始清理孤立檔案")
         
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 # 獲取資料庫中所有的檔案路徑
                 cursor = conn.execute("SELECT content_file_path FROM articles_index")
                 db_paths = {row[0] for row in cursor.fetchall() if row[0]}
@@ -382,7 +383,7 @@ class ContentStorage:
         }
         
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 conn.row_factory = sqlite3.Row
                 cursor = conn.execute("""
                     SELECT id, content_file_path, content_hash, title 

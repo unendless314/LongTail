@@ -14,6 +14,7 @@ Stage 1 分析工具
 """
 
 import sqlite3
+from utils.db import connect_db
 import json
 from typing import Dict, List, Optional, Tuple
 from datetime import datetime, timedelta
@@ -45,7 +46,7 @@ class Stage1Analytics:
             Dict: 包含基本統計和分佈資訊
         """
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 conn.row_factory = sqlite3.Row
                 
                 # 基本統計
@@ -104,7 +105,7 @@ class Stage1Analytics:
             Dict: 按源分組的統計資料
         """
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 conn.row_factory = sqlite3.Row
                 
                 cursor = conn.execute("""
@@ -163,7 +164,7 @@ class Stage1Analytics:
             Dict: 時間趨勢資料
         """
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 conn.row_factory = sqlite3.Row
                 
                 # 按日期分組統計
@@ -323,7 +324,7 @@ class Stage1Analytics:
     def _get_detailed_results(self, limit: int = 100) -> Dict:
         """獲取詳細結果樣本用於分析"""
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 conn.row_factory = sqlite3.Row
                 
                 # 按類別獲取樣本

@@ -231,7 +231,6 @@ class Stage1IntegrationTest:
         print(f"   • 文章 ID: {result['article_id']}")
         print(f"   • 篩選結果: {result['stage1_result']}")
         print(f"   • 信心度: {result['stage1_confidence']}")
-        print(f"   • 理由: {result['reasoning']}")
         print(f"   • 使用 tokens: {result['tokens_used']}")
         
         assert result['stage1_result'] in ['relevant', 'irrelevant', 'uncertain'], "結果應該是有效值"

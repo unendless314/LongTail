@@ -5,6 +5,7 @@
 """
 
 import sqlite3
+from utils.db import connect_db
 import json
 from typing import List, Dict, Optional, Tuple
 from pathlib import Path
@@ -80,7 +81,7 @@ class ContentLoader:
             str: 文章內容
         """
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 conn.row_factory = sqlite3.Row
                 cursor = conn.execute("""
                     SELECT content_file_path FROM articles_index WHERE id = ?
@@ -112,7 +113,7 @@ class ContentLoader:
         failed_ids = []
         
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 conn.row_factory = sqlite3.Row
                 
                 # 獲取所有文章的檔案路徑
@@ -190,7 +191,7 @@ class ContentLoader:
             Dict[int, str]: {article_id: content} 字典
         """
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 conn.row_factory = sqlite3.Row
                 
                 query = """
@@ -229,7 +230,7 @@ class ContentLoader:
             Dict[int, str]: {article_id: content} 字典
         """
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 conn.row_factory = sqlite3.Row
                 
                 cursor = conn.execute("""
@@ -333,7 +334,7 @@ def main():
         print("=" * 50)
         
         # 檢查資料庫中的文章
-        with sqlite3.connect(loader.db_path) as conn:
+        with connect_db(loader.db_path) as conn:
             cursor = conn.execute("""
                 SELECT id, title, content_file_path FROM articles_index 
                 WHERE content_file_path IS NOT NULL 

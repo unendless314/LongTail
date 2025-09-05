@@ -13,13 +13,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 import xml.etree.ElementTree as ET
-import sys
+import re
 
-# 添加項目根目錄到路徑以導入 config
-project_root = Path(__file__).parent.parent.parent
-sys.path.append(str(project_root))
-
-from config import get_config, ConfigError
+from utils.db import connect_db
+from utils.config_loader import get_config
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +29,7 @@ class RSSFetcher:
             config = get_config()
             storage_config = config.get_storage_config()
             rss_config = config.get_rss_config()
-        except ConfigError as e:
+        except Exception as e:
             logger.error(f"配置載入失敗: {e}")
             raise
         
@@ -160,7 +157,7 @@ class RSSFetcher:
     
     def fetch_all_active_sources(self) -> Dict[str, int]:
         """抓取所有啟用的源"""
-        with sqlite3.connect(self.db_path) as conn:
+        with connect_db(self.db_path) as conn:
             cursor = conn.execute("""
                 SELECT id FROM sources 
                 WHERE active = TRUE AND id > 0
@@ -176,7 +173,7 @@ class RSSFetcher:
     
     def _get_source_info(self, source_id: int) -> Optional[Dict]:
         """獲取源資訊"""
-        with sqlite3.connect(self.db_path) as conn:
+        with connect_db(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cursor = conn.execute("""
                 SELECT * FROM sources WHERE id = ?
@@ -189,17 +186,67 @@ class RSSFetcher:
         """抓取 RSS URL 內容"""
         import urllib.request
         import urllib.error
+        import gzip
+        import io
+        import re
         
         for attempt in range(self.max_retries):
             try:
                 # 設定 User-Agent（使用配置）
                 req = urllib.request.Request(url)
                 req.add_header('User-Agent', self.user_agent)
-                req.add_header('Accept', 'application/rss+xml, application/xml, text/xml')
+                req.add_header('Accept', 'application/rss+xml, application/xml, text/xml, */*;q=0.2')
+                req.add_header('Accept-Encoding', 'gzip, deflate')
+                # Add browser-like headers to improve acceptance
+                try:
+                    parsed = urlparse(url)
+                    referer = f"{parsed.scheme}://{parsed.netloc}/"
+                    req.add_header('Referer', referer)
+                except Exception:
+                    pass
+                req.add_header('Accept-Language', 'en-US,en;q=0.9')
                 
                 with urllib.request.urlopen(req, timeout=self.request_timeout) as response:
-                    content = response.read().decode('utf-8', errors='ignore')
-                    return content
+                    raw = response.read()
+                    # 解壓縮
+                    encoding = response.headers.get('Content-Encoding', '').lower()
+                    if 'gzip' in encoding:
+                        try:
+                            raw = gzip.decompress(raw)
+                        except OSError:
+                            # 某些伺服器會錯誤標示 gzip；忽略解壓錯誤
+                            pass
+                    
+                    # 嘗試從 Content-Type 取 charset
+                    content_type = response.headers.get('Content-Type', '')
+                    charset = None
+                    if 'charset=' in content_type:
+                        charset = content_type.split('charset=')[-1].split(';')[0].strip()
+                    
+                    # 從 XML 宣告推測 encoding
+                    if not charset:
+                        head = raw[:200].decode('ascii', errors='ignore')
+                        m = re.search(r"encoding=['\"]([A-Za-z0-9_-]+)['\"]", head)
+                        if m:
+                            charset = m.group(1)
+                    
+                    # 解碼
+                    for enc in filter(None, [charset, 'utf-8', 'utf-16', 'latin-1']):
+                        try:
+                            text = raw.decode(enc, errors='replace')
+                            break
+                        except Exception:
+                            continue
+                    else:
+                        # 最後退路
+                        try:
+                            text = raw.decode('utf-8', errors='ignore')
+                        except Exception:
+                            text = ''
+                    
+                    # 移除 BOM
+                    text = text.lstrip('\ufeff')
+                    return text
                     
             except urllib.error.HTTPError as e:
                 logger.warning(f"HTTP錯誤 {e.code} 抓取 {url} (嘗試 {attempt + 1}/{self.max_retries})")
@@ -227,6 +274,12 @@ class RSSFetcher:
             if not content:
                 return articles
             
+            # 快速檢查是否是 HTML 錯頁
+            if content[:256].lower().lstrip().startswith("<!doctype html") or content[:64].lower().lstrip().startswith("<html"):
+                src = source_info.get('xml_url') if isinstance(source_info, dict) else ''
+                logger.error(f"收到非XML內容(HTML)，可能是網站防護或錯誤頁面 | source={src}")
+                return []
+
             # 解析 XML
             root = ET.fromstring(content)
             
@@ -240,10 +293,45 @@ class RSSFetcher:
                 
         except ET.ParseError as e:
             logger.error(f"RSS XML 解析錯誤: {e}")
+            # 嘗試輸出錯誤附近內容
+            try:
+                line, col = getattr(e, 'position', (1, 0))
+                lines = content.splitlines(True)
+                # 估算字元索引
+                idx = sum(len(x) for x in lines[:max(0, line-1)]) + col
+                start = max(0, idx - 120)
+                end = min(len(content), idx + 120)
+                snippet = content[start:end]
+                logger.debug(f"錯誤附近片段[{start}:{end}]: {snippet!r}")
+            except Exception:
+                logger.debug(f"RSS內容前200字元: {content[:200]!r}")
+
+            # 嘗試常見修復後再解析一次
+            try:
+                sanitized = self._sanitize_xml_common(content)
+                root = ET.fromstring(sanitized)
+                # 若修復成功，繼續以修復後內容解析
+                if root.tag in ['rss', 'RSS']:
+                    return self._parse_rss_format(root, source_info)
+                elif root.tag.endswith('feed'):
+                    return self._parse_atom_format(root, source_info)
+            except Exception:
+                pass
         except Exception as e:
             logger.error(f"RSS 內容解析錯誤: {e}")
         
         return articles
+
+    def _sanitize_xml_common(self, text: str) -> str:
+        """修復常見 XML 問題：
+        - 移除非法控制字元 (XML 1.0 禁止)
+        - 將未轉義的 & 轉為 &amp;
+        """
+        # 移除非法控制字元（保留 \t, \n, \r）
+        text = re.sub(r"[\x00-\x08\x0B\x0C\x0E-\x1F]", "", text)
+        # 修正未轉義的 &（避免已正確的實體）
+        text = re.sub(r"&(?!#\d+;|#x[0-9A-Fa-f]+;|[A-Za-z][A-Za-z0-9]*;)", "&amp;", text)
+        return text
     
     def _parse_rss_format(self, root: ET.Element, source_info: Dict) -> List[Dict]:
         """解析標準 RSS 格式"""
@@ -444,7 +532,7 @@ class RSSFetcher:
     
     def _check_article_exists(self, url: str, content_hash: str) -> bool:
         """檢查文章是否已存在"""
-        with sqlite3.connect(self.db_path) as conn:
+        with connect_db(self.db_path) as conn:
             cursor = conn.execute("""
                 SELECT id FROM articles_index 
                 WHERE url = ? OR content_hash = ?
@@ -489,7 +577,7 @@ URL: {article['url']}
         content = article.get('content', '')
         content_size = len(content.encode('utf-8'))
         
-        with sqlite3.connect(self.db_path) as conn:
+        with connect_db(self.db_path) as conn:
             conn.execute("""
                 INSERT INTO articles_index 
                 (source_id, title, url, lead, published, 
@@ -536,7 +624,7 @@ def main():
         fetcher = RSSFetcher()
         
         # 獲取前3個源進行測試
-        with sqlite3.connect(fetcher.db_path) as conn:
+        with connect_db(fetcher.db_path) as conn:
             cursor = conn.execute("""
                 SELECT id, title FROM sources 
                 WHERE active = TRUE AND id > 0 

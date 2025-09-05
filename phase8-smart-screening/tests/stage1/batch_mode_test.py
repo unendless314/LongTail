@@ -14,8 +14,12 @@ import logging
 from typing import Dict, List
 from datetime import datetime
 
-from llm_client import create_llm_client
-from stage1_filter import Stage1Filter
+import sys
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../src'))
+
+from stage1.llm_client import create_llm_client
+from stage1.stage1_filter import Stage1Filter
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)

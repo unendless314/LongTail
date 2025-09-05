@@ -10,9 +10,9 @@ from typing import Dict, List, Optional
 from enum import Enum
 from pathlib import Path
 import sys
+from utils.db import connect_db
 
-# 添加 stage1 模組路徑
-sys.path.append(str(Path(__file__).parent / "stage1"))
+# 移除多餘的路徑變更，依賴上層入口將 src 加入 PYTHONPATH
 
 try:
     from stage1.stage1_filter import Stage1Filter
@@ -44,7 +44,7 @@ class BatchProcessor:
     
     def get_system_status(self) -> Dict:
         """獲取整體系統處理狀態"""
-        with sqlite3.connect(self.db_path) as conn:
+        with connect_db(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             
             # 總體文章統計
@@ -370,10 +370,10 @@ def create_batch_processor(db_path: str = "",
             llm_config.get('rate_limit', 60)
         )
         stage1_filter = Stage1Filter(
-            llm_client, 
+            llm_client,
             db_path,
             system_prompt=llm_config.get('system_prompt', ''),
-            max_tokens=llm_config.get('max_tokens', 2000)
+            max_tokens=llm_config.get('max_tokens')  # do not hardcode fallback; Stage1Filter will decide
         )
         stage1_processor = Stage1BatchProcessor(
             db_path, 

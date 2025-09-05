@@ -15,7 +15,11 @@
 
 import logging
 from typing import Dict, List
-from llm_client import BaseLLMClient
+import sys
+import os
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../src'))
+
+from stage1.llm_client import BaseLLMClient
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -28,7 +32,7 @@ class DynamicBatchTestClient(BaseLLMClient):
         self.test_mode = test_mode
     
     def complete(self, prompt: str, max_tokens: int = 150, temperature: float = 0.1) -> str:
-        return '{"result": "uncertain", "confidence": "low", "reasoning": "单篇测试"}'
+        return '{"result": "uncertain", "confidence": "low"}'
     
     def estimate_cost(self, prompt_tokens: int, completion_tokens: int) -> float:
         return 0.0
@@ -53,7 +57,6 @@ class DynamicBatchTestClient(BaseLLMClient):
                 'id': article['id'],
                 'result': 'relevant' if i % 3 == 0 else 'irrelevant',
                 'confidence': 'high',
-                'reasoning': f'完美处理-批次大小{len(articles)}'
             })
         
         logger.info(f"完美模式: 输入{len(articles)}篇，输出{len(results)}篇")
@@ -72,7 +75,6 @@ class DynamicBatchTestClient(BaseLLMClient):
                 'id': article['id'],
                 'result': 'relevant',
                 'confidence': 'medium',
-                'reasoning': f'部分处理-批次{len(articles)}篇中的第{i+1}篇'
             })
         
         logger.info(f"部分缺失模式: 输入{len(articles)}篇，输出{len(results)}篇")
@@ -92,7 +94,6 @@ class DynamicBatchTestClient(BaseLLMClient):
                     'id': article['id'],
                     'result': 'uncertain',
                     'confidence': 'low',
-                    'reasoning': f'固定返回-忽略实际批次大小{len(articles)}'
                 })
             else:
                 # 如果输入不足5篇，用虚假ID填充
@@ -100,7 +101,6 @@ class DynamicBatchTestClient(BaseLLMClient):
                     'id': 999000 + i,
                     'result': 'uncertain',
                     'confidence': 'low',
-                    'reasoning': f'虚假填充-批次{len(articles)}不足5篇'
                 })
         
         logger.info(f"大小混乱模式: 输入{len(articles)}篇，输出{len(results)}篇")
@@ -217,7 +217,7 @@ def verify_dynamic_batch_results(input_articles: List[Dict], validated_results: 
             return False
     
     # 格式完整性检查
-    required_fields = ['article_id', 'result', 'confidence', 'reasoning']
+    required_fields = ['article_id', 'result', 'confidence']
     for i, result in enumerate(validated_results):
         for field in required_fields:
             if field not in result or result[field] is None:

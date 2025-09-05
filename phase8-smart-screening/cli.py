@@ -7,6 +7,7 @@ Phase 8 智能篩選系統 - 主要 CLI 入口點
 import sys
 import argparse
 from pathlib import Path
+import logging
 
 # 添加 src 目錄到 Python 路徑
 sys.path.insert(0, str(Path(__file__).parent / "src"))
@@ -35,7 +36,7 @@ def show_system_info():
     print("  • 容錯設計: 單文章失敗不影響批次")
     print("\n📚 使用說明:")
     print("  1. 初始化: python3 scripts/init_database.py")
-    print("  2. 收集RSS: python3 scripts/fetch_all_articles.py") 
+    print("  2. 收集RSS: python3 scripts/fetch_all.py") 
     print("  3. 執行篩選: python3 cli.py")
     print()
 
@@ -125,6 +126,16 @@ def main():
                        help='設定 API keys')
     
     args = parser.parse_args()
+
+    # Initialize logging early
+    try:
+        # Late import to avoid path issues during module load
+        from utils.logging_setup import setup_logging
+        setup_logging()
+        logging.getLogger(__name__).debug("CLI logging initialized")
+    except Exception:
+        # Best effort; do not crash CLI on logging setup failure
+        pass
     
     # 處理 API key 設定
     if args.setup_keys:

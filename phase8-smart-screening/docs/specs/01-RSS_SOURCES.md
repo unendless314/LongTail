@@ -286,10 +286,22 @@ def handle_rss_errors(source_id: int, xml_url: str, error: Exception):
         source_manager.disable_source(source_id, f"連續錯誤 {error_count} 次")
 ```
 
+## 模組結構
+
+```
+src/rss_sources/
+├── __init__.py              # 模組初始化
+├── opml_parser.py          # OPML 解析器 (新增)
+├── source_manager.py       # RSS 源管理器 (重構)
+└── rss_fetcher.py          # RSS 抓取器
+```
+
 ## 配置選項
 
+RSS 源模組現在從統一配置系統讀取參數 (config.py)：
+
 ```python
-# rss_config.py
+# 透過 utils.config_loader 載入配置
 RSS_CONFIG = {
     # 抓取設定
     'USER_AGENT': "Phase8-SmartScreening/1.0",
@@ -302,8 +314,9 @@ RSS_CONFIG = {
     'LEAD_LENGTH_LIMIT': 200,
     
     # 錯誤處理
-    'MAX_ERRORS_BEFORE_DISABLE': 5,
+    'MAX_ERRORS_BEFORE_DISABLE': 10,  # 提高閾值
     'ERROR_RESET_DAYS': 7,
+    'AUTO_CLEANUP_ENABLED': True,     # 新增
     
     # 批次處理
     'CONCURRENT_FETCHES': 3,

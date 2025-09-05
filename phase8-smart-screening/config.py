@@ -97,9 +97,9 @@ class Config:
         """驗證配置完整性和正確性"""
         errors = []
         
-        # 檢查 API keys
+        # 檢查 API keys（支援別名）
         openai_key = self.get_env('OPENAI_API_KEY')
-        claude_key = self.get_env('CLAUDE_API_KEY')
+        claude_key = self.get_env('CLAUDE_API_KEY') or self.get_env('ANTHROPIC_API_KEY')
         
         if not openai_key and not claude_key:
             errors.append("至少需要設定一個 API key (OPENAI_API_KEY 或 CLAUDE_API_KEY)")
@@ -199,16 +199,17 @@ class Config:
             return key
             
         elif provider.lower() == 'claude':
-            key = self.get_env('CLAUDE_API_KEY')
+            # 支援兩種環境變數名稱
+            key = self.get_env('CLAUDE_API_KEY') or self.get_env('ANTHROPIC_API_KEY')
             if not key:
                 raise ConfigError(
-                    f"❌ 未設定 CLAUDE_API_KEY\n"
-                    f"💡 請在 {self.env_file} 中設定您的 Claude API key"
+                    f"❌ 未設定 CLAUDE_API_KEY/ANTHROPIC_API_KEY\n"
+                    f"💡 請在 {self.env_file} 中設定您的 Claude/Anthropic API key"
                 )
-            if key == 'your-claude-api-key-here':
+            if key in ('your-claude-api-key-here', 'your-api-key-here'):
                 raise ConfigError(
-                    f"❌ CLAUDE_API_KEY 尚未設定\n"
-                    f"💡 請將 .env 中的 '{key}' 替換為您的真實 API key"
+                    f"❌ CLAUDE/ANTHROPIC API KEY 尚未設定\n"
+                    f"💡 請將 .env 中的預設值替換為您的真實 API key"
                 )
             return key
         else:
@@ -218,7 +219,7 @@ class Config:
         """獲取 LLM 配置"""
         if provider.lower() == 'openai':
             return {
-                'model': self.get_env('OPENAI_MODEL', 'gpt-3.5-turbo'),
+                'model': self.get_env('OPENAI_MODEL', 'gpt-4o-mini'),
                 'max_tokens': self.get_env_int('OPENAI_MAX_TOKENS', 200),
                 'temperature': self.get_env_float('OPENAI_TEMPERATURE', 1.0),
                 'rate_limit': self.get_env_int('OPENAI_RATE_LIMIT', 60)

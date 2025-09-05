@@ -17,6 +17,7 @@ Stage 1 批次處理器
 """
 
 import sqlite3
+from utils.db import connect_db
 import time
 from typing import Dict, List, Optional, Tuple
 from datetime import datetime
@@ -68,7 +69,7 @@ class Stage1BatchProcessor:
     def get_pending_articles_count(self) -> int:
         """獲取待處理文章數量"""
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 cursor = conn.execute("""
                     SELECT COUNT(*) FROM articles_index 
                     WHERE stage1_processed = 0 OR stage1_processed IS NULL
@@ -86,7 +87,7 @@ class Stage1BatchProcessor:
             List[Dict]: 文章清單，包含 id, title, url, lead, published
         """
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 conn.row_factory = sqlite3.Row
                 
                 cursor = conn.execute("""
@@ -286,7 +287,7 @@ class Stage1BatchProcessor:
             List[Dict]: 相關文章清單
         """
         try:
-            with sqlite3.connect(self.db_path) as conn:
+            with connect_db(self.db_path) as conn:
                 conn.row_factory = sqlite3.Row
                 
                 cursor = conn.execute("""

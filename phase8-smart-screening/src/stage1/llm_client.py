@@ -18,31 +18,15 @@ LLM 客戶端模組 - 向後相容介面
 """
 
 # 導入新的模組化實現，維持向後相容
-try:
-    # 嘗試相對導入（模組內部使用時）
-    from .llm import (
-        BaseLLMClient,
-        LLMUsage,
-        create_llm_client,
-        RateLimitedLLMClient,
-        MockLLMClient,
-        OpenAIClient,
-        ClaudeClient
-    )
-except ImportError:
-    # 直接執行時的絕對導入
-    import sys
-    import os
-    sys.path.append(os.path.dirname(__file__))
-    from llm import (
-        BaseLLMClient,
-        LLMUsage,
-        create_llm_client,
-        RateLimitedLLMClient,
-        MockLLMClient,
-        OpenAIClient,
-        ClaudeClient
-    )
+from .llm import (
+    BaseLLMClient,
+    LLMUsage,
+    create_llm_client,
+    RateLimitedLLMClient,
+    MockLLMClient,
+    OpenAIClient,
+    ClaudeClient,
+)
 
 import logging
 
