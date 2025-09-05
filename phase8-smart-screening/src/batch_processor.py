@@ -372,7 +372,8 @@ def create_batch_processor(db_path: str = "",
         stage1_filter = Stage1Filter(
             llm_client, 
             db_path,
-            system_prompt=llm_config.get('system_prompt', '')
+            system_prompt=llm_config.get('system_prompt', ''),
+            max_tokens=llm_config.get('max_tokens', 2000)
         )
         stage1_processor = Stage1BatchProcessor(
             db_path, 

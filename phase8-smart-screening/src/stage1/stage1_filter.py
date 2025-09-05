@@ -37,7 +37,7 @@ logger = logging.getLogger(__name__)
 class Stage1Filter:
     """階段1篩選器 - 標題級語意篩選"""
     
-    def __init__(self, llm_client: Any, db_path: str = "data/index.db", system_prompt: str = ""):
+    def __init__(self, llm_client: Any, db_path: str = "data/index.db", system_prompt: str = "", max_tokens: int = None):
         """
         初始化篩選器
         
@@ -45,12 +45,16 @@ class Stage1Filter:
             llm_client: LLM 客戶端 (OpenAI/Claude 等)
             db_path: 資料庫路徑
             system_prompt: 系統提示詞 (可選，從配置讀取)
+            max_tokens: 最大 token 限制 (可選，從配置讀取)
         """
         self.llm_client = llm_client
         self.db_path = db_path
         
         # 載入系統提示詞
         self.system_prompt = self._load_system_prompt(system_prompt)
+        
+        # 載入 max_tokens 配置
+        self.max_tokens = self._load_max_tokens(max_tokens)
         
         if not self.db_path:
             raise ValueError("資料庫路徑不能為空")
@@ -87,6 +91,80 @@ JSON 回應：
 {"result": "relevant|irrelevant|uncertain", "confidence": "high|medium|low"}"""
             
             # 使用配置系統載入提示詞
+            return self._load_prompt_from_file(prompt_file, default_prompt)
+        
+        except Exception as e:
+            logger.warning(f"載入配置檔案提示詞失敗: {e}，使用預設提示詞")
+            # 3. 使用預設 fallback prompt
+            return """你是專業 Web3 內容分析師。請分析文章是否描述新加密貨幣項目發布。
+
+判斷標準：
+• relevant: 明確的新項目/代幣發布、IDO/ICO 公告、項目啟動
+• irrelevant: 技術討論、市場分析、教育內容、舊項目更新
+• uncertain: 可能相關但資訊不足
+
+JSON 回應：
+{"result": "relevant|irrelevant|uncertain", "confidence": "high|medium|low"}"""
+    
+    def _load_max_tokens(self, custom_max_tokens: int = None) -> int:
+        """
+        載入 max_tokens 配置
+        
+        Args:
+            custom_max_tokens: 自訂 token 限制（優先使用）
+            
+        Returns:
+            int: 載入的 max_tokens 值
+        """
+        # 1. 如果直接傳入了自訂值，使用它
+        if custom_max_tokens is not None:
+            return custom_max_tokens
+        
+        # 2. 嘗試從配置載入
+        try:
+            config = get_config()
+            # 根據 LLM 客戶端類型決定使用哪個配置
+            if hasattr(self.llm_client, 'model_name'):
+                model_name = getattr(self.llm_client, 'model_name', '').lower()
+                if 'claude' in model_name:
+                    llm_config = config.get_llm_config('claude')
+                else:
+                    llm_config = config.get_llm_config('openai')
+            else:
+                # 預設使用 OpenAI 配置
+                llm_config = config.get_llm_config('openai')
+            
+            return llm_config.get('max_tokens', 2000)
+        
+        except Exception as e:
+            logger.warning(f"載入 max_tokens 配置失敗: {e}，使用預設值 2000")
+            return 2000
+    
+    def _load_prompt_from_file(self, prompt_file: str, default_prompt: str) -> str:
+        """
+        從檔案載入提示詞
+        
+        Args:
+            prompt_file: 提示詞檔案路徑
+            default_prompt: 預設提示詞
+            
+        Returns:
+            str: 載入的提示詞
+        """
+        try:
+            if prompt_file and Path(prompt_file).exists():
+                with open(prompt_file, 'r', encoding='utf-8') as f:
+                    content = f.read().strip()
+                    if content:
+                        logger.debug(f"成功載入提示詞檔案: {prompt_file}")
+                        return content
+            
+            logger.debug(f"提示詞檔案不存在或為空: {prompt_file}，使用預設提示詞")
+            return default_prompt
+        
+        except Exception as e:
+            logger.warning(f"讀取提示詞檔案失敗 {prompt_file}: {e}，使用預設提示詞")
+            return default_prompt
             loaded_prompt = config.load_system_prompt(prompt_file, default_prompt)
             logger.info(f"載入 Stage1 系統提示詞: {prompt_file if Path(prompt_file).exists() else 'fallback'}")
             return loaded_prompt
@@ -176,7 +254,7 @@ JSON 回應：
             batch_results = self.llm_client.batch_complete(
                 articles_batch, 
                 self.system_prompt,
-                max_tokens=2000,
+                max_tokens=self.max_tokens,
                 temperature=1.0
             )
             
