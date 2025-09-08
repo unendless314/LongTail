@@ -228,19 +228,37 @@ anthropic>=0.21.0    # Anthropic API 客戶端（備選）
 
 ## 🧪 測試策略
 
-系統採用 **pytest** 測試框架，測試結構按模組組織：
+系統採用 **pytest**，測試結構鏡像 `src/` 目錄，便於擴展與定位：
 
 ```
 tests/
-├── input/          # SQLiteReader, CSVReader 測試
-├── crawl/          # WebCrawler, RetryHandler 測試  
-├── llm/            # LLMClient, PromptLoader 測試
-├── storage/        # 各存儲模組測試
-├── analytics/      # ProgressReporter 測試
-└── test_main.py    # 主流程整合測試
+├── input/            # SQLiteReader, CSVReader
+├── crawl/            # WebCrawler, RetryHandler
+├── llm/              # LLMClient, PromptLoader, ResponseParsers
+├── storage/          # Raw/Processed/Event/Progress/AnalyticsStorage
+├── coordinator/      # ProcessScheduler
+├── analytics/        # ProgressReporter
+└── test_main.py      # CLI / 主流程
 ```
 
-**測試執行**：`pytest` - 執行所有測試，`pytest --cov=src/` - 生成覆蓋率報告
+命名規範：`tests/<module>/test_<file>.py`，例如 `tests/crawl/test_web_crawler.py`。
+
+覆蓋重點（最小集合）：
+- input: 查詢/篩選/排序/空結果、CSV 逐筆讀取。
+- crawl: 超時、UA、JS 開關、錯誤對映；重試策略與不可重試錯誤。
+- llm: 模板載入與變數替換、token 統計、錯誤傳遞、回應解析（JSON 驗證）。
+- storage: 檔名與目錄規則、結構化輸出格式、事件分類與格式、進度狀態持久化、日報告落檔。
+- coordinator: 取得待處理項目、狀態流轉、錯誤隔離。
+- analytics: 進度計算、邊界條件。
+- main: 參數解析、dry-run 行為、基本配置驗證。
+
+執行與標記：
+- `pytest -q`、覆蓋率 `pytest --cov=src/`。
+- `pytest.ini` 定義 `unit` / `integration` 標記；預設專注 unit。
+
+實務準則：
+- 禁外部依賴：以 mocks/fakes 測 API 與網路；使用 `tmp_path` 隔離 I/O。
+- 如需日誌檔案，建議 JSONL + 按分類分檔（示例：`data/logs/{category}_logs/events-YYYY-MM-DD.jsonl`）。
 
 ---
 

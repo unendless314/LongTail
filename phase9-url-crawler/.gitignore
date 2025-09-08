@@ -1,0 +1,25 @@
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+# Virtual envs & IDE
+.venv/
+venv/
+.idea/
+.vscode/
+
+# Environment & runtime data
+.env
+data/
+logs/
+
+# Build artifacts
+dist/
+build/
+

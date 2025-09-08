@@ -49,6 +49,16 @@ data/
 
 ### 檔案命名規範
 
+**檔名清理規則**（使用 `src/errors.FileNameUtils`）：
+1. Unicode NFKD 正規化 + 轉小寫
+2. 空白轉連字號 (`-`)
+3. 移除非列印字元和危險字元（保留 `\w\-_\.`）
+4. 合併多個連續連字號
+5. 長度限制 200 字元
+6. 移除前後連字號
+7. 空字串時使用 `untitled`
+
+**檔案格式**：
 - **原始檔案**: `{id}_{project}_{safe_title}.md`
 - **處理檔案**: `{id}_{project}_{safe_title}_processed.md`
 - **日誌檔案**: `{category}_YYYY-MM-DD.{format}`
@@ -64,11 +74,14 @@ data/
 123_ethereum_layer2-analysis_processed.md
 456_uniswap_defi-protocol-review_processed.md
 
-# 日誌檔案範例
-crawl_2024-01-15.log
-llm_2024-01-15.log
-system_2024-01-15.log
+# 特殊字元處理範例
+789_bitcoin_price-analysis-q1-2024.md  # 原標題: "Price Analysis Q1 2024!"
 ```
+
+**檔名碰撞處理策略**：
+- `overwrite`: 覆寫現有檔案（預設）
+- `skip`: 跳過已存在檔案
+- `increment`: 添加序號 `_1`, `_2`, ...`
 
 ## 🔌 API 接口完整規範
 
@@ -78,26 +91,41 @@ system_2024-01-15.log
 
 ```python
 class SQLiteReader:
-    def __init__(self, db_path: str):
-        """初始化數據庫連接，從環境變數讀取預設篩選條件"""
-        
-    def query(self, 
-             result: Optional[List[str]] = None,         # stage1_result 篩選，None 則使用 .env 預設值
-             confidence: Optional[List[str]] = None,     # stage1_confidence 篩選，None 則使用 .env 預設值
-             published_from: Optional[datetime] = None,  # 發布時間範圍 - 起始，None 則使用 .env 預設值
-             published_to: Optional[datetime] = None,    # 發布時間範圍 - 結束，None 則使用 .env 預設值
-             ) -> List[URLRecord]:
-        """查詢符合條件的 URL 記錄
+    def __init__(self, db_path: str = None):
+        """
+        初始化數據庫連接，從 Config 讀取預設篩選條件
         
         Args:
-            result: 篩選結果清單，None 時使用 DEFAULT_RESULT_FILTER 環境變數
-            confidence: 信心度清單，None 時使用 DEFAULT_CONFIDENCE_FILTER 環境變數
-            published_from: 發布時間起始點，None 時使用 DEFAULT_PUBLISHED_FROM 環境變數
-            published_to: 發布時間結束點，None 時使用 DEFAULT_PUBLISHED_TO 環境變數
+            db_path: 數據庫路徑，None 時使用 Config.PHASE8_DB_PATH
+        """
+        
+    def query(self, 
+             result: Optional[List[str]] = None,         # stage1_result 篩選，None 則使用 Config 預設值
+             confidence: Optional[List[str]] = None,     # stage1_confidence 篩選，None 則使用 Config 預設值
+             published_from: Optional[datetime] = None,  # 發布時間範圍 - 起始，None 則使用 Config 預設值
+             published_to: Optional[datetime] = None,    # 發布時間範圍 - 結束，None 則使用 Config 預設值
+             ) -> List[URLRecord]:
+        """
+        查詢符合條件的 URL 記錄
+        
+        **重要安全策略**：
+        - 至少需要一個篩選條件（result/confidence/published_from 其一）避免無條件大查詢
+        - 無任何條件時拋出 ValidationError
+        - 空結果時回傳空 list（不拋錯）
+        - 結果按 published 降序排序
+        
+        Args:
+            result: 篩選結果清單，None 時使用 Config.DEFAULT_RESULT_FILTER
+            confidence: 信心度清單，None 時使用 Config.DEFAULT_CONFIDENCE_FILTER  
+            published_from: 發布時間起始點，None 時使用 Config.DEFAULT_PUBLISHED_FROM
+            published_to: 發布時間結束點，None 時使用 Config.DEFAULT_PUBLISHED_TO
             
         Returns:
-            符合條件的 URLRecord 清單，按發布時間降序排序      
-        
+            符合條件的 URLRecord 清單，按發布時間降序排序
+            
+        Raises:
+            ValidationError: 當所有篩選條件都為空/None 時
+        """
 ```
 
 **資料庫映射表**：
@@ -111,7 +139,7 @@ class SQLiteReader:
 | 返回 `url` | `articles_index.url` | str | 文章 URL |
 | 返回 `published` | `articles_index.published` | datetime | 發布時間 |
 
-### input.csv_reader
+### input.csv_reader *(MVP 不測試)*
 
 ```python
 class CSVReader:
@@ -200,7 +228,17 @@ class LLMClient:
         """
         
     def get_token_usage(self, prompt: str, completion: str = "") -> dict:
-        """計算 prompt 與 completion 的 token 使用量
+        """
+        計算 prompt 與 completion 的 token 使用量
+        
+        **簡化計算規則**（用於測試一致性）：
+        - 簡單分詞：以空白和標點符號分割
+        - 中文字元：每字算 1.5 tokens
+        - 英文單詞：每詞算 1 token
+        - 標點符號：每個算 0.25 token
+        - 最小值：1 token
+        
+        注意：此為估算規則，實際 API token 消耗可能有差異
 
         Args:
             prompt (str): 輸入文本
@@ -210,13 +248,14 @@ class LLMClient:
             dict: {
                 "prompt_tokens": int,
                 "completion_tokens": int,
+                "total_tokens": int,
             }
         """
 ```
 
 ### llm.prompt_loader
 
-#### PromptLoader
+#### PromptLoader *(MVP 不測試)*
 
 ```python
 class PromptLoader:
@@ -241,7 +280,7 @@ class PromptLoader:
 
 ### llm.response_parsers
 
-#### ResponseParser
+#### ResponseParser *(MVP 不測試)*
 
 ```python
 class ResponseParser:
@@ -308,7 +347,7 @@ class ProcessedStorage:
 
 ### storage.event_storage
 
-#### EventStorage
+#### EventStorage *(MVP 不測試)*
 
 ```python
 class EventStorage:
@@ -332,7 +371,7 @@ class EventStorage:
 
 ### storage.progress_storage
 
-#### ProgressStorage
+#### ProgressStorage *(MVP 不測試)*
 
 ```python
 class ProgressStorage:
@@ -366,7 +405,7 @@ class ProgressStorage:
 
 ### storage.analytics_storage
 
-#### AnalyticsStorage
+#### AnalyticsStorage *(MVP 不測試)*
 
 ```python
 class AnalyticsStorage:
@@ -417,7 +456,7 @@ class ProcessScheduler:
 
 ### analytics.progress_tracker
 
-#### ProgressReporter
+#### ProgressReporter *(MVP 不測試)*
 
 ```python
 class ProgressReporter:
@@ -448,32 +487,46 @@ cp .env.example .env
 
 ## 🔒 錯誤處理規範
 
-### 錯誤分類
+### 錯誤分類（使用 `src/errors.ErrorType`）
+
+**可重試錯誤**：
+- `NETWORK_ERROR` - 網路連線問題
+- `TIMEOUT_ERROR` - 請求超時
+- `HTTP_503_ERROR` - 服務不可用
+- `API_RATE_LIMIT` - API 限流
+
+**不可重試錯誤**：
+- `HTTP_404_ERROR` - 資源不存在
+- `HTTP_403_ERROR` - 存取被拒絕
+- `PARSE_ERROR` - 內容解析失敗
+- `API_INVALID_REQUEST` - API 請求格式錯誤
+- `CONFIG_ERROR` - 配置錯誤
+- `VALIDATION_ERROR` - 資料驗證錯誤
+
+### 異常處理模式
+
+使用統一的錯誤分類和重試邏輯：
 
 ```python
-class ErrorTypes:
-    NETWORK_ERROR = "network_error"    # 爬蟲網路錯誤
-    API_ERROR = "api_error"           # LLM API 錯誤
-    STORAGE_ERROR = "storage_error"    # 檔案存儲錯誤
-```
+from src.errors import ErrorType, RetryPolicy
 
-### 異常處理
-
-使用 Python 內建 `Exception` 進行錯誤處理，搭配錯誤分類字符串記錄：
-
-```python
 try:
     result = crawler.crawl(url)
 except Exception as e:
-    logging.error(f"{ErrorTypes.NETWORK_ERROR}: {e}")
-    # 繼續處理下一個 URL，符合 MVP「失敗允許」原則
+    error_type = classify_error(e)  # 映射到 ErrorType
+    if RetryPolicy.should_retry(error_type):
+        # 重試邏輯
+        pass
+    else:
+        # 記錄並繼續下一個，符合 MVP「失敗允許」原則
+        logging.error(f"{error_type.value}: {e}")
 ```
 
 ### 重試策略
 
-- **爬蟲重試**：最多 3 次，適用於網路錯誤
-- **LLM API**：不重試，避免額外費用
-- **檔案操作**：不重試，立即失敗
+- **爬蟲重試**：最多 3 次（`Config.CRAWL_RETRIES`），適用可重試錯誤
+- **LLM API**：僅限流錯誤重試，避免不必要費用
+- **檔案操作**：不重試，立即失敗並記錄
 
 ### 日誌分類
 
@@ -514,9 +567,95 @@ EVENT_TYPES = {
 
 ## 🧪 測試實現
 
-**測試框架**: 使用 pytest，測試代码位於 `tests/` 目錄
+本專案採用 pytest，測試結構鏡像 `src/` 目錄，並透過標記區分單元與整合測試。以下提供可執行的測試規範、覆蓋清單與實作範例，對應 [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md) 的測試策略。
 
-**注意**: 測試實現細節未在此文檔中規範，允許開發者根據實際需求靈活調整測試策略和實現方式。測試結構參考 [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md) 中的測試策略章節。
+### 測試執行與基本命令
+- 執行全部：`pytest -q`
+- 顯示覆蓋率：`pytest --cov=src --cov-report=term-missing -q`
+- 僅單元測試：`pytest -m unit -q`
+- 排除整合測試：`pytest -m 'not integration' -q`
+
+`pytest.ini` 已預設：
+- `testpaths = tests`
+- 標記：`unit`（預設專注快速、隔離）、`integration`（涉及多模組或實際 I/O）
+
+### 目錄與命名規範
+- 目錄鏡像 `src/`：
+  - `tests/input/`、`tests/crawl/`、`tests/llm/`、`tests/storage/`、`tests/coordinator/`、`tests/analytics/`
+- 檔名：`tests/<module>/test_<file>.py`（例如：`tests/crawl/test_web_crawler.py`）
+- 主流程/CLI：`tests/test_main.py`
+
+### 共用 fixtures（已提供於 `tests/conftest.py`）
+- `sample_url_record`：提供最小可用 `URLRecord` 樣本（若模型尚未可用則自動 skip）。
+- `tmp_output_dir`：建立隔離的 `raw/` 與 `processed/` 目錄並以環境變數導出，避免污染本地檔案系統。
+- `fake_llm_response`：提供簡單的 JSON 字串以測試解析流程。
+
+### 測試類型與標記準則
+- `@pytest.mark.unit`：
+  - 無網路、無實際 DB/檔案副作用；使用 `monkeypatch`/`mocks`/`tmp_path`。
+  - 驗證參數映射、錯誤分流、字串處理、檔名規則、邏輯分支。
+- `@pytest.mark.integration`：
+  - 涉及實際檔案輸出、目錄結構、（可選）臨時 SQLite、跨模組協作流程。
+  - 預設不在 CI 的快速路徑中執行，可在需要時手動觸發。
+
+### 模組測試清單與建議案例（MVP 精簡版）
+
+**保留測試的核心模組**：
+
+1) **input.sqlite_reader**（單元為主，可選整合）
+- 參數/環境變數映射：`result/confidence/published_from/published_to` 的預設取值與覆寫邏輯。
+- 回傳排序：依 `published` 降序。
+- 無結果時回傳空清單而非拋錯。
+
+2) **crawl.web_crawler**（單元）
+- 初始化選項的預設/覆寫（`timeout/user_agent/javascript_enabled`）。
+- 失敗時 `CrawlResult.status == 'failed'` 與 `error` 類型映射（不觸發真實網路，使用 fake/monkeypatch）。
+
+3) **crawl.retry_handler**（單元）
+- `should_retry`：對超時、503 可重試；對 404/403 不重試。
+- `retry_crawl`：可重試錯誤時重試指定次數；不可重試錯誤應即時返回/拋出；用 `monkeypatch` 偽造 `sleep` 避免延時。
+
+4) **llm.api_client**（單元）
+- 參數/環境變數映射；錯誤傳遞（例如 API 失敗時回傳 `LLMResult(status='failed')` 或拋自定義錯誤）。
+- `get_token_usage` 計算規則（對空 completion、一般字串、邊界情況）。
+- 嚴禁實際外呼：以 `monkeypatch`/stub 模擬回應。
+
+5) **storage.raw_storage**（單元＋可選整合）
+- 檔名規則：`{id}_{project}_{safe_title}.md` 特殊字元的清理策略（空白、斜線、Unicode）。
+- 寫檔與內容完整性：使用 `tmp_path` 驗證實際檔案存在與內容相符。
+
+6) **storage.processed_storage**（單元＋可選整合）
+- 檔名規則：`{id}_{project}_{safe_title}_processed.md` 與 `raw_storage` 類似的命名規則。
+- 寫檔與內容完整性：使用 `tmp_path` 驗證實際檔案存在與內容相符。
+
+7) **coordinator.process_scheduler**（單元）
+- 以 stub/fake 注入：`SQLiteReader` 回傳 1 筆、`WebCrawler` 回傳 markdown、`LLMClient` 回傳 processed、`Raw/ProcessedStorage` 回傳路徑。
+- 驗證呼叫順序與錯誤隔離：單筆失敗不影響下一筆。
+
+8) **主流程**（`src/main.py`，單元）
+- 參數解析：`--confidence/--dry-run/--limit` 預設與覆寫。
+- `--dry-run` 不應寫入檔案；外部模組應以 fake 注入驗證無副作用。
+
+**以下模組標註為 MVP 不測試**：
+- input.csv_reader *(MVP 不測試)*
+- llm.prompt_loader *(MVP 不測試)*
+- llm.response_parsers *(MVP 不測試)*
+- storage.event_storage *(MVP 不測試)*
+- storage.progress_storage *(MVP 不測試)*
+- storage.analytics_storage *(MVP 不測試)*
+- analytics.progress_reporter *(MVP 不測試)*
+- models.py dataclass 驗證 *(MVP 不測試)*
+
+### 覆蓋率與品質門檻
+- 行覆蓋率目標：≥ 80%；關鍵模組（`crawl/`、`storage/`、`coordinator/`）優先補齊。
+- 測試應快速、可重複、無外部依賴；禁止實際網路呼叫與真實 API 花費。
+- 對錯誤流程與邊界條件（空值、異常、超時）提供對稱測試。
+
+### 測試資料與 Golden Files（選用）
+- 建議建立 `tests/data/` 作為測試輸入（如 `sample_urls.csv`）。
+- 對輸出穩定的內容（如處理後 Markdown/JSON）可使用 `tests/golden/` 做快照比對。
+
+以上規範確保在未完成最終實作前即可逐步推進測試撰寫，並為之後的模組落地提供明確、可操作的驗證標準。
 
 ---
 

@@ -1,49 +1,63 @@
-# Gemini Code Assistant Context
+# Project Overview
 
-## Project Overview
+This project is a "Crypto Project Discovery System" designed to automatically identify and analyze cryptocurrency projects from web articles. It functions as a data processing pipeline that reads a list of URLs, crawls the web content, extracts key information using Large Language Models (LLMs), and then stores this data in a structured format. The primary goal is to create a database of cryptocurrency projects, which can be used for investment analysis, market research, and trend identification.
 
-This project is a Python-based data processing pipeline called the "Crypto Project Smart Discovery System". Its primary purpose is to automatically crawl a predefined list of URLs (from a SQLite database or CSV file) that contain articles about cryptocurrency projects. It then uses the `crawl4ai` library to extract the content of these articles into Markdown format. This content is processed by a Large Language Model (LLM) using the OpenAI or Anthropic API to extract structured information about the crypto projects mentioned.
+The system is built in Python and utilizes a modular, four-layer architecture:
 
-The system saves both the original, raw Markdown content and the structured, LLM-processed data to the local filesystem. The architecture is designed to be modular, with separate components for data input, web crawling, LLM interaction, and data storage.
+*   **Business Logic Layer**: Handles data input (from SQLite or CSV), web crawling, and interaction with LLMs (OpenAI and Anthropic).
+*   **Storage Service Layer**: Manages the storage of raw HTML content, processed structured data, event logs, and progress tracking.
+*   **Coordinator Control Layer**: Orchestrates the overall workflow, scheduling tasks and managing the data flow between the different components.
+*   **Analytics and Display Layer**: Provides progress reporting and analysis of the collected data.
 
-## Building and Running
+The project is well-documented, with clear architectural diagrams and a detailed breakdown of each component's responsibilities.
 
-### 1. Environment Setup
+# Building and Running
 
-First, install the necessary Python dependencies from the `requirements.txt` file:
+The project is designed to be run from the command line.
+
+## Setup
+
+1.  **Install dependencies:**
+    ```bash
+    pip install -r requirements.txt
+    ```
+
+2.  **Configure environment variables:**
+    *   Copy the example environment file:
+        ```bash
+        cp .env.example .env
+        ```
+    *   Edit the `.env` file to include the necessary API keys for the LLM providers (OpenAI, Anthropic) and any other required configurations.
+
+## Execution
+
+The main entry point for the application is `src/main.py`. It can be run with the following command:
 
 ```bash
-pip install -r requirements.txt
+python src/main.py [options]
 ```
 
-### 2. API Key Configuration
+### Options
 
-The project uses an `.env` file to manage API keys and other secrets. Copy the example file and then add your API key(s):
+*   `--confidence [high|medium|low]`: Filters the articles to be processed based on a predefined confidence score. Defaults to `high`.
+*   `--dry-run`: Executes the script in a "dry run" mode, which shows the articles that would be processed without actually performing any crawling or data extraction.
+*   `--limit [number]`: Restricts the number of articles to be processed. This is useful for testing and debugging.
+
+## Testing
+
+The project uses `pytest` for testing. The tests are located in the `tests/` directory and mirror the structure of the `src/` directory.
+
+To run the tests, execute the following command:
 
 ```bash
-cp .env.example .env
-# Now, edit the .env file to add your OpenAI or Anthropic API key.
+pytest
 ```
 
-### 3. Running the Application
+# Development Conventions
 
-The main entry point for the application is `src/main.py`. You can run it from the command line, specifying the confidence level of the articles to process:
-
-```bash
-# Process articles with a 'high' confidence score
-python src/main.py --confidence high
-```
-
-## Development Conventions
-
-*   **Architecture**: The project follows a four-layer architecture: Business Logic, Storage Service, Coordination Control, and Analysis/Display. This promotes separation of concerns and modularity.
-*   **Dependencies**: Key Python libraries include `crawl4ai` for crawling, `openai` and `anthropic` for LLM access, and `python-dotenv` for environment management.
-*   **Configuration**: Configuration is handled via environment variables loaded from an `.env` file. See `.env.example` for a template.
-*   **Data Flow**: The pipeline follows a clear sequence:
-    1.  Read URLs from SQLite/CSV.
-    2.  Crawl web pages and convert to Markdown.
-    3.  Save the raw Markdown.
-    4.  Send content to an LLM for structured data extraction.
-    5.  Save the processed, structured data.
-*   **Error Handling**: The system is designed to be resilient. A failure in processing a single URL is logged, and the process continues with the next URL.
-*   **Modularity**: The codebase is organized into distinct modules for different functionalities (e.g., `crawl`, `llm`, `storage`, `coordinator`), which can be found in the `src` directory.
+*   **Modular Architecture**: The codebase is organized into distinct modules with specific responsibilities, promoting a clean separation of concerns.
+*   **Single-Directional Dependency**: The architecture follows a single-directional dependency rule, where upper layers can depend on lower layers, but not vice-versa.
+*   **Error Isolation**: The system is designed to be resilient, with a single URL processing failure not affecting the overall workflow.
+*   **Externalized State**: The processing state is stored externally, allowing for the possibility of resuming the process from the point of failure.
+*   **Event-Driven Design**: Key operations within the system generate event logs, which can be used for monitoring, debugging, and auditing purposes.
+*   **Testing**: The project has a dedicated `tests/` directory with a structure that mirrors the `src/` directory. This indicates a commitment to unit and integration testing.
