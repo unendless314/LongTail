@@ -7,33 +7,43 @@ Main application entry point for the URL-to-Markdown crawler system.
 import argparse
 import sys
 import os
+import logging
 from pathlib import Path
 
-# Add the src directory to Python path for imports
-sys.path.insert(0, str(Path(__file__).parent))
+from src.config import Config
+from src.input.sqlite_reader import SQLiteReader
+from src.crawl.web_crawler import WebCrawler
+from src.llm.api_client import LLMClient
+from src.llm.prompt_loader import PromptLoader
+from src.storage.raw_storage import RawStorage
+from src.storage.processed_storage import ProcessedStorage
+from src.storage.event_storage import EventStorage
+from src.storage.progress_storage import ProgressStorage
+from src.coordinator.process_scheduler import ProcessScheduler
+from src.analytics.progress_reporter import ProgressReporter
 
-from input.sqlite_reader import SQLiteReader
-from crawl.web_crawler import WebCrawler
-from llm.api_client import LLMClient
-from llm.prompt_loader import PromptLoader
-from storage.raw_storage import RawStorage
-from storage.processed_storage import ProcessedStorage
-from storage.event_storage import EventStorage
-from storage.progress_storage import ProgressStorage
-from coordinator.process_scheduler import ProcessScheduler
-from analytics.progress_reporter import ProgressReporter
+
+def validate_limit(value):
+    """Validate --limit argument must be positive."""
+    try:
+        ivalue = int(value)
+        if ivalue <= 0:
+            raise argparse.ArgumentTypeError(f"--limit must be greater than 0, got {ivalue}")
+        return ivalue
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"--limit must be a positive integer, got '{value}'")
 
 
 def parse_arguments():
-    """Parse command line arguments"""
+    """Parse command line arguments with CLI priority over environment variables."""
     parser = argparse.ArgumentParser(
         description="Phase 9 URL-to-Markdown Crawler"
     )
     parser.add_argument(
         "--confidence", 
-        choices=["high", "medium", "low"],
-        default="high",
-        help="Confidence level filter (default: high)"
+        nargs='+',
+        choices=["high", "medium", "low", "unknown"],
+        help="Confidence level filter (overrides DEFAULT_CONFIDENCE_FILTER)"
     )
     parser.add_argument(
         "--dry-run",
@@ -42,7 +52,7 @@ def parse_arguments():
     )
     parser.add_argument(
         "--limit",
-        type=int,
+        type=validate_limit,
         help="Limit number of articles to process (for testing)"
     )
     
@@ -51,30 +61,54 @@ def parse_arguments():
 
 def main():
     """Main application entry point"""
+    config = None
+    logger = None
+    
     try:
         args = parse_arguments()
         
-        # TODO: Load configuration from environment variables
-        # TODO: Initialize all components
-        # TODO: Set up logging
-        # TODO: Run the main processing loop
+        # Load and validate configuration
+        config = Config()
+        logger = config.setup_logging()
         
-        print(f"Phase 9 URL-to-Markdown Crawler starting...")
-        print(f"Configuration: confidence={args.confidence}, dry_run={args.dry_run}")
+        # Validate required configuration (skip DB check in dry-run mode)
+        config.validate_required_config(dry_run=args.dry_run)
+        
+        logger.info("Phase 9 URL-to-Markdown Crawler starting")
+        logger.info(f"CLI arguments: confidence={args.confidence}, dry_run={args.dry_run}, limit={args.limit}")
+        
+        # Apply CLI overrides with priority over environment variables
+        final_confidence_filter = args.confidence or config.DEFAULT_CONFIDENCE_FILTER
+        logger.info(f"Final confidence filter: {final_confidence_filter}")
+        
+        if args.dry_run:
+            logger.info("Running in DRY-RUN mode - no actual processing will occur")
+            logger.info("Would process articles with configuration above")
+            logger.info("DRY-RUN completed successfully")
+            return
         
         if args.limit:
-            print(f"Processing limit: {args.limit} articles")
+            logger.info(f"Processing limit: {args.limit} articles")
             
-        # TODO: Implement main processing logic
-        print("Main processing logic - To be implemented")
+        # TODO: Initialize components with dependency injection
+        logger.info("Initializing components...")
         
-        print("Phase 9 processing completed successfully")
+        # TODO: Implement main processing logic
+        logger.info("Main processing logic - To be implemented")
+        
+        logger.info("Phase 9 processing completed successfully")
         
     except KeyboardInterrupt:
-        print("\nProcess interrupted by user")
+        if logger:
+            logger.warning("Process interrupted by user")
+        else:
+            print("\nProcess interrupted by user")
         sys.exit(1)
     except Exception as e:
-        print(f"Fatal error: {e}")
+        if logger:
+            logger.error(f"Fatal error: {e}")
+        else:
+            print(f"Fatal error: {e}")
         sys.exit(1)
 
 

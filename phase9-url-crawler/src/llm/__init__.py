@@ -1,8 +1,8 @@
 """
 LLM layer for Phase 9 URL Crawler
 
-LLM Ud†¨ AI êågπU
-- LLM API ¢6Ô (/Ù OpenAI/Anthropic)
-- Prompt °åD›
-- AI ﬁ…„êåPÀ
+Responsibilities:
+- LLM API client abstraction (OpenAI/Anthropic)
+- Prompt management and building
+- Response parsing and token accounting
 """

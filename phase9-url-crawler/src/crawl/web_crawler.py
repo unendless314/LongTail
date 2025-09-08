@@ -1,7 +1,7 @@
 """WebCrawler - 網頁爬取"""
 
 from typing import Optional
-from ..models import CrawlResult
+from src.models import CrawlResult
 
 
 class WebCrawler:

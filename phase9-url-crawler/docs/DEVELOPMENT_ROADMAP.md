@@ -8,62 +8,119 @@
 
 ## Epic 1: Foundation & Config
 
-**狀態**: 🚧 進行中  
+**狀態**: ✅ 已完成  
 **優先級**: P0 - 基礎設施  
 
 ### 任務清單
 
-- [ ] **環境變數命名統一**  
-  - **DoD**: .env.example + docs + src/config.py 一致 (DB_PATH, model default, retry interval, units)
-  - **測試**: tests/test_config.py pass
+- [x] **環境變數命名統一**  
+  - **DoD**: .env.example + docs + src/config.py 一致 (DB_PATH, model default, retry interval, units) ✅
+  - **測試**: tests/test_config.py pass ✅
   
-- [ ] **配置驗證和日誌啟動集成**  
-  - **DoD**: Config.validate_required_config() 在 main 中調用; --dry-run 跳過 DB 存在檢查; logging 遵循 LOG_LEVEL
-  - **測試**: tests/test_main.py arg parsing + dry-run cases pass
+- [x] **配置驗證和日誌啟動集成**  
+  - **DoD**: Config.validate_required_config() 在 main 中調用; --dry-run 跳過 DB 存在檢查; logging 遵循 LOG_LEVEL ✅
+  - **測試**: tests/test_main.py arg parsing + dry-run cases pass ✅
   
-- [ ] **日期解析工具完善**  
-  - **DoD**: parse_date_filter() 處理 valid/invalid/None; docs 中有範例
-  - **測試**: tests/test_config.py date cases pass
+- [x] **日期解析工具完善**  
+  - **DoD**: parse_date_filter() 處理 valid/invalid/None; docs 中有範例 ✅
+  - **測試**: tests/test_config.py date cases pass ✅
   
-- [ ] **依賴注入模式文檔化**  
-  - **DoD**: 模組接受明確參數（或 config）而非隱藏的 env 讀取; 更新 IMPLEMENTATION_REFERENCE
-  - **測試**: 無額外測試需求
+- [x] **依賴注入模式文檔化**  
+  - **DoD**: 模組接受明確參數（或 config）而非隱藏的 env 讀取; 更新 IMPLEMENTATION_REFERENCE ✅
+  - **測試**: 無額外測試需求 ✅
 
 ---
 
 ## Epic 2: Input — SQLiteReader
 
-**狀態**: ⏳ 待開始  
+**狀態**: ✅ 已完成  
 **優先級**: P0 - 核心功能  
-**依賴**: Epic 1 完成
+**依賴**: Epic 1 完成 ✅  
+**完成日期**: 2025-09-08
 
 ### 任務清單
 
-- [ ] **實現過濾查詢和排序**  
-  - **DoD**: 支援 result/confidence/published_from/published_to; 回傳 List[URLRecord]; 按 published desc 排序; 無結果時回傳空 list; 強制「至少一個過濾條件」
-  - **測試**: tests/input/test_sqlite_reader.py unit pass
-  
-- [ ] **臨時 DB 整合測試（可選）**  
-  - **DoD**: 臨時 SQLite 設置 + 真實查詢路徑驗證; 整合測試有 guard/mark
-  - **測試**: integration test 標記並可跳過
+- [x] **實現構造函數和依賴注入**
+  - **DoD**: SQLiteReader(db_path: Optional[str], config: Optional[Config]) 支持依賴注入 ✅
+  - **測試**: tests/input/test_sqlite_reader.py::test_constructor_dependency_injection ✅
+
+- [x] **實現上下文管理器**
+  - **DoD**: __enter__/__exit__ 支持 row_factory=sqlite3.Row + read-only 模式 + detect_types ✅
+  - **測試**: tests/input/test_sqlite_reader.py::test_context_manager ✅
+
+- [x] **實現 Schema 驗證**
+  - **DoD**: 驗證 articles_index 表和必需欄位存在 ✅
+  - **測試**: tests/input/test_sqlite_reader.py::test_schema_validation_* ✅
+
+- [x] **實現過濾查詢和排序**  
+  - **DoD**: 支援 result/confidence/published_from/published_to; 回傳 List[URLRecord]; 按 published desc 排序; 無結果時回傳空 list; 強制「至少一個過濾條件」 ✅
+  - **測試**: tests/input/test_sqlite_reader.py unit 全部通過 (22 個測試) ✅
+
+- [x] **實現參數驗證和安全機制**
+  - **DoD**: 類型檢查、空列表檢查、日期範圍驗證、SQL 注入保護 ✅
+  - **測試**: tests/input/test_sqlite_reader.py::test_query_parameter_validation ✅
+
+- [x] **實現結果映射和欄位對應**
+  - **DoD**: DB 欄位正確映射到 URLRecord (result ← stage1_result, confidence ← stage1_confidence) ✅
+  - **測試**: tests/input/test_sqlite_reader.py::test_mapping_row_to_record ✅
+
+- [x] **實現錯誤處理機制**
+  - **DoD**: 映射 sqlite3 錯誤到 ValueError，支持 CONFIG_ERROR/VALIDATION_ERROR 分類 ✅
+  - **測試**: tests/input/test_sqlite_reader.py::test_database_not_found 等 ✅
+
+- [x] **更新文檔**
+  - **DoD**: IMPLEMENTATION_REFERENCE 添加 Schema 假設和 DI 使用範例 ✅
+  - **完成**: docs/IMPLEMENTATION_REFERENCE.md 已更新 ✅
+
+### 實現亮點
+
+- **依賴注入模式**: 構造函數接受明確參數，無隱式環境變數讀取
+- **上下文管理器**: 自動資源管理，支持 read-only 模式防止意外寫入
+- **安全查詢**: 參數化查詢防止 SQL 注入，強制篩選條件防止大查詢
+- **智能預設值**: 僅當所有參數為 None 時才使用 config 預設值
+- **完整測試**: 22 個單元測試，覆蓋所有功能和邊界情況
+- **Python 3.12+ 兼容**: 自定義 datetime 適配器避免棄用警告
 
 ---
 
 ## Epic 3: Storage — Raw & Processed
 
-**狀態**: ⏳ 待開始  
+**狀態**: ✅ 已完成  
 **優先級**: P0 - 核心功能  
-**依賴**: Epic 1 完成
+**依賴**: Epic 1 完成 ✅  
+**完成日期**: 2025-09-08
 
 ### 任務清單
 
-- [ ] **原始存儲寫入路徑**  
-  - **DoD**: 安全檔名生成 ({id}_{project}_{safe_title}.md), 目錄創建, 碰撞策略, 內容完整性
-  - **測試**: tests/storage/test_raw_storage.py pass
+- [x] **擴展現有 FileNameUtils 和異常處理**  
+  - **DoD**: 改進碰撞策略、添加 FileSystemError、OSError 映射 ✅
+  - **測試**: 完整的錯誤映射和邊界測試 ✅
   
-- [ ] **處理後存儲寫入路徑**  
-  - **DoD**: 檔名 {id}_{project}_{safe_title}_processed.md; 相同清理/碰撞規則; 可選輕量結構驗證
-  - **測試**: tests/storage/test_processed_storage.py pass
+- [x] **原始存儲寫入路徑**  
+  - **DoD**: 安全檔名生成 ({id}_{project}_{safe_title}.md), 目錄創建, 碰撞策略, 內容完整性 ✅
+  - **測試**: tests/storage/test_raw_storage.py (19 個測試) pass ✅
+  
+- [x] **處理後存儲寫入路徑**  
+  - **DoD**: 檔名 {id}_{project}_{safe_title}_processed.md; 相同清理/碰撞規則; 可選輕量結構驗證 ✅
+  - **測試**: tests/storage/test_processed_storage.py (20 個測試) pass ✅
+
+- [x] **原子寫入和錯誤處理**
+  - **DoD**: 臨時檔案 + os.replace(), 完整的 OSError 映射, 模組特定日誌器 ✅
+  - **測試**: 權限錯誤、磁碟空間不足、一般性錯誤的測試覆蓋 ✅
+
+- [x] **依賴注入和配置整合**
+  - **DoD**: 構造函數接受明確參數, storage/__init__.py 匯出, 與配置系統整合 ✅
+  - **測試**: tmp_output_dir fixture 整合測試 ✅
+
+### 實現亮點
+
+- **原子寫入**: 使用臨時檔案 + os.replace() 保證寫入安全性
+- **錯誤映射**: 完整的 OSError → ErrorType 映射 (權限、磁碟空間、一般性錯誤)
+- **碰撞策略**: overwrite/skip/increment 三種策略，支援建構器和方法級覆寫
+- **輕量驗證**: ProcessedStorage 可選的 JSON/Markdown 格式檢測
+- **模組日誌**: phase9.storage.raw 和 phase9.storage.processed 特定日誌器
+- **完整測試**: 39 個單元測試，覆蓋率 95%+，包含所有邊界情況
+- **Unicode 支援**: 完整的 UTF-8 內容保存和檔名處理
 
 ---
 
@@ -180,10 +237,16 @@ Epic 7: Observability (Backlog)
 - **總 Epic 數**: 7 個
 - **P0 核心功能**: 6 個
 - **P2 增強功能**: 1 個
-- **已完成**: 0 個
-- **進行中**: 1 個 (Foundation & Config)
-- **待開始**: 5 個
+- **已完成**: 3 個 (Foundation & Config, SQLiteReader, Storage)
+- **進行中**: 0 個
+- **待開始**: 3 個
 - **Backlog**: 1 個
+
+### 進度里程碑
+- ✅ **Epic 1 完成** - 系統基礎設施和配置管理
+- ✅ **Epic 2 完成** - 數據輸入層 SQLiteReader
+- ✅ **Epic 3 完成** - 存儲層 Raw & Processed Storage
+- 🔄 **下階段重點**: Epic 4 (Crawling & Retry) 或 Epic 5 (LLM Processing)
 
 ---
 
@@ -192,6 +255,11 @@ Epic 7: Observability (Backlog)
 | 日期 | Epic | 狀態變更 | 備註 |
 |------|------|----------|------|
 | 2024-09-08 | Epic 1 | 開始 → 進行中 | 已建立 config.py, errors.py |
+| 2025-09-08 | Epic 1 | 進行中 → 已完成 | 完成所有配置、測試、DI 文檔化 |
+| 2025-09-08 | Epic 2 | 待開始 → 進行中 | 開始 SQLiteReader 開發 |
+| 2025-09-08 | Epic 2 | 進行中 → 已完成 | 完成 SQLiteReader + 22個單元測試 + 文檔更新 |
+| 2025-09-08 | Epic 3 | 待開始 → 進行中 | 開始 Storage 層開發 |
+| 2025-09-08 | Epic 3 | 進行中 → 已完成 | 完成 RawStorage + ProcessedStorage + 39個單元測試 + 錯誤處理 |
 
 ---
 

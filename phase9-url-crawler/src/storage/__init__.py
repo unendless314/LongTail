@@ -8,3 +8,16 @@ Storage layer for Phase 9 URL Crawler
 - 進度狀態管理
 - 分析報告存儲
 """
+
+from .raw_storage import RawStorage
+from .processed_storage import ProcessedStorage
+
+# 匯出異常類供使用者使用
+from ..errors import FileSystemError, ErrorType
+
+__all__ = [
+    'RawStorage',
+    'ProcessedStorage', 
+    'FileSystemError',
+    'ErrorType',
+]

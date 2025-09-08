@@ -39,6 +39,26 @@ class ErrorType(Enum):
     VALIDATION_ERROR = "validation_error"
 
 
+class FileSystemError(Exception):
+    """Custom exception for storage and filesystem operations."""
+    
+    def __init__(self, path: str, operation: str, error_type: ErrorType, message: str):
+        """
+        Initialize FileSystemError with detailed context.
+        
+        Args:
+            path: The file path involved in the operation
+            operation: The operation being performed (e.g., 'write', 'create_directory')
+            error_type: The specific ErrorType classification
+            message: Human-readable error message
+        """
+        self.path = path
+        self.operation = operation
+        self.error_type = error_type
+        self.message = message
+        super().__init__(f"{operation} failed for {path}: {message}")
+
+
 class RetryPolicy:
     """Defines which error types should be retried."""
     
@@ -56,6 +76,9 @@ class RetryPolicy:
         ErrorType.API_INVALID_REQUEST,
         ErrorType.CONFIG_ERROR,
         ErrorType.VALIDATION_ERROR,
+        ErrorType.STORAGE_ERROR,
+        ErrorType.FILE_PERMISSION_ERROR,
+        ErrorType.DISK_FULL_ERROR,
     }
     
     @classmethod
@@ -148,6 +171,9 @@ class FileNameUtils:
             
         Returns:
             Final filepath to use
+            
+        Raises:
+            ValueError: If strategy is not recognized
         """
         from pathlib import Path
         
@@ -155,17 +181,42 @@ class FileNameUtils:
         
         if strategy == "overwrite" or not path.exists():
             return filepath
-        elif strategy == "skip" and path.exists():
-            return filepath  # Caller should check existence
+        elif strategy == "skip":
+            return filepath  # Caller should check existence and handle skip
         elif strategy == "increment":
+            if not path.exists():
+                return filepath
+                
+            # Find next available filename with _N suffix
+            base_stem = path.stem
+            suffix = path.suffix
+            parent = path.parent
+            
             counter = 1
-            while path.exists():
-                stem = path.stem
-                if stem.endswith(f"_{counter-1}") and counter > 1:
-                    stem = stem[:-len(f"_{counter-1}")]
-                new_name = f"{stem}_{counter}{path.suffix}"
-                path = path.parent / new_name
+            while True:
+                new_name = f"{base_stem}_{counter}{suffix}"
+                new_path = parent / new_name
+                if not new_path.exists():
+                    return str(new_path)
                 counter += 1
-            return str(path)
+                
+                # Safety check to avoid infinite loop
+                if counter > 9999:
+                    raise FileSystemError(
+                        str(path), 
+                        "increment_filename",
+                        ErrorType.STORAGE_ERROR,
+                        "Too many filename collisions, reached maximum counter of 9999"
+                    )
         else:
             raise ValueError(f"Unknown collision strategy: {strategy}")
+    
+    @classmethod 
+    def map_os_error_to_error_type(cls, error: OSError) -> ErrorType:
+        """Map OSError subclasses to appropriate ErrorType."""
+        if isinstance(error, PermissionError):
+            return ErrorType.FILE_PERMISSION_ERROR
+        elif hasattr(error, 'errno') and error.errno == 28:  # ENOSPC - No space left on device
+            return ErrorType.DISK_FULL_ERROR
+        else:
+            return ErrorType.STORAGE_ERROR

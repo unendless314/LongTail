@@ -1,7 +1,7 @@
 """LLMClient - LLM API 客戶端"""
 
 from typing import Optional
-from ..models import LLMResult
+from src.models import LLMResult
 
 
 class LLMClient:

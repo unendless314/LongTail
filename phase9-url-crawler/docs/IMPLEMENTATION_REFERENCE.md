@@ -89,43 +89,77 @@ data/
 
 #### SQLiteReader
 
+**Schema 假設**：
+- **數據庫表**: `articles_index`
+- **必需欄位**:
+  - `id` (INTEGER) - 文章主鍵
+  - `title` (TEXT) - 文章標題
+  - `url` (TEXT) - 文章 URL
+  - `published` (TIMESTAMP) - 發布時間，可為 NULL
+  - `stage1_result` (TEXT) - 篩選結果：relevant/irrelevant/uncertain/error
+  - `stage1_confidence` (TEXT) - AI 信心度：high/medium/low/unknown
+- **欄位映射**: `result` ← `stage1_result`, `confidence` ← `stage1_confidence`
+
 ```python
 class SQLiteReader:
-    def __init__(self, db_path: str = None):
+    def __init__(self, db_path: Optional[str] = None, config: Optional[Config] = None):
         """
-        初始化數據庫連接，從 Config 讀取預設篩選條件
+        初始化 SQLite 讀取器，支持依賴注入
         
         Args:
-            db_path: 數據庫路徑，None 時使用 Config.PHASE8_DB_PATH
+            db_path: 數據庫路徑，None 時使用 config.DB_PATH
+            config: 配置實例，None 時創建新 Config 實例
         """
         
     def query(self, 
-             result: Optional[List[str]] = None,         # stage1_result 篩選，None 則使用 Config 預設值
-             confidence: Optional[List[str]] = None,     # stage1_confidence 篩選，None 則使用 Config 預設值
-             published_from: Optional[datetime] = None,  # 發布時間範圍 - 起始，None 則使用 Config 預設值
-             published_to: Optional[datetime] = None,    # 發布時間範圍 - 結束，None 則使用 Config 預設值
+             result: Optional[List[str]] = None,         # stage1_result 篩選
+             confidence: Optional[List[str]] = None,     # stage1_confidence 篩選
+             published_from: Optional[datetime] = None,  # 發布時間範圍 - 起始
+             published_to: Optional[datetime] = None,    # 發布時間範圍 - 結束
              ) -> List[URLRecord]:
         """
         查詢符合條件的 URL 記錄
         
         **重要安全策略**：
-        - 至少需要一個篩選條件（result/confidence/published_from 其一）避免無條件大查詢
-        - 無任何條件時拋出 ValidationError
+        - 至少需要一個篩選條件（result/confidence/published_from/published_to 其一）避免無條件大查詢
+        - 僅當所有參數都為 None 時才使用 config 預設值
+        - 無任何條件時拋出 ValueError
         - 空結果時回傳空 list（不拋錯）
-        - 結果按 published 降序排序
+        - 結果按 `published IS NULL ASC, published DESC` 排序
         
         Args:
-            result: 篩選結果清單，None 時使用 Config.DEFAULT_RESULT_FILTER
-            confidence: 信心度清單，None 時使用 Config.DEFAULT_CONFIDENCE_FILTER  
-            published_from: 發布時間起始點，None 時使用 Config.DEFAULT_PUBLISHED_FROM
-            published_to: 發布時間結束點，None 時使用 Config.DEFAULT_PUBLISHED_TO
+            result: 篩選結果清單，None 時不篩選 result
+            confidence: 信心度清單，None 時不篩選 confidence
+            published_from: 發布時間起始點，None 時不篩選起始時間
+            published_to: 發布時間結束點，None 時不篩選結束時間
             
         Returns:
-            符合條件的 URLRecord 清單，按發布時間降序排序
+            符合條件的 URLRecord 清單，按發布時間降序排序（NULL 值在最後）
             
         Raises:
-            ValidationError: 當所有篩選條件都為空/None 時
+            ValueError: 當參數無效或數據庫操作失敗時
         """
+```
+
+**依賴注入使用範例**：
+```python
+# 生產環境 - 使用默認配置
+config = Config()
+with SQLiteReader(db_path=None, config=config) as reader:
+    records = reader.query(result=['relevant'])
+
+# 測試環境 - 注入測試配置
+test_config = Config(env_dict={'DEFAULT_RESULT_FILTER': 'relevant'})
+with SQLiteReader(db_path='/tmp/test.db', config=test_config) as reader:
+    records = reader.query()  # 使用 config 預設值
+
+# 明確參數 - 不使用預設值  
+with SQLiteReader(db_path='data/index.db') as reader:
+    records = reader.query(
+        result=['relevant', 'uncertain'],
+        confidence=['high'],
+        published_from=datetime(2024, 1, 1)
+    )
 ```
 
 **資料庫映射表**：
@@ -184,7 +218,7 @@ class RetryHandler:
         
         Args:
             max_attempts: 最大重試次數，None 時使用 CRAWL_RETRIES 環境變數（預設 3）
-            retry_interval: 重試間隔秒數，None 時使用 CRAWL_WAIT_TIME 環境變數（預設 2 秒）
+            retry_interval: 重試間隔秒數，None 時使用 RETRY_INTERVAL 環境變數（預設 2 秒）
         """
     
     def should_retry(self, error) -> bool:
@@ -656,6 +690,43 @@ EVENT_TYPES = {
 - 對輸出穩定的內容（如處理後 Markdown/JSON）可使用 `tests/golden/` 做快照比對。
 
 以上規範確保在未完成最終實作前即可逐步推進測試撰寫，並為之後的模組落地提供明確、可操作的驗證標準。
+
+---
+
+## 🔧 依賴注入模式指南
+
+### 設計原則
+
+**構造函數注入**: 模組通過構造函數接收外部依賴，避免內部隱式讀取環境變數或配置
+
+**範例接口模式**:
+```python
+class WebCrawler:
+    def __init__(self, timeout: int, user_agent: str, javascript_enabled: bool):
+        """接受明確參數而非隱式讀取 Config"""
+
+class LLMClient:
+    def __init__(self, provider: str, model: str, api_key: str, temperature: float):
+        """接受明確參數而非隱式讀取 Config"""
+
+class ProcessScheduler:
+    def __init__(self, sqlite_reader, web_crawler, llm_client, raw_storage, processed_storage):
+        """接受依賴實例而非內部創建"""
+```
+
+### 測試注入策略
+
+- **生產環境**: 從 Config 實例讀取配置後傳入
+- **測試環境**: 直接傳入測試值或 fake 實例
+- **隔離原則**: 每個測試使用獨立的 fake 實例
+- **介面抽象**: 使用 Protocol/ABC 定義依賴介面便於 mock
+
+### 模組遷移指南
+
+1. 修改構造函數接受明確參數
+2. 優先使用傳入參數，config 作為後備
+3. 更新呼叫點傳入配置值
+4. 測試中注入測試專用值
 
 ---
 

@@ -15,7 +15,7 @@ class RetryHandler:
             crawl_func: 爬取函數
             url: 目標 URL
             max_attempts: 最大重試次數，None 時使用 CRAWL_RETRIES 環境變數（預設 3）
-            retry_interval: 重試間隔秒數，None 時使用 CRAWL_WAIT_TIME 環境變數（預設 2 秒）
+            retry_interval: 重試間隔秒數，None 時使用 RETRY_INTERVAL 環境變數（預設 2 秒）
         """
         raise NotImplementedError("RetryHandler.retry_crawl() - To be implemented")
     

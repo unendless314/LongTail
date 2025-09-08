@@ -1,7 +1,7 @@
 """CSVReader - CSV 數據讀取"""
 
 from typing import Iterator
-from ..models import URLRecord
+from src.models import URLRecord
 
 
 class CSVReader:

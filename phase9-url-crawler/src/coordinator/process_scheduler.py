@@ -1,11 +1,11 @@
 """ProcessScheduler - 處理協調"""
 
 from typing import Optional, Dict
-from ..input.sqlite_reader import SQLiteReader
-from ..crawl.web_crawler import WebCrawler
-from ..llm.api_client import LLMClient
-from ..storage.raw_storage import RawStorage
-from ..storage.processed_storage import ProcessedStorage
+from src.input.sqlite_reader import SQLiteReader
+from src.crawl.web_crawler import WebCrawler
+from src.llm.api_client import LLMClient
+from src.storage.raw_storage import RawStorage
+from src.storage.processed_storage import ProcessedStorage
 
 
 class ProcessScheduler:

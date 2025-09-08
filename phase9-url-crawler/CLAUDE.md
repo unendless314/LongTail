@@ -21,8 +21,11 @@ python src/main.py --confidence high
 
 ### 測試
 ```bash
-# 運行所有測試 (TODO: 測試尚未實作)
-# python -m unittest discover tests/
+# 運行所有測試
+pytest -q
+
+# 運行覆蓋率測試
+pytest --cov=src --cov-report=term-missing -q
 ```
 
 ## 關鍵配置
@@ -30,7 +33,7 @@ python src/main.py --confidence high
 系統使用 `.env` 文件配置，複製 `.env.example` 並填入 API Key：
 ```bash
 # 基本配置
-PHASE8_DB_PATH=../phase8-smart-screening/data/index.db
+DB_PATH=data/index.db
 OUTPUT_RAW_DIR=data/output/raw
 OUTPUT_PROCESSED_DIR=data/output/processed
 
