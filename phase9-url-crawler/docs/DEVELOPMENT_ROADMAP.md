@@ -126,41 +126,128 @@
 
 ## Epic 4: Crawling & Retry
 
-**狀態**: ⏳ 待開始  
+**狀態**: ✅ 已完成  
 **優先級**: P0 - 核心功能  
-**依賴**: Epic 1 完成
+**依賴**: Epic 1 完成 ✅  
+**完成日期**: 2025-09-08
 
 ### 任務清單
 
-- [ ] **重試分類**  
-  - **DoD**: RetryHandler.should_retry() 符合 RetryPolicy (timeout/503 true; 404/403 false)
-  - **測試**: tests/crawl/test_retry_handler.py should_retry cases pass
+- [x] **重試分類**  
+  - **DoD**: RetryHandler.should_retry() 符合 RetryPolicy (timeout/503 true; 404/403 false) ✅
+  - **測試**: tests/crawl/test_retry_handler.py should_retry cases pass ✅
   
-- [ ] **重試協調和退避**  
-  - **DoD**: retry_crawl() 重試至最大次數; 遵循 retry_interval; sleep monkeypatched; 不可重試錯誤立即回傳/拋出
-  - **測試**: tests/crawl/test_retry_handler.py pass
+- [x] **重試協調和退避**  
+  - **DoD**: retry_crawl() 重試至最大次數; 指數退避+抖動; sleep monkeypatched; 不可重試錯誤立即回傳/拋出 ✅
+  - **測試**: tests/crawl/test_retry_handler.py pass (15 個測試) ✅
   
-- [ ] **WebCrawler 選項和錯誤映射**  
-  - **DoD**: 遵循 timeout/user_agent/javascript_enabled; 映射失敗到 ErrorType; 無真實網路 (monkeypatchable)
-  - **測試**: tests/crawl/test_web_crawler.py pass
+- [x] **WebCrawler 選項和錯誤映射**  
+  - **DoD**: 遵循 timeout/user_agent/javascript_enabled; 映射失敗到 ErrorType; JavaScript 降級機制; 無真實網路 (monkeypatchable) ✅
+  - **測試**: tests/crawl/test_web_crawler.py pass (23 個測試) ✅
+
+- [x] **安全參數傳遞機制**  
+  - **DoD**: 使用 inspect.signature() 檢查 arun 支援參數; TypeError 時安全回退到基本調用 ✅
+  - **測試**: 參數傳遞和回退機制測試覆蓋 ✅
+
+- [x] **JavaScript 降級優化**  
+  - **DoD**: JS 不支援緩存機制避免重複嘗試; reset_js_support_cache() 方法 ✅
+  - **測試**: JS 降級流程和錯誤檢測邏輯測試 ✅
+
+- [x] **整合測試和文檔**  
+  - **DoD**: 整合測試覆蓋 WebCrawler + RetryHandler 協作; requirements.txt 完整依賴 ✅
+  - **測試**: tests/crawl/test_integration_crawl_retry.py pass (9 個測試) ✅
+
+### 實現亮點
+
+- **指數退避 + 抖動**: 公式 `sleep = min(base * 2^(attempt-1), cap) + jitter(±10%)`
+- **JavaScript 智能降級**: 自動檢測 JS 相關錯誤並降級，緩存結果避免重複嘗試
+- **安全參數傳遞**: 動態檢查 crawl4ai API 簽名，支援不同版本兼容性
+- **事件循環保護**: 同步方法檢測運行中的事件循環，避免 asyncio.run() 衝突
+- **集中錯誤映射**: HTTP 狀態碼和異常統一映射到 ErrorType，支援 429 限流
+- **異步爬取支持**: AsyncWebCrawler + 內容驗證 + 長度限制檢查
+- **完整測試覆蓋**: 47 個單元/整合測試，涵蓋重試、降級、參數傳遞等所有場景
+- **依賴注入模式**: 構造函數參數優先序：明確參數 > config > 預設值
 
 ---
 
 ## Epic 5: LLM Processing
 
-**狀態**: ⏳ 待開始  
+**狀態**: ✅ 已完成  
 **優先級**: P0 - 核心功能  
-**依賴**: Epic 1 完成
+**依賴**: Epic 1 完成 ✅  
+**完成日期**: 2025-01-08
 
 ### 任務清單
 
-- [ ] **確定性 token 計算**  
-  - **DoD**: LLMClient.get_token_usage() 遵循簡化、文檔化規則; 處理空和邊界情況
-  - **測試**: tests/llm/test_api_client.py token tests pass
+- [x] **A1: LLMClient 構造函數和依賴注入**
+  - **DoD**: 支援 provider/model/temperature/max_completion_tokens/api_key/config/transport 參數，優先序：明確參數 > Config > 預設值 ✅
+  - **測試**: tests/llm/test_api_client.py constructor tests pass ✅
+
+- [x] **A2: 提供商工廠模式和統一 _call_impl 介面**
+  - **DoD**: 統一 `_call_impl(messages, max_tokens, temperature) -> str` 介面，支援 OpenAI/Anthropic 雙適配器 ✅ 
+  - **測試**: tests/llm/test_api_client.py factory tests pass ✅
+
+- [x] **A3: 配置驗證和 LLM 特定錯誤映射**
+  - **DoD**: 使用 CONFIG_ERROR/VALIDATION_ERROR/API_INVALID_REQUEST/API_RATE_LIMIT/API_ERROR/NETWORK_ERROR 映射 ✅
+  - **測試**: tests/llm/test_api_client.py error mapping tests pass ✅
+
+- [x] **B1: 確定性 token 計算和 helper 方法**  
+  - **DoD**: 中文字元 1.5、英文單詞 1、標點符號 0.25 tokens，最小值 1；helper 方法 _count_chinese_chars/_count_english_words/_count_punctuation ✅
+  - **測試**: tests/llm/test_api_client.py token calculation tests pass (23/23) ✅
+
+- [x] **B2: 邊界情況處理**
+  - **DoD**: 空字串、混合內容、長文本、純標點符號場景處理 ✅
+  - **測試**: tests/llm/test_api_client.py edge case tests pass ✅
   
-- [ ] **API 介面與 stub**  
-  - **DoD**: call_API() 接受注入的 transport/stub; 回傳 LLMResult(status='success'|'failed', error); 映射錯誤到 ErrorType; 無外部呼叫
-  - **測試**: tests/llm/test_api_client.py pass
+- [x] **C1: 統一 API 介面與 transport stub 依賴注入**  
+  - **DoD**: call_API() 接受注入的 transport stub；回傳 LLMResult(status='success'|'failed', error)；無真實外部呼叫 ✅
+  - **測試**: tests/llm/test_api_client.py transport stub tests pass ✅
+
+- [x] **C2: OpenAI 適配器實現**
+  - **DoD**: 延遲匯入、參數映射、回應解析、安全性防護（choices 檢查）✅
+  - **測試**: tests/llm/test_api_client.py openai adapter mocking pass ✅
+
+- [x] **C3: Anthropic 適配器實現** 
+  - **DoD**: system prompt 分離、統一回應格式、安全性防護（content 檢查）✅
+  - **測試**: tests/llm/test_api_client.py anthropic adapter logic pass ✅
+
+- [x] **C4: 429 輕量重試機制**
+  - **DoD**: 指數退避（1s/2s/4s）+ 10% 抖動，最多 3 次重試，僅限 API_RATE_LIMIT ✅
+  - **測試**: tests/llm/test_api_client.py retry mechanism tests pass ✅
+
+- [x] **D1: Transport Stub 實現**
+  - **DoD**: 可注入 Callable[[str, str], str] 用於測試隔離 ✅
+  - **測試**: tests/llm/test_api_client.py transport stub tests pass ✅
+
+- [x] **D2: 完整測試覆蓋**
+  - **DoD**: 23 個單元測試，覆蓋 DI/token/適配器/錯誤/重試流程，無真實 API 調用 ✅
+  - **測試**: `pytest tests/llm/test_api_client.py` 全部通過 (23/23) ✅
+
+- [x] **E1: Config 系統整合**
+  - **DoD**: 參數驗證（temperature 0-2, max_tokens > 0），內容長度限制檢查 ✅
+  - **測試**: tests/llm/test_api_client.py config validation tests pass ✅
+
+- [x] **E2: 文檔更新**
+  - **DoD**: IMPLEMENTATION_REFERENCE.md 添加使用範例、依賴注入模式、錯誤處理指南 ✅
+  - **完成**: docs/IMPLEMENTATION_REFERENCE.md 已更新完整 API 文檔和範例 ✅
+
+### 實現亮點
+
+- **雙提供商支援**: OpenAI (GPT系列) + Anthropic (Claude系列) 統一介面
+- **依賴注入架構**: 參數優先序、transport stub 測試隔離、Config 實例注入
+- **429 智能重試**: 指數退避 + 抖動，避免雷群效應
+- **確定性 token 計算**: 可重現的簡化規則，便於測試和成本估算
+- **安全性防護**: API 回應結構驗證，防止空回應崩潰
+- **完整測試覆蓋**: 23 個單元測試，0 真實 API 調用，快速可靠
+- **類型安全**: Callable[[str, str], str] 類型註解，明確 transport 契約
+
+### Code Review 通過
+
+所有專業建議已實施：
+- ✅ 測試實現 (高價值)
+- ✅ 適配器結果安全性防護  
+- ✅ Transport typing 澄清
+- ✅ 重試退避數學修正
 
 ---
 
@@ -237,16 +324,18 @@ Epic 7: Observability (Backlog)
 - **總 Epic 數**: 7 個
 - **P0 核心功能**: 6 個
 - **P2 增強功能**: 1 個
-- **已完成**: 3 個 (Foundation & Config, SQLiteReader, Storage)
+- **已完成**: 5 個 (Foundation & Config, SQLiteReader, Storage, Crawling & Retry, LLM Processing)
 - **進行中**: 0 個
-- **待開始**: 3 個
+- **待開始**: 1 個
 - **Backlog**: 1 個
 
 ### 進度里程碑
 - ✅ **Epic 1 完成** - 系統基礎設施和配置管理
-- ✅ **Epic 2 完成** - 數據輸入層 SQLiteReader
+- ✅ **Epic 2 完成** - 數據輸入層 SQLiteReader  
 - ✅ **Epic 3 完成** - 存儲層 Raw & Processed Storage
-- 🔄 **下階段重點**: Epic 4 (Crawling & Retry) 或 Epic 5 (LLM Processing)
+- ✅ **Epic 4 完成** - 爬取和重試處理機制
+- ✅ **Epic 5 完成** - LLM Processing 雙提供商支援和智能重試
+- 🔄 **下階段重點**: Epic 6 (Orchestration & CLI) - 系統整合和命令行介面
 
 ---
 
@@ -260,6 +349,10 @@ Epic 7: Observability (Backlog)
 | 2025-09-08 | Epic 2 | 進行中 → 已完成 | 完成 SQLiteReader + 22個單元測試 + 文檔更新 |
 | 2025-09-08 | Epic 3 | 待開始 → 進行中 | 開始 Storage 層開發 |
 | 2025-09-08 | Epic 3 | 進行中 → 已完成 | 完成 RawStorage + ProcessedStorage + 39個單元測試 + 錯誤處理 |
+| 2025-09-08 | Epic 4 | 待開始 → 進行中 | 開始 Crawling & Retry 開發 |
+| 2025-09-08 | Epic 4 | 進行中 → 已完成 | 完成 WebCrawler + RetryHandler + 47個測試 + Code Review 通過 |
+| 2025-01-08 | Epic 5 | 待開始 → 進行中 | 開始 LLM Processing 開發 |
+| 2025-01-08 | Epic 5 | 進行中 → 已完成 | 完成 LLMClient 雙提供商 + 23個單元測試 + Code Review 通過 |
 
 ---
 

@@ -17,6 +17,7 @@ class ErrorType(Enum):
     TIMEOUT_ERROR = "timeout_error" 
     HTTP_404_ERROR = "http_404_error"
     HTTP_403_ERROR = "http_403_error"
+    HTTP_429_ERROR = "http_429_error"  # Rate limiting
     HTTP_503_ERROR = "http_503_error"
     
     # Content and parsing errors
@@ -65,6 +66,7 @@ class RetryPolicy:
     RETRYABLE_ERRORS = {
         ErrorType.NETWORK_ERROR,
         ErrorType.TIMEOUT_ERROR,
+        ErrorType.HTTP_429_ERROR,
         ErrorType.HTTP_503_ERROR,
         ErrorType.API_RATE_LIMIT,
     }
@@ -220,3 +222,98 @@ class FileNameUtils:
             return ErrorType.DISK_FULL_ERROR
         else:
             return ErrorType.STORAGE_ERROR
+
+
+def map_http_status_to_error_type(status: int) -> ErrorType:
+    """
+    Map HTTP status codes to appropriate ErrorType for centralized error handling.
+    
+    Args:
+        status: HTTP status code (e.g., 404, 403, 503, 429)
+        
+    Returns:
+        Corresponding ErrorType for the status code
+        
+    Examples:
+        >>> map_http_status_to_error_type(404)
+        ErrorType.HTTP_404_ERROR
+        >>> map_http_status_to_error_type(503)  
+        ErrorType.HTTP_503_ERROR
+    """
+    status_mapping = {
+        403: ErrorType.HTTP_403_ERROR,
+        404: ErrorType.HTTP_404_ERROR,
+        429: ErrorType.HTTP_429_ERROR,
+        503: ErrorType.HTTP_503_ERROR,
+    }
+    
+    # Return specific mapping or default to generic network error
+    return status_mapping.get(status, ErrorType.NETWORK_ERROR)
+
+
+def map_exception_to_error_type(exc: Exception) -> ErrorType:
+    """
+    Map exceptions to appropriate ErrorType for centralized error classification.
+    
+    This function centralizes the logic for converting various exceptions (especially
+    from crawl4ai and network libraries) into our standardized ErrorType enum.
+    
+    Args:
+        exc: Exception instance to classify
+        
+    Returns:
+        Corresponding ErrorType for the exception
+        
+    Examples:
+        >>> import requests
+        >>> map_exception_to_error_type(requests.exceptions.Timeout())
+        ErrorType.TIMEOUT_ERROR
+        >>> map_exception_to_error_type(requests.exceptions.ConnectionError())
+        ErrorType.NETWORK_ERROR
+    """
+    # Import errors (missing dependencies) - check first before string analysis
+    if isinstance(exc, ImportError):
+        return ErrorType.NETWORK_ERROR  # Import errors in crawling context treated as network issues
+    
+    # Specific OSError subclasses that should not be treated as file system errors
+    if isinstance(exc, TimeoutError):
+        return ErrorType.TIMEOUT_ERROR
+    if isinstance(exc, ConnectionError):
+        return ErrorType.NETWORK_ERROR
+    
+    # File system errors - check early before message parsing (after specific network errors)
+    if isinstance(exc, OSError):
+        return FileNameUtils.map_os_error_to_error_type(exc)
+    
+    # Convert exception type name to string for classification
+    exc_type_name = exc.__class__.__name__.lower()
+    
+    # Timeout-related exceptions
+    if 'timeout' in exc_type_name:
+        return ErrorType.TIMEOUT_ERROR
+    
+    # Connection/network-related exceptions
+    if any(keyword in exc_type_name for keyword in ['connection', 'network', 'socket']):
+        return ErrorType.NETWORK_ERROR
+    
+    # HTTP-related exceptions - check if status code is available
+    if hasattr(exc, 'response') and hasattr(exc.response, 'status_code'):
+        return map_http_status_to_error_type(exc.response.status_code)
+    
+    # Check exception message for HTTP status codes
+    exc_message = str(exc).lower()
+    if '404' in exc_message or 'not found' in exc_message:
+        return ErrorType.HTTP_404_ERROR
+    elif '403' in exc_message or 'forbidden' in exc_message:
+        return ErrorType.HTTP_403_ERROR
+    elif '429' in exc_message or 'rate limit' in exc_message or 'too many requests' in exc_message:
+        return ErrorType.HTTP_429_ERROR
+    elif '503' in exc_message or 'service unavailable' in exc_message:
+        return ErrorType.HTTP_503_ERROR
+    
+    # Content/parsing related
+    if any(keyword in exc_type_name for keyword in ['parse', 'decode', 'json', 'xml']):
+        return ErrorType.PARSE_ERROR
+    
+    # Default fallback for crawling context - unknown exceptions are likely network-related
+    return ErrorType.NETWORK_ERROR

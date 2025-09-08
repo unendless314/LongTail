@@ -1,5 +1,10 @@
 import pytest
 from datetime import datetime
+import sys
+from pathlib import Path
+
+# 確保測試可以導入 src 模塊
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 try:
     # allow importing models for typed fixtures without executing app logic

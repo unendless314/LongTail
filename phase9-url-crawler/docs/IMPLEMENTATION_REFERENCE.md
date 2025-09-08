@@ -287,6 +287,89 @@ class LLMClient:
         """
 ```
 
+**使用範例**:
+
+```python
+# 1. 預設配置使用
+from src.llm.api_client import LLMClient
+
+# 使用 .env 中的環境變數
+client = LLMClient()
+result = client.call_API(
+    content="Analyze this blockchain project...",
+    prompt="You are a crypto analyst. Extract key information."
+)
+
+if result.status == "success":
+    print(result.processed_content)
+else:
+    print(f"Error: {result.error}")
+
+# 2. 明確參數配置
+client = LLMClient(
+    provider="anthropic",
+    model="claude-3-sonnet-20240229",
+    temperature=0.3,
+    max_completion_tokens=2000,
+    api_key="your-anthropic-key"
+)
+
+# 3. 依賴注入用於測試
+from src.config import Config
+
+def mock_transport(content, prompt):
+    return f"Mock response for: {content[:50]}..."
+
+test_config = Config({
+    'LLM_PROVIDER': 'openai',
+    'OPENAI_API_KEY': 'test-key',
+    'MAX_CONTENT_LENGTH': '100000'
+})
+
+client = LLMClient(config=test_config, transport=mock_transport)
+result = client.call_API("test content", "test prompt")
+# result.status == "success", 不調用真實 API
+
+# 4. Token 計算
+usage = client.get_token_usage(
+    prompt="You are a helpful assistant.",
+    completion="I'll help you analyze this content."
+)
+print(f"Total tokens: {usage['total_tokens']}")
+# Output: Total tokens: 12 (基於確定性規則)
+
+# 5. 錯誤處理示例
+try:
+    client = LLMClient(
+        provider="openai",
+        temperature=3.0  # 無效參數
+    )
+except Exception as e:
+    if hasattr(e, 'error_type'):
+        print(f"Config error: {e.error_type}")  # VALIDATION_ERROR
+```
+
+**依賴注入模式**:
+
+```python
+# 生產環境 - 從 Config 實例讀取配置後傳入
+config = Config()
+client = LLMClient(
+    provider=config.LLM_PROVIDER,
+    model=config.LLM_MODEL,
+    api_key=config.get_api_key(config.LLM_PROVIDER),
+    config=config
+)
+
+# 測試環境 - 直接傳入測試值或 stub 實例
+test_client = LLMClient(
+    provider="openai",
+    model="gpt-3.5-turbo", 
+    api_key="test-key",
+    transport=lambda content, prompt: "mocked response"
+)
+```
+
 ### llm.prompt_loader
 
 #### PromptLoader *(MVP 不測試)*
