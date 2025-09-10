@@ -179,15 +179,31 @@ class TestMainFunction:
     def test_main_normal_mode_validation(self, tmp_path):
         """Test main function validates DB existence in normal mode"""
         with patch('src.main.Config') as mock_config_class, \
+             patch('src.main.build_components') as mock_build_components, \
+             patch('src.main.ProcessScheduler') as mock_scheduler_class, \
              patch('sys.argv', ['main.py']):  # No --dry-run flag
             
             mock_config = MagicMock()
             mock_config.setup_logging.return_value = logging.getLogger('test')
             mock_config.DEFAULT_CONFIDENCE_FILTER = ['high']
+            mock_config.DEFAULT_RESULT_FILTER = ['relevant']  
+            mock_config.DEFAULT_PROJECT = 'test'
             mock_config_class.return_value = mock_config
+            
+            # Mock components and scheduler
+            mock_components = {'sqlite_reader': MagicMock(), 'web_crawler': MagicMock()}
+            mock_build_components.return_value = mock_components
+            mock_scheduler = MagicMock()
+            mock_scheduler.process_batch.return_value = {'success_count': 1}
+            mock_scheduler_class.return_value = mock_scheduler
             
             # Run main function
             main()
             
             # Verify config validation was called with dry_run=False
             mock_config.validate_required_config.assert_called_once_with(dry_run=False)
+            
+            # Verify components were built and scheduler was used
+            mock_build_components.assert_called_once_with(mock_config)
+            mock_scheduler_class.assert_called_once()
+            mock_scheduler.process_batch.assert_called_once()

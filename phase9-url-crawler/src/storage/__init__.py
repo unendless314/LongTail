@@ -12,12 +12,25 @@ Storage layer for Phase 9 URL Crawler
 from .raw_storage import RawStorage
 from .processed_storage import ProcessedStorage
 
+# Epic 7 Observability Storage Components
+from .event_storage import EventStorage
+from .progress_storage import ProgressStorage
+from .analytics_storage import AnalyticsStorage
+
 # 匯出異常類供使用者使用
 from ..errors import FileSystemError, ErrorType
 
 __all__ = [
+    # Core storage components
     'RawStorage',
-    'ProcessedStorage', 
+    'ProcessedStorage',
+    
+    # Epic 7 observability storage
+    'EventStorage', 
+    'ProgressStorage',
+    'AnalyticsStorage',
+    
+    # Error handling
     'FileSystemError',
     'ErrorType',
 ]

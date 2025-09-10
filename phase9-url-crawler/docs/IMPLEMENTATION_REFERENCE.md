@@ -372,7 +372,7 @@ test_client = LLMClient(
 
 ### llm.prompt_loader
 
-#### PromptLoader *(MVP 不測試)*
+#### PromptLoader
 
 ```python
 class PromptLoader:
@@ -464,7 +464,7 @@ class ProcessedStorage:
 
 ### storage.event_storage
 
-#### EventStorage *(MVP 不測試)*
+#### EventStorage
 
 ```python
 class EventStorage:
@@ -488,7 +488,7 @@ class EventStorage:
 
 ### storage.progress_storage
 
-#### ProgressStorage *(MVP 不測試)*
+#### ProgressStorage
 
 ```python
 class ProgressStorage:
@@ -522,7 +522,7 @@ class ProgressStorage:
 
 ### storage.analytics_storage
 
-#### AnalyticsStorage *(MVP 不測試)*
+#### AnalyticsStorage
 
 ```python
 class AnalyticsStorage:
@@ -558,22 +558,153 @@ class ProcessScheduler:
                  web_crawler: WebCrawler,
                  llm_client: LLMClient,
                  raw_storage: RawStorage,
-                 processed_storage: ProcessedStorage):
-        """初始化處理協調器"""
+                 processed_storage: ProcessedStorage,
+                 project: Optional[str] = 'general'):
+        """
+        初始化處理協調器
+        
+        Args:
+            sqlite_reader: 數據庫讀取器
+            web_crawler: 網頁爬取器
+            llm_client: LLM API 客戶端
+            raw_storage: 原始內容存儲
+            processed_storage: 處理結果存儲
+            project: 項目名稱，用於檔案命名（預設 'general'）
+        """
     
-    def get_next_article(self) -> Optional[Dict]:
-        """獲取下一個待處理的文章"""
+    def process_batch(self, 
+                     confidence_filter: Optional[List[str]] = None,
+                     result_filter: Optional[List[str]] = None,
+                     limit: Optional[int] = None) -> Dict[str, Any]:
+        """
+        批量處理主流程
+        
+        Args:
+            confidence_filter: 信心度篩選條件
+            result_filter: 結果篩選條件  
+            limit: 限制處理數量
+            
+        Returns:
+            處理統計結果字典
+        """
+    
+    def get_next_article(self) -> Optional[URLRecord]:
+        """
+        獲取下一個待處理的文章
+        
+        Returns:
+            下一個 URLRecord 或 None（無更多文章）
+        """
     
     def mark_completed(self, article_id: int, success: bool) -> None:
-        """標記文章處理完成"""
+        """
+        標記文章處理完成
         
-    def mark_failed(self, article_id: int, error: str):
-        """標記文章處理失敗"""
+        Args:
+            article_id: 文章 ID
+            success: 處理是否成功
+        """
+        
+    def mark_failed(self, article_id: int, error: str) -> None:
+        """
+        標記文章處理失敗
+        
+        Args:
+            article_id: 文章 ID
+            error: 錯誤訊息
+        """
+    
+    def get_stats(self) -> Dict[str, Any]:
+        """
+        獲取處理統計
+        
+        Returns:
+            包含統計數據的字典
+        """
+```
+
+**使用範例**:
+
+```python
+# 1. 依賴注入模式使用
+from src.config import Config
+from src.coordinator.process_scheduler import ProcessScheduler
+
+config = Config()
+
+# 建構所有組件
+components = {
+    'sqlite_reader': SQLiteReader(db_path=config.DB_PATH, config=config),
+    'web_crawler': WebCrawler(
+        timeout=config.CRAWL_TIMEOUT,
+        user_agent=config.CRAWL_USER_AGENT,
+        javascript_enabled=config.CRAWL_JAVASCRIPT
+    ),
+    'llm_client': LLMClient(
+        provider=config.LLM_PROVIDER,
+        model=config.LLM_MODEL,
+        api_key=config.get_api_key(config.LLM_PROVIDER)
+    ),
+    'raw_storage': RawStorage(output_dir=config.OUTPUT_RAW_DIR),
+    'processed_storage': ProcessedStorage(output_dir=config.OUTPUT_PROCESSED_DIR)
+}
+
+# 初始化 ProcessScheduler
+scheduler = ProcessScheduler(**components, project=config.DEFAULT_PROJECT)
+
+# 2. 批量處理
+stats = scheduler.process_batch(
+    confidence_filter=['high', 'medium'],
+    result_filter=['relevant'],
+    limit=10
+)
+
+print(f"處理完成: {stats}")
+# Output: {'total_articles': 10, 'processed_count': 10, 'success_count': 8, 'failed_count': 2, 'remaining_count': 0}
+
+# 3. 測試環境中使用 Mock
+from unittest.mock import MagicMock
+
+mock_components = {
+    'sqlite_reader': MagicMock(),
+    'web_crawler': MagicMock(), 
+    'llm_client': MagicMock(),
+    'raw_storage': MagicMock(),
+    'processed_storage': MagicMock()
+}
+
+# 設定 mock 行為
+mock_components['sqlite_reader'].query.return_value = [sample_article]
+mock_components['web_crawler'].crawl.return_value = MagicMock(status='success', markdown='content')
+mock_components['llm_client'].call_API.return_value = MagicMock(status='success', processed_content='processed')
+
+test_scheduler = ProcessScheduler(**mock_components, project='test')
+test_stats = test_scheduler.process_batch(confidence_filter=['high'])
+
+# 驗證呼叫順序
+mock_components['sqlite_reader'].query.assert_called_once()
+mock_components['web_crawler'].crawl.assert_called_once()
+```
+
+**錯誤隔離設計**:
+
+ProcessScheduler 採用錯誤隔離機制，確保單個 URL 處理失敗不影響整體流程：
+
+```python
+# 錯誤隔離流程示例
+def _process_single_article(self, article: URLRecord) -> bool:
+    try:
+        # 1. 爬取 → 2. LLM 處理 → 3. 存儲
+        # 任何步驟失敗都會被捕獲並記錄
+        return True
+    except Exception as e:
+        self.logger.error(f"Single article processing failed for {article.id}: {e}")
+        return False  # 失敗不拋出異常，繼續處理下一個
 ```
 
 ### analytics.progress_tracker
 
-#### ProgressReporter *(MVP 不測試)*
+#### ProgressReporter **
 
 ```python
 class ProgressReporter:
@@ -757,11 +888,13 @@ EVENT_TYPES = {
 - input.csv_reader *(MVP 不測試)*
 - llm.prompt_loader *(MVP 不測試)*
 - llm.response_parsers *(MVP 不測試)*
-- storage.event_storage *(MVP 不測試)*
-- storage.progress_storage *(MVP 不測試)*
-- storage.analytics_storage *(MVP 不測試)*
-- analytics.progress_reporter *(MVP 不測試)*
 - models.py dataclass 驗證 *(MVP 不測試)*
+
+**Epic 7 觀察性模組 (已完成並有完整測試)**：
+- storage.event_storage ✅ - JSONL 事件日誌系統
+- storage.progress_storage ✅ - SQLite 進度追蹤和統計
+- storage.analytics_storage ✅ - JSON 分析報告生成
+- analytics.progress_reporter ✅ - 進度展示和最終報告
 
 ### 覆蓋率與品質門檻
 - 行覆蓋率目標：≥ 80%；關鍵模組（`crawl/`、`storage/`、`coordinator/`）優先補齊。

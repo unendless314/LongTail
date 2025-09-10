@@ -240,7 +240,7 @@ class LLMClient:
                 model=self.model,
                 messages=messages,
                 temperature=temperature,
-                max_tokens=max_tokens
+                max_completion_tokens=max_tokens
             )
             
             # 安全性防護：檢查 choices 列表和內容

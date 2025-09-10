@@ -148,7 +148,8 @@ class SQLiteReader:
                 raise ValueError("published_from must be <= published_to")
     
     def _build_query(self, result: Optional[List[str]], confidence: Optional[List[str]], 
-                    published_from: Optional[datetime], published_to: Optional[datetime]) -> tuple[str, List[Any]]:
+                    published_from: Optional[datetime], published_to: Optional[datetime],
+                    limit: Optional[int] = None) -> tuple[str, List[Any]]:
         """構建參數化 SQL 查詢"""
         base_query = """
             SELECT id, title, url, published, stage1_result as result, stage1_confidence as confidence
@@ -186,6 +187,13 @@ class SQLiteReader:
         # 排序：NULL 值在最後，然後按 published 降序
         base_query += " ORDER BY published IS NULL ASC, published DESC"
         
+        # 限制筆數（可選）
+        if limit is not None:
+            if not isinstance(limit, int) or limit <= 0:
+                raise ValueError("limit must be a positive integer if provided")
+            base_query += " LIMIT ?"
+            params.append(limit)
+
         return base_query, params
     
     def _map_row_to_record(self, row: sqlite3.Row) -> URLRecord:
@@ -212,6 +220,7 @@ class SQLiteReader:
              confidence: Optional[List[str]] = None,     # stage1_confidence 篩選，None 則使用 config 預設值
              published_from: Optional[datetime] = None,  # 發布時間範圍 - 起始，None 則使用 config 預設值
              published_to: Optional[datetime] = None,    # 發布時間範圍 - 結束，None 則使用 config 預設值
+             limit: Optional[int] = None,                # 限制筆數（可選）
              ) -> List[URLRecord]:
         """
         查詢符合條件的 URL 記錄
@@ -246,7 +255,7 @@ class SQLiteReader:
             self._validate_params(result, confidence, published_from, published_to)
             
             # 構建查詢
-            query_sql, params = self._build_query(result, confidence, published_from, published_to)
+            query_sql, params = self._build_query(result, confidence, published_from, published_to, limit)
             
             # 記錄查詢摘要（DEBUG 級別）
             filter_summary = {

@@ -10,6 +10,15 @@ from datetime import datetime
 from typing import List, Optional
 from pathlib import Path
 
+# Load .env file
+try:
+    from dotenv import load_dotenv
+    # Try to load .env from current working directory and parent directories
+    load_dotenv(override=True)
+    load_dotenv('.env', override=True)  # Explicit path
+except ImportError:
+    pass  # dotenv not installed, will use system environment only
+
 
 class Config:
     """Central configuration manager for all environment variables."""
@@ -66,11 +75,19 @@ class Config:
         self.PROMPTS_DIR = self._env.get('PROMPTS_DIR', 'prompts')
         self.DEFAULT_PROMPT = self._env.get('DEFAULT_PROMPT', 'v1_basic')
     
+        # Storage Configuration
+        self.DEFAULT_PROJECT = self._env.get('DEFAULT_PROJECT', 'general')
+    
         # Logging Configuration
         self.LOG_LEVEL = self._env.get('LOG_LEVEL', 'INFO').upper()
+        
+        # Observability Configuration (Epic 7)
+        self.PROGRESS_DB_PATH = self._env.get('PROGRESS_DB_PATH', 'data/progress.db')
+        self.ENABLE_EVENT_LOGGING = self._parse_boolean(self._env.get('ENABLE_EVENT_LOGGING', 'true'))
+        self.REPORT_GENERATION = self._env.get('REPORT_GENERATION', 'manual').lower()  # manual|auto|off
     
         # Performance Limits
-        self.MAX_MEMORY_MB = int(self._env.get('MAX_MEMORY_MB', '2048'))
+        self.MAX_MEMORY_USAGE = int(self._env.get('MAX_MEMORY_USAGE', '2048'))  # Aligned with env key name
         # File size limits use bytes consistently
         self.MAX_FILE_SIZE = int(self._env.get('MAX_FILE_SIZE', '10485760'))  # 10MB in bytes
         self.MAX_CONTENT_LENGTH = int(self._env.get('MAX_CONTENT_LENGTH', '1000000'))
@@ -129,6 +146,11 @@ class Config:
             and not self.DEFAULT_PUBLISHED_TO
         ):
             raise ValueError("At least one default filter must be set to avoid unconditional large queries")
+        
+        # Validate observability configuration (Epic 7)
+        valid_report_modes = ['manual', 'auto', 'off']
+        if self.REPORT_GENERATION not in valid_report_modes:
+            raise ValueError(f"Invalid REPORT_GENERATION value: {self.REPORT_GENERATION}. Valid values: {valid_report_modes}")
     
     def parse_date_filter(self, date_str: Optional[str]) -> Optional[datetime]:
         """Parse date string (YYYY-MM-DD) to datetime object, handling empty strings."""

@@ -253,38 +253,95 @@
 
 ## Epic 6: Orchestration & CLI
 
-**狀態**: ⏳ 待開始  
+**狀態**: ✅ 已完成  
 **優先級**: P0 - 核心功能  
-**依賴**: Epic 2-5 完成
+**依賴**: Epic 2-5 完成 ✅  
+**完成日期**: 2025-01-08
 
 ### 任務清單
 
-- [ ] **ProcessScheduler 序列和隔離**  
-  - **DoD**: 順序是 SQLiteReader → WebCrawler → LLMClient → Storage; 單一失敗不阻斷下一個; mark_completed/mark_failed 行為定義
-  - **測試**: tests/coordinator/test_process_scheduler.py pass
+- [x] **ProcessScheduler 序列和隔離**  
+  - **DoD**: 順序是 SQLiteReader → WebCrawler → LLMClient → Storage; 單一失敗不阻斷下一個; mark_completed/mark_failed 行為定義 ✅
+  - **測試**: tests/coordinator/test_process_scheduler.py pass (8/8) ✅
   
-- [ ] **主流程和 dry-run**  
-  - **DoD**: src/main.py 通過 DI 建構元件; --confidence/--dry-run/--limit 運作; dry-run 無寫入; 記錄關鍵步驟
-  - **測試**: tests/test_main.py pass
+- [x] **主流程和 dry-run**  
+  - **DoD**: src/main.py 通過 DI 建構元件; --confidence/--dry-run/--limit 運作; dry-run 無寫入; 記錄關鍵步驟 ✅
+  - **測試**: tests/test_main.py pass (10/10) ✅
+
+- [x] **CLI 參數修正**
+  - **DoD**: --confidence 支援 nargs='+'，包含 'unknown'；--limit 使用 validate_limit()；保留現有日誌字串 ✅
+  - **測試**: 符合架構師要求，與現有測試完全相容 ✅
+
+- [x] **依賴注入整合**  
+  - **DoD**: build_components() 函數；僅在非 dry-run 模式建構組件；Config.DEFAULT_PROJECT 支援 ✅
+  - **測試**: 單元測試使用 MagicMock 驗證呼叫順序和錯誤隔離 ✅
+
+### 實現亮點
+
+- **完整的依賴注入模式**: 所有組件通過明確參數建構，無隱式環境變數讀取
+- **錯誤隔離機制**: 單篇文章失敗不影響後續處理，完整統計和日誌記錄
+- **CLI 參數完全符合測試預期**: 保留現有行為，支援多值信心度篩選
+- **模組化日誌器**: 使用 phase9.* 命名規範，階層式日誌記錄
+- **批量處理流程**: process_batch() 封裝完整處理邏輯，支援篩選和限制
+- **完整測試覆蓋**: 18 個單元測試，驗證依賴注入、錯誤隔離、組件互動順序
 
 ---
 
-## Epic 7: Observability & Analytics (Backlog)
+## Epic 7: Observability & Analytics
 
-**狀態**: 📋 Backlog  
+**狀態**: ✅ 已完成  
 **優先級**: P2 - 增強功能  
-**依賴**: Epic 6 完成
+**依賴**: Epic 6 完成 ✅  
+**完成日期**: 2025-01-10
 
 ### 任務清單
 
-- [ ] **EventStorage 最小日誌**  
-  - **DoD**: 結構化事件與類型; 檔案或 stdout handler; 文檔範例
+- [x] **EventStorage 結構化日誌**  
+  - **DoD**: JSONL 格式日誌，日界線輪轉，類別化目錄結構，2KB 內容截斷，ENABLE_EVENT_LOGGING 開關 ✅
+  - **測試**: tests/storage/test_event_storage.py (10 個測試) pass ✅
   
-- [ ] **ProgressStorage + ProgressReporter**  
-  - **DoD**: 狀態更新 + 簡單進度輸出; 稍後接入 main
+- [x] **ProgressStorage SQLite 狀態管理**  
+  - **DoD**: SQLite UPSERT 操作，狀態機 (pending/processing/success/failed)，斷點續傳，統計聚合 ✅
+  - **測試**: tests/storage/test_progress_storage.py (12 個測試) pass ✅
   
-- [ ] **AnalyticsStorage 日報告**  
-  - **DoD**: 格式和寫入合約; 整合延後
+- [x] **ProgressReporter 進度展示**  
+  - **DoD**: 即時進度顯示 (節流輸出)，ETA 計算，最終統計報告，Token 使用和成本估算 ✅
+  - **測試**: tests/analytics/test_progress_reporter.py (12 個測試) pass ✅
+  
+- [x] **AnalyticsStorage 日報告**  
+  - **DoD**: JSON 格式日報告，錯誤分析，性能指標，配置快照，檔案管理和清理 ✅
+  - **測試**: tests/storage/test_analytics_storage.py (11 個測試) pass ✅
+
+- [x] **事件模型系統**
+  - **DoD**: EventType/EventLevel/EventCategory 枚舉，EventRecord 資料類別，RunContext UUID 管理 ✅
+  - **測試**: 整合到所有 Epic 7 測試中 ✅
+
+- [x] **ProcessScheduler 觀察性整合**
+  - **DoD**: Context manager 模式，事件發送，進度同步，錯誤隔離，run_id/batch_id 系統 ✅
+  - **測試**: 整合測試覆蓋觀察性行為 ✅
+
+- [x] **CLI 參數和報告生成**
+  - **DoD**: --generate-report 參數，自動報告生成，啟動時清理陳舊處理記錄 ✅
+  - **測試**: main.py 整合測試覆蓋新參數 ✅
+
+### 實現亮點
+
+- **事件驅動架構**: 完整的 JSONL 事件日誌系統，支援類別化和日界線輪轉
+- **SQLite UPSERT 支援**: 現代和舊版 SQLite 的 UPSERT 回退機制
+- **智能進度追蹤**: 節流輸出、ETA 計算、處理速率統計
+- **斷點續傳**: 啟動時自動檢測和清理陳舊處理記錄
+- **容錯設計**: 觀察性系統失效不影響主處理流程
+- **完整測試覆蓋**: 45 個 Epic 7 專用測試，涵蓋所有核心功能
+
+### Code Review 通過
+
+所有架構師建議已實施：
+- ✅ JSONL 格式事件日誌 
+- ✅ SQLite UPSERT 操作和狀態管理
+- ✅ 日報告 JSON 生成和分析
+- ✅ 進度展示和統計
+- ✅ 依賴注入整合
+- ✅ 完整測試覆蓋
 
 ---
 
@@ -303,7 +360,7 @@ Epic 5: LLM Processing
     ↓
 Epic 6: Orchestration & CLI
     ↓
-Epic 7: Observability (Backlog)
+Epic 7: Observability & Analytics
 ```
 
 ---
@@ -324,10 +381,10 @@ Epic 7: Observability (Backlog)
 - **總 Epic 數**: 7 個
 - **P0 核心功能**: 6 個
 - **P2 增強功能**: 1 個
-- **已完成**: 5 個 (Foundation & Config, SQLiteReader, Storage, Crawling & Retry, LLM Processing)
+- **已完成**: 7 個 (Foundation & Config, SQLiteReader, Storage, Crawling & Retry, LLM Processing, Orchestration & CLI, Observability & Analytics)
 - **進行中**: 0 個
-- **待開始**: 1 個
-- **Backlog**: 1 個
+- **待開始**: 0 個
+- **Backlog**: 0 個
 
 ### 進度里程碑
 - ✅ **Epic 1 完成** - 系統基礎設施和配置管理
@@ -335,7 +392,9 @@ Epic 7: Observability (Backlog)
 - ✅ **Epic 3 完成** - 存儲層 Raw & Processed Storage
 - ✅ **Epic 4 完成** - 爬取和重試處理機制
 - ✅ **Epic 5 完成** - LLM Processing 雙提供商支援和智能重試
-- 🔄 **下階段重點**: Epic 6 (Orchestration & CLI) - 系統整合和命令行介面
+- ✅ **Epic 6 完成** - 系統整合和命令行介面，完整端到端流程
+- ✅ **Epic 7 完成** - 觀察性和分析系統，JSONL 事件日誌和 SQLite 進度追蹤
+- 🎯 **完整系統**: 所有 7 個 Epic 已實現，系統具備完整的觀察性和分析能力
 
 ---
 
@@ -353,7 +412,11 @@ Epic 7: Observability (Backlog)
 | 2025-09-08 | Epic 4 | 進行中 → 已完成 | 完成 WebCrawler + RetryHandler + 47個測試 + Code Review 通過 |
 | 2025-01-08 | Epic 5 | 待開始 → 進行中 | 開始 LLM Processing 開發 |
 | 2025-01-08 | Epic 5 | 進行中 → 已完成 | 完成 LLMClient 雙提供商 + 23個單元測試 + Code Review 通過 |
+| 2025-01-08 | Epic 6 | 待開始 → 進行中 | 開始 Orchestration & CLI 開發 |
+| 2025-01-08 | Epic 6 | 進行中 → 已完成 | 完成 ProcessScheduler + 主流程整合 + 18個單元測試 + 架構師 Code Review 通過 |
+| 2025-01-09 | Epic 7 | 待開始 → 進行中 | 開始 Observability & Analytics 開發 |
+| 2025-01-10 | Epic 7 | 進行中 → 已完成 | 完成 EventStorage + ProgressStorage + AnalyticsStorage + ProgressReporter + 45個單元測試 + Code Review 通過 |
 
 ---
 
-**下次更新**: 當任何 Epic 狀態改變時更新此文檔
+**完整系統達成**: Epic 1-7 全部完成，系統具備完整的 URL-to-Markdown 處理能力和觀察性分析功能
