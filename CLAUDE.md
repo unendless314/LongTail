@@ -26,6 +26,7 @@
 - `/phase6-integration/` ⏸️ - 放棄，架構過於複雜
 - `/phase8-smart-screening/` 🔄 - 階段性放棄，保留 RSS 抓取和 AI 篩選功能
 - `/phase9-url-crawler/` ✅ - URL-to-Markdown 爬蟲工具已完成
+- `/phase10-crawl-optimizer/` ✅ - Crawl4AI 過濾參數測試工具
 
 ### 協作模式
 - **用戶：** 在各 phase 子目錄進行技術實作
@@ -62,10 +63,11 @@
 - 🔄 階段性放棄（保留有用功能）
 
 ### 當前狀態
-**Phase 9** - URL-to-Markdown 爬蟲工具已完成 ✅。成功實現：輸入 Phase 8 篩選的 410+ 相關 URL，輸出本地 Markdown 文件。單一功能專注，架構清潔。
+**Phase 9** - URL-to-Markdown 爬蟲：可將 URL 轉換為 markdown 文件
+**Phase 10** - Crawl4AI 參數測試器：對同一 URL 產生 raw 和 filtered 兩版本 markdown，透過手動比較找出最佳過濾參數
 
 ### 下一步規劃
-準備進入最終整合階段，或開始新的實驗 phase。
+待定。
 
 ### 長期願景
 **最終整合階段** - 當累積足夠的成功實驗後，設計全新的高複雜度系統。不調用舊 phase，而是將成功模式融入統一架構中，實現低技術債的複雜功能整合。

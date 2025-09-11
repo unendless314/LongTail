@@ -236,3 +236,44 @@ class SQLiteReader:
         except sqlite3.Error as e:
             self._logger.error(f"Random sampling failed: {e}")
             raise ValueError(f"Database query error: {e}")
+    
+    def query_by_id(self, article_id: int) -> List[URLRecord]:
+        """
+        依據文章 ID 查詢單一記錄 - Phase 10 新增功能
+        
+        Args:
+            article_id: 文章 ID
+            
+        Returns:
+            包含單一 URLRecord 的清單（如果找到），否則為空清單
+        """
+        if self._connection is None:
+            raise ValueError("Database not connected. Use within context manager.")
+        
+        try:
+            # 依 ID 查詢
+            query_sql = """
+                SELECT id, title, url, published, stage1_result as result, stage1_confidence as confidence
+                FROM articles_index
+                WHERE id = ?
+            """
+            
+            params = [article_id]
+            
+            self._logger.debug(f"Querying by ID: {article_id}")
+            
+            # 執行查詢
+            cursor = self._connection.cursor()
+            cursor.execute(query_sql, params)
+            rows = cursor.fetchall()
+            
+            # 映射結果
+            records = [self._map_row_to_record(row) for row in rows]
+            
+            self._logger.debug(f"Query by ID returned {len(records)} records")
+            
+            return records
+            
+        except sqlite3.Error as e:
+            self._logger.error(f"Query by ID failed: {e}")
+            raise ValueError(f"Database query error: {e}")

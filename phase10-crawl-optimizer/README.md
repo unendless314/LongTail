@@ -45,6 +45,9 @@ cp .env.example .env
 # 3. 基本測試（隨機 5 篇相關文章）
 python3 crawl_test.py --sample 5
 
+# 3.2 或者測試指定文章（精確調試）
+python3 crawl_test.py --id 123
+
 # 4. 對比結果
 ls results/raw/ results/filtered/
 diff results/raw/123_example.md results/filtered/123_example.md
@@ -84,8 +87,9 @@ FILTER_PARAMS = {
 
 | 參數 | 說明 | 預設值 | 範例 |
 |------|------|--------|------|
-| `--sample` | 抽樣文章數量 | 10 | `--sample 5` |
-| `--result` | 篩選文章類型 | relevant | `--result uncertain` |
+| `--sample` | 隨機抽樣文章數量 | 10 | `--sample 5` |
+| `--id` | 指定單一文章 ID | 無 | `--id 123` |
+| `--result` | 篩選文章類型（僅抽樣模式） | relevant | `--result uncertain` |
 
 ### 🎲 文章抽樣方法
 
@@ -95,12 +99,28 @@ FILTER_PARAMS = {
 python3 crawl_test.py --sample 10
 ```
 
+**指定文章 ID**：
+```bash
+# 測試特定文章（適合重現問題或精確調試）
+python3 crawl_test.py --id 123
+
+# 注意：--id 和 --sample 不能同時使用
+```
+
 **SQL 查詢邏輯**：
+
+抽樣模式：
 ```sql
 SELECT * FROM articles_index 
 WHERE stage1_result = 'relevant' 
 ORDER BY RANDOM() 
 LIMIT 10
+```
+
+ID 指定模式：
+```sql
+SELECT * FROM articles_index 
+WHERE id = 123
 ```
 
 ### 📊 測試場景組合
@@ -159,6 +179,26 @@ python3 crawl_test.py --sample 5  # 重新測試
 
 # 4. 重複直到滿意
 ```
+
+#### 5️⃣ 精確調試模式（NEW！）
+```bash
+# 發現某個特定文章有問題時，反覆測試該文章
+python3 crawl_test.py --id 123
+
+# 調整過濾參數
+vim filter_config.py
+
+# 重新測試同一篇文章
+python3 crawl_test.py --id 123
+
+# 重複調整直到該文章過濾效果滿意
+```
+
+**使用時機**：
+- 🎯 特定文章過濾效果不佳需要調試
+- 🔄 反覆測試同一內容確保參數穩定
+- 🐛 重現和修復特定問題
+- ⚡ 快速迭代不需要每次等待隨機抽樣
 
 ### 🔧 過濾參數調整指南
 
