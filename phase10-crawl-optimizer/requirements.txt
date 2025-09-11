@@ -7,6 +7,9 @@
 # Crawl4AI - 主要爬蟲框架
 crawl4ai>=0.7.0
 
+# CSS 選擇器支援 (crawl4ai 必需依賴，用於 target_elements 和 excluded_selector)
+cssselect>=1.2.0
+
 # 環境變數管理
 python-dotenv>=1.0.0
 
@@ -68,6 +71,11 @@ python-dotenv>=1.0.0
 # 故障排除
 # ============================================================================
 
+# 如果看到 "cssselect does not seem to be installed" 錯誤:
+# 1. 安裝缺失依賴: pip install cssselect>=1.2.0
+# 2. 或重新安裝所有依賴: pip install -r requirements.txt
+# 3. 確認安裝成功: python -c "import cssselect; print('cssselect OK')"
+
 # 如果 crawl4ai 安裝失敗:
 # 1. 確認 Python 版本 >= 3.8
 # 2. 更新 pip: pip install --upgrade pip
@@ -78,3 +86,9 @@ python-dotenv>=1.0.0
 # 1. 使用虛擬環境隔離依賴
 # 2. 檢查 Python 版本相容性
 # 3. 考慮使用 pip-tools 進行依賴管理
+
+# CSS 選擇器功能測試:
+# 如果 target_elements 和 excluded_selector 不起作用，檢查:
+# 1. cssselect 是否正確安裝
+# 2. crawl4ai 版本是否 >= 0.7.0
+# 3. 查看終端是否有 CSS selector 相關錯誤訊息

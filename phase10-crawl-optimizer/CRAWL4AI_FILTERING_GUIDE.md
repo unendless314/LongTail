@@ -58,20 +58,35 @@
 - **日常 RAG 任務**：直接從「**平衡型模板**」開始。
 - **兩階段處理**：先用「**保守型模板**」抓取高保真原文，再用「**平衡型**」或「**激進型**」配置進行二次處理，以生成用於 RAG 或摘要的最終文本。
 
-### 模板 A: 保守型 (High-Fidelity)
+### 模板 A: 保守型 (High-Fidelity) ⭐ **防重複推薦**
 **用途**：最大程度保留原文，適用於需要高保真歸檔、或不確定過濾力度的初始測試。
+**重要**：此模板專門設計避免內容重複問題。
 
 ```python
-# CONSERVATIVE_FILTER
+# CONSERVATIVE_FILTER - 避免重複內容的安全配置
 {
-    'target_elements': ['main.article', 'article', '#main-content'],
-    'excluded_tags': ['script', 'style'],
-    'excluded_selector': '#ads, .sponsored, .cookie, .newsletter',
+    # 使用 target_elements 替代 css_selector（避免重複）
+    'target_elements': ['article', 'main'],
+    
+    # 基本清理，移除明確無用的標籤
+    'excluded_tags': ['script', 'style', 'nav', 'header', 'footer'],
+    
+    # 移除明確的廣告和干擾區域
+    'excluded_selector': '#ads, .sponsored, .cookie, .newsletter, .sidebar',
+    
+    # 較低的門檻，保留更多內容
     'word_count_threshold': 10,
+    
+    # 保守的鏈接處理
     'exclude_external_links': False,
     'exclude_external_images': False,
 }
 ```
+
+**⚠️ 重要提醒**：
+- **只使用 `target_elements`**，避免與 `css_selector` 混用
+- **簡化選擇器**：只選擇 `['article', 'main']` 避免重疊
+- **測試原則**：先用此保守配置確認無重複，再逐步調整
 
 ### 模板 B: 平衡型 (RAG-Optimized) ⭐ 推薦
 **用途**：為 RAG 優化，有效去除噪音，同時保留核心內容、格式和上下文，是**最常用**的配置。
@@ -203,6 +218,58 @@ if __name__ == "__main__":
 
 ### 附錄 A: 常見陷阱與解決方案
 
+#### ❌ **嚴重問題：內容重複（兩種類型）**
+
+**類型一：內容片段重複**
+- **現象**：同一句話或段落出現多次
+- **原因**：網站結構中摘要區塊和正文區塊重複相同內容
+- **範例**：CoinDesk 的 "What to know" 摘要 + 正文第一段
+- **識別方法**：句子級別的重複，通常是關鍵信息
+  ```html
+  <!-- 摘要區塊 -->
+  <div class="summary-box">Ondo Finance launched Wednesday...</div>
+  <!-- 正文區塊 -->  
+  <article>Ondo Finance launched Wednesday...</article>
+  ```
+
+**類型二：篇章完整重複**
+- **現象**：整篇文章被完整復製兩遍或多遍
+- **原因**：巢狀 HTML 結構中父子元素都被 `target_elements` 匹配
+- **範例**：`<main><article>內容</article></main>` - 兩者都在選擇器列表中
+- **識別方法**：檔案大小顯著增大，完整段落重複出現
+
+**類型三：推薦內容導致檔案變大**
+- **現象**：過濾後檔案比原始檔案更大
+- **原因**：成功移除頁首頁尾，但保留了推薦閱讀區塊
+- **範例**：Medium 的 "Read Next"、"More from Author" 區塊內容比被移除的噪音更多
+- **識別方法**：檔案末尾出現其他文章的標題、作者、摘要
+  ```html
+  <!-- Medium 推薦區塊特徵 -->
+  <div data-source="post_page---read_next_recirc">其他文章推薦...</div>
+  <div data-source="post_page---author_recirc">作者其他文章...</div>
+  ```
+
+**解決方案對比**：
+- **片段重複**：使用 `excluded_selector` 排除摘要區塊
+- **篇章重複**：精簡 `target_elements`，避免巢狀匹配  
+- **推薦內容變大**：添加平台特定的推薦區塊選擇器
+
+**錯誤配置示例**：
+```python
+# 危險：容易產生巢狀匹配
+'target_elements': ['main', 'article', 'section', '.content']
+```
+
+#### ⚠️ **選擇器衝突問題**
+- **問題**：`css_selector` 與 `target_elements` 衝突導致意外結果
+- **官方確認**：`css_selector` 在某些情況下會被忽略（GitHub Issue #1257）
+- **最佳實踐**：
+  - 優先使用 `target_elements`（更靈活）
+  - `css_selector` 僅用於簡單的單一區域選擇
+  - **永遠不要同時使用多個重疊的內容選擇策略**
+  - **保持動態載入功能**：通過強化 `excluded_selector` 而非減少等待時間來解決問題
+
+#### 🔧 **其他常見問題**
 - **問題：`excluded_*` 參數無效**
   - **解決**：確保 Crawl4AI 版本 ≥ 0.7.x。若無效，嘗試用更強的 `css_selector` 或 `target_elements` 來限定範圍。
 - **問題：重要內容（如標題、價格）被誤殺**

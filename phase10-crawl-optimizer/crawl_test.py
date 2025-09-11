@@ -22,6 +22,25 @@ from typing import List, Optional
 from dotenv import load_dotenv
 load_dotenv()
 
+# 配置常量 (從環境變數讀取，提供合理預設值)
+CRAWLER_HEADLESS = os.getenv('CRAWLER_HEADLESS', 'true').lower() == 'true'
+CRAWLER_VERBOSE = os.getenv('CRAWLER_VERBOSE', 'false').lower() == 'true'
+CRAWLER_TIMEOUT = int(os.getenv('CRAWLER_TIMEOUT', '30'))
+DEFAULT_SAMPLE_SIZE = int(os.getenv('DEFAULT_SAMPLE_SIZE', '10'))
+OUTPUT_RAW_DIR = os.getenv('OUTPUT_RAW_DIR', 'results/raw')
+OUTPUT_FILTERED_DIR = os.getenv('OUTPUT_FILTERED_DIR', 'results/filtered')
+FILENAME_MAX_LENGTH = int(os.getenv('FILENAME_MAX_LENGTH', '50'))
+TITLE_DISPLAY_LENGTH = int(os.getenv('TITLE_DISPLAY_LENGTH', '50'))
+TITLE_DETAIL_LENGTH = int(os.getenv('TITLE_DETAIL_LENGTH', '70'))
+ERROR_MESSAGE_LENGTH = int(os.getenv('ERROR_MESSAGE_LENGTH', '100'))
+LOG_LEVEL = os.getenv('LOG_LEVEL', 'INFO')
+
+# 動態內容處理配置
+DELAY_BEFORE_RETURN_HTML = float(os.getenv('DELAY_BEFORE_RETURN_HTML', '2.0'))
+PAGE_TIMEOUT = int(os.getenv('PAGE_TIMEOUT', '60000'))
+SCAN_FULL_PAGE = os.getenv('SCAN_FULL_PAGE', 'false').lower() == 'true'
+WAIT_FOR_IMAGES = os.getenv('WAIT_FOR_IMAGES', 'false').lower() == 'true'
+
 # 載入本地模組
 from models import URLRecord, CrawlResult
 from sqlite_reader import SQLiteReader
@@ -38,17 +57,18 @@ class CrawlTester:
         
     def setup_logging(self):
         """設定日誌"""
+        log_level = getattr(logging, LOG_LEVEL.upper(), logging.INFO)
         logging.basicConfig(
-            level=logging.INFO,
+            level=log_level,
             format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
             datefmt='%H:%M:%S'
         )
         
     def setup_output_dirs(self):
         """建立輸出目錄"""
-        Path("results/raw").mkdir(parents=True, exist_ok=True)
-        Path("results/filtered").mkdir(parents=True, exist_ok=True)
-        print("📁 輸出目錄已準備：results/raw/, results/filtered/")
+        Path(OUTPUT_RAW_DIR).mkdir(parents=True, exist_ok=True)
+        Path(OUTPUT_FILTERED_DIR).mkdir(parents=True, exist_ok=True)
+        print(f"📁 輸出目錄已準備：{OUTPUT_RAW_DIR}/, {OUTPUT_FILTERED_DIR}/")
         
     async def crawl_url(self, url_record: URLRecord) -> tuple[CrawlResult, CrawlResult]:
         """
@@ -62,17 +82,27 @@ class CrawlTester:
             import crawl4ai
             
             async with crawl4ai.AsyncWebCrawler(
-                headless=True,
-                verbose=False
+                headless=CRAWLER_HEADLESS,
+                verbose=CRAWLER_VERBOSE,
+                page_timeout=PAGE_TIMEOUT
             ) as crawler:
                 # Raw 爬取
                 raw_result = await self._crawl_and_save(
                     crawler, url_record, "raw", {}
                 )
                 
-                # Filtered 爬取
+                # Filtered 爬取 - 合併環境變數配置
+                filtered_params = FILTER_PARAMS.copy()
+                
+                # 添加動態內容處理配置
+                filtered_params.update({
+                    'delay_before_return_html': DELAY_BEFORE_RETURN_HTML,
+                    'scan_full_page': SCAN_FULL_PAGE,
+                    'wait_for_images': WAIT_FOR_IMAGES
+                })
+                
                 filtered_result = await self._crawl_and_save(
-                    crawler, url_record, "filtered", FILTER_PARAMS
+                    crawler, url_record, "filtered", filtered_params
                 )
                 
                 return raw_result, filtered_result
@@ -118,7 +148,7 @@ class CrawlTester:
                 with open(file_path, 'w', encoding='utf-8') as f:
                     f.write(content)
                 
-                print(f"✅ {content_type.upper():>8}: {url_record.id} - {url_record.title[:50]}...")
+                print(f"✅ {content_type.upper():>8}: {url_record.id} - {url_record.title[:TITLE_DISPLAY_LENGTH]}...")
                 
                 return CrawlResult(
                     url_record=url_record,
@@ -140,7 +170,7 @@ class CrawlTester:
                 )
                 
         except Exception as e:
-            print(f"💥 {content_type.upper():>8}: {url_record.id} - 異常: {str(e)[:100]}...")
+            print(f"💥 {content_type.upper():>8}: {url_record.id} - 異常: {str(e)[:ERROR_MESSAGE_LENGTH]}...")
             
             return CrawlResult(
                 url_record=url_record,
@@ -155,7 +185,8 @@ class CrawlTester:
         """產生檔案路徑"""
         safe_title = self._safe_filename(url_record.title)
         filename = f"{url_record.id}_{safe_title}.md"
-        return f"results/{content_type}/{filename}"
+        output_dir = OUTPUT_RAW_DIR if content_type == "raw" else OUTPUT_FILTERED_DIR
+        return f"{output_dir}/{filename}"
     
     def _safe_filename(self, title: str) -> str:
         """產生安全的檔案名稱"""
@@ -164,7 +195,7 @@ class CrawlTester:
         # 將空白轉換為連字號
         safe = re.sub(r'[\s\-]+', '-', safe)
         # 限制長度並去除前後連字號
-        return safe[:50].strip('-') or 'untitled'
+        return safe[:FILENAME_MAX_LENGTH].strip('-') or 'untitled'
     
     def _add_file_header(self, url_record: URLRecord, content_type: str, markdown_content: str) -> str:
         """添加檔案頭部資訊"""
@@ -187,8 +218,8 @@ class CrawlTester:
 async def main():
     """主程式進入點"""
     parser = argparse.ArgumentParser(description='Phase 10 爬蟲過濾測試')
-    parser.add_argument('--sample', type=int, default=10, 
-                       help='抽樣 URL 數量 (預設: 10)')
+    parser.add_argument('--sample', type=int, default=DEFAULT_SAMPLE_SIZE, 
+                       help=f'抽樣 URL 數量 (預設: {DEFAULT_SAMPLE_SIZE})')
     parser.add_argument('--result', type=str, default="relevant",
                        choices=["relevant", "irrelevant", "uncertain", "error"],
                        help='篩選結果類型 (預設: relevant)')
@@ -236,7 +267,7 @@ async def main():
     
     for i, url_record in enumerate(urls, 1):
         print(f"\n[{i}/{len(urls)}] ID: {url_record.id}")
-        print(f"         標題: {url_record.title[:70]}...")
+        print(f"         標題: {url_record.title[:TITLE_DETAIL_LENGTH]}...")
         print(f"         URL: {url_record.url}")
         
         raw_result, filtered_result = await tester.crawl_url(url_record)
@@ -249,15 +280,15 @@ async def main():
     print("✨ 測試完成！")
     print(f"📊 成功處理: {success_count}/{len(urls)} 個 URL")
     print(f"📁 結果位置:")
-    print(f"   - Raw 版本: results/raw/")
-    print(f"   - Filtered 版本: results/filtered/")
+    print(f"   - Raw 版本: {OUTPUT_RAW_DIR}/")
+    print(f"   - Filtered 版本: {OUTPUT_FILTERED_DIR}/")
     print("\n🔍 下一步:")
-    print("1. 手動對比 results/raw/ 和 results/filtered/ 中的檔案")
+    print(f"1. 手動對比 {OUTPUT_RAW_DIR}/ 和 {OUTPUT_FILTERED_DIR}/ 中的檔案")
     print("2. 根據效果調整 filter_config.py 中的參數")
     print("3. 重新運行測試直到滿意")
     print("\n💡 對比指令範例:")
-    print("   diff results/raw/123_example.md results/filtered/123_example.md")
-    print("   ls -la results/raw/ results/filtered/")
+    print(f"   diff {OUTPUT_RAW_DIR}/123_example.md {OUTPUT_FILTERED_DIR}/123_example.md")
+    print(f"   ls -la {OUTPUT_RAW_DIR}/ {OUTPUT_FILTERED_DIR}/")
 
 
 if __name__ == "__main__":
