@@ -1,0 +1,30 @@
+version: 1
+site: generic
+match: ["*"]
+selectors:
+  target_elements:
+    - article
+    - main
+    - '[role="main"]'
+    - .content
+    - .content-area
+    - .single-content
+    - .article-body
+    - .article-content
+    - .entry-content
+    - .post-content
+  excluded_selector: |
+    .related-posts, .recommended, .sidebar, .footer, .cookie,
+    .comments, #comments, .comment-list, .comment, .share, .sharing, .social,
+    .newsletter, .subscription, .breadcrumbs, .breadcrumb
+  excluded_tags: [script, style, nav, header, footer, aside, form]
+  fallback_chain:
+    - specific_article
+    - content_areas
+    - main_element
+    - generic_content
+render:
+  wait_for: 'js:() => { const c = document.querySelector("article, main, [role=main], .article-body, .entry-content, .post-content, .content, .content-area, .single-content"); return !!c && document.querySelectorAll("p").length > 2; }'
+  scroll: 0.4
+  timeout_ms: 5000
+  js_enabled: false

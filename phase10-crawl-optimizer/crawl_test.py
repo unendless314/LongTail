@@ -15,6 +15,7 @@ import argparse
 import re
 import logging
 from pathlib import Path
+ 
 from datetime import datetime
 from typing import List, Optional
 
@@ -34,6 +35,8 @@ TITLE_DISPLAY_LENGTH = int(os.getenv('TITLE_DISPLAY_LENGTH', '50'))
 TITLE_DETAIL_LENGTH = int(os.getenv('TITLE_DETAIL_LENGTH', '70'))
 ERROR_MESSAGE_LENGTH = int(os.getenv('ERROR_MESSAGE_LENGTH', '100'))
 LOG_LEVEL = os.getenv('LOG_LEVEL', 'INFO')
+# 併發度（每位工作者各自重用一個 crawler）
+DEFAULT_CONCURRENCY = int(os.getenv('CONCURRENCY', '4'))
 
 # 動態內容處理配置
 DELAY_BEFORE_RETURN_HTML = float(os.getenv('DELAY_BEFORE_RETURN_HTML', '2.0'))
@@ -45,6 +48,10 @@ WAIT_FOR_IMAGES = os.getenv('WAIT_FOR_IMAGES', 'false').lower() == 'true'
 from models import URLRecord, CrawlResult
 from sqlite_reader import SQLiteReader
 from filter_config import FILTER_PARAMS
+from strategies import get_url_strategies, get_selector_priority_groups
+from quality import evaluate_content_quality
+from run_config import get_fast_params, get_js_params
+from output_utils import build_file_path, add_file_header
 
 
 class CrawlTester:
@@ -70,6 +77,10 @@ class CrawlTester:
         Path(OUTPUT_FILTERED_DIR).mkdir(parents=True, exist_ok=True)
         print(f"📁 輸出目錄已準備：{OUTPUT_RAW_DIR}/, {OUTPUT_FILTERED_DIR}/")
         
+    def set_crawler(self, crawler):
+        """注入共用的 crawler（由外部建立與管理其生命週期）"""
+        self._crawler = crawler
+
     async def crawl_url(self, url_record: URLRecord) -> tuple[CrawlResult, CrawlResult]:
         """
         對單一 URL 執行雙重爬取
@@ -78,35 +89,19 @@ class CrawlTester:
             (raw_result, filtered_result) 元組
         """
         try:
-            # 動態載入 crawl4ai
-            import crawl4ai
-            
-            async with crawl4ai.AsyncWebCrawler(
-                headless=CRAWLER_HEADLESS,
-                verbose=CRAWLER_VERBOSE,
-                page_timeout=PAGE_TIMEOUT
-            ) as crawler:
-                # Raw 爬取
-                raw_result = await self._crawl_and_save(
-                    crawler, url_record, "raw", {}
-                )
-                
-                # Filtered 爬取 - 合併環境變數配置
-                filtered_params = FILTER_PARAMS.copy()
-                
-                # 添加動態內容處理配置
-                filtered_params.update({
-                    'delay_before_return_html': DELAY_BEFORE_RETURN_HTML,
-                    'scan_full_page': SCAN_FULL_PAGE,
-                    'wait_for_images': WAIT_FOR_IMAGES
-                })
-                
-                filtered_result = await self._crawl_and_save(
-                    crawler, url_record, "filtered", filtered_params
-                )
-                
-                return raw_result, filtered_result
-                
+            # 若外部已注入共用 crawler，直接使用；否則建立一次性 crawler
+            crawler = getattr(self, "_crawler", None)
+            if crawler is None:
+                import crawl4ai
+                async with crawl4ai.AsyncWebCrawler(
+                    headless=CRAWLER_HEADLESS,
+                    verbose=CRAWLER_VERBOSE,
+                    page_timeout=PAGE_TIMEOUT
+                ) as _temp:
+                    return await self._crawl_both(_temp, url_record)
+            else:
+                return await self._crawl_both(crawler, url_record)
+
         except Exception as e:
             self._logger.error(f"URL {url_record.id} 爬取失敗: {e}")
             # 返回失敗結果
@@ -120,8 +115,29 @@ class CrawlTester:
             )
             return error_result, error_result
     
+    async def _crawl_both(self, crawler, url_record: URLRecord) -> tuple[CrawlResult, CrawlResult]:
+        """在指定 crawler 下執行 raw 與 filtered 兩次爬取並返回結果"""
+        # Raw 爬取
+        raw_result = await self._crawl_and_save(
+            crawler, url_record, "raw", {}
+        )
+
+        # Filtered 爬取 - 合併環境變數配置
+        filtered_params = FILTER_PARAMS.copy()
+        filtered_params.update({
+            'delay_before_return_html': DELAY_BEFORE_RETURN_HTML,
+            'scan_full_page': SCAN_FULL_PAGE,
+            'wait_for_images': WAIT_FOR_IMAGES
+        })
+
+        filtered_result = await self._crawl_and_save(
+            crawler, url_record, "filtered", filtered_params
+        )
+
+        return raw_result, filtered_result
+
     async def _crawl_and_save(self, crawler, url_record: URLRecord, 
-                             content_type: str, params: dict) -> CrawlResult:
+                              content_type: str, params: dict) -> CrawlResult:
         """執行智能自適應爬取並保存結果"""
         try:
             original_url = url_record.url
@@ -139,10 +155,12 @@ class CrawlTester:
             
             if result.success and result.markdown:
                 # 生成檔案路徑
-                file_path = self._get_file_path(url_record, content_type)
+                file_path = build_file_path(
+                    url_record, content_type, OUTPUT_RAW_DIR, OUTPUT_FILTERED_DIR, FILENAME_MAX_LENGTH
+                )
                 
                 # 添加檔案頭部資訊
-                content = self._add_file_header(url_record, content_type, result.markdown)
+                content = add_file_header(url_record, content_type, result.markdown)
                 
                 # 保存檔案
                 with open(file_path, 'w', encoding='utf-8') as f:
@@ -181,42 +199,9 @@ class CrawlTester:
                 error_message=str(e)
             )
     
-    def _get_file_path(self, url_record: URLRecord, content_type: str) -> str:
-        """產生檔案路徑"""
-        safe_title = self._safe_filename(url_record.title)
-        filename = f"{url_record.id}_{safe_title}.md"
-        output_dir = OUTPUT_RAW_DIR if content_type == "raw" else OUTPUT_FILTERED_DIR
-        return f"{output_dir}/{filename}"
-    
-    def _safe_filename(self, title: str) -> str:
-        """產生安全的檔案名稱"""
-        # 移除特殊字元，保留中英文字母、數字、空白、連字號
-        safe = re.sub(r'[^\w\s\-\u4e00-\u9fff]', '', title)
-        # 將空白轉換為連字號
-        safe = re.sub(r'[\s\-]+', '-', safe)
-        # 限制長度並去除前後連字號
-        return safe[:FILENAME_MAX_LENGTH].strip('-') or 'untitled'
-    
-    def _add_file_header(self, url_record: URLRecord, content_type: str, markdown_content: str) -> str:
-        """添加檔案頭部資訊"""
-        header = f"""<!-- Phase 10 爬取結果 -->
-<!-- URL: {url_record.url} -->
-<!-- Type: {content_type} -->
-<!-- Timestamp: {datetime.now().isoformat()} -->
-<!-- Article ID: {url_record.id} -->
-<!-- Title: {url_record.title} -->
-<!-- Published: {url_record.published} -->
-<!-- Result: {url_record.result} -->
-<!-- Confidence: {url_record.confidence} -->
-
----
-
-"""
-        return header + markdown_content
-    
     async def _adaptive_raw_crawl(self, crawler, original_url: str):
         """自適應 Raw 爬取：嘗試多種策略，選擇最佳結果"""
-        strategies = self._get_url_strategies(original_url)
+        strategies = get_url_strategies(original_url)
         
         for strategy_name, url in strategies:
             try:
@@ -224,7 +209,7 @@ class CrawlTester:
                 result = await crawler.arun(url=url)
                 
                 if result.success and result.markdown:
-                    quality_score = self._evaluate_content_quality(result.markdown)
+                    quality_score = evaluate_content_quality(result.markdown)
                     self._logger.debug(f"策略 {strategy_name} 品質分數: {quality_score}")
                     
                     if quality_score >= 0.6:  # 品質門檻
@@ -240,8 +225,8 @@ class CrawlTester:
         from crawl4ai import CrawlerRunConfig
         
         # 階段1：選擇器優先級測試（V1 核心系統）
-        fast_params = self._get_fast_params(params)
-        selector_groups = self._get_selector_priority_groups()
+        fast_params = get_fast_params(params)
+        selector_groups = get_selector_priority_groups()
         
         for group_name, selectors in selector_groups:
             try:
@@ -255,7 +240,7 @@ class CrawlTester:
                 result = await crawler.arun(url=original_url, config=config)
                 
                 if result.success and result.markdown:
-                    quality_score = self._evaluate_content_quality(result.markdown)
+                    quality_score = evaluate_content_quality(result.markdown)
                     self._logger.debug(f"選擇器組 {group_name} 品質: {quality_score:.2f}")
                     
                     if quality_score >= 0.7:  # V1 品質門檻
@@ -267,7 +252,7 @@ class CrawlTester:
         
         # 階段2：URL 策略備用（品質門檻降低）
         self._logger.debug("選擇器策略品質不佳，嘗試 URL 策略")
-        strategies = self._get_url_strategies(original_url)
+        strategies = get_url_strategies(original_url)
         
         for strategy_name, url in strategies:
             try:
@@ -276,7 +261,7 @@ class CrawlTester:
                 result = await crawler.arun(url=url, config=config)
                 
                 if result.success and result.markdown:
-                    quality_score = self._evaluate_content_quality(result.markdown)
+                    quality_score = evaluate_content_quality(result.markdown)
                     
                     if quality_score >= 0.6:  # 較低的品質門檻
                         self._logger.info(f"URL策略成功 {strategy_name} (品質: {quality_score:.2f})")
@@ -287,14 +272,14 @@ class CrawlTester:
         
         # 階段3：JS 渲染最後手段（寬泛選擇器）
         self._logger.info("快速策略品質不佳，啟動 JS 渲染模式")
-        js_params = self._get_js_params(params, original_url)
+        js_params = get_js_params(params, original_url)
         
         try:
             config = CrawlerRunConfig(**js_params)
             result = await crawler.arun(url=original_url, config=config)
             
             if result.success and result.markdown:
-                quality_score = self._evaluate_content_quality(result.markdown)
+                quality_score = evaluate_content_quality(result.markdown)
                 self._logger.info(f"JS 渲染完成 (品質: {quality_score:.2f})")
                 return result
                 
@@ -303,133 +288,6 @@ class CrawlTester:
         
         return None
     
-    def _get_url_strategies(self, original_url: str) -> list:
-        """獲取 URL 策略列表，按優先級排序"""
-        strategies = [("original", original_url)]
-        
-        # HackerNoon 特殊處理
-        if "hackernoon.com" in original_url:
-            base_url = original_url.split('?')[0]
-            lite_url = base_url.replace("hackernoon.com/", "hackernoon.com/lite/")
-            strategies.insert(0, ("hackernoon_lite", lite_url))
-        
-        # Medium AMP 版本
-        elif "medium.com" in original_url:
-            amp_url = original_url.replace("medium.com/", "medium.com/@").replace("?", "/amp?")
-            strategies.insert(0, ("medium_amp", amp_url))
-        
-        # 移除 RSS 參數的通用策略
-        if "?source=rss" in original_url:
-            clean_url = original_url.replace("?source=rss", "")
-            strategies.insert(-1, ("no_rss", clean_url))
-            
-        return strategies
-    
-    def _get_selector_priority_groups(self):
-        """V1 選擇器優先級分組：8層從具體到通用"""
-        return [
-            ("specific_article", ['article']),
-            ("content_classes", ['.post-content', '.entry-content', '.article-content']),
-            ("news_content", ['.news-content', '.detail-content', '.story-content']),
-            ("content_ids", ['#main-content', '#post-content', '#article-content']),
-            ("cms_patterns", ['.post-body', '.entry-body', '.article-body']),
-            ("content_areas", ['.content-area', '.single-content', '.page-content']),
-            ("main_element", ['main']),
-            ("generic_content", ['.content'])
-        ]
-    
-    def _evaluate_content_quality(self, markdown: str) -> float:
-        """評估內容品質分數 (0-1)"""
-        if not markdown or len(markdown.strip()) < 100:
-            return 0.0
-            
-        lines = markdown.split('\n')
-        
-        # 基本指標
-        total_chars = len(markdown)
-        paragraph_count = len([line for line in lines if len(line.strip()) > 50])
-        link_count = markdown.count('](')
-        header_count = len([line for line in lines if line.startswith('#')])
-        
-        # 品質指標
-        avg_line_length = total_chars / max(len(lines), 1)
-        link_density = link_count / max(total_chars / 100, 1)  # 每 100 字的連結數
-        content_ratio = paragraph_count / max(len(lines), 1)   # 實質內容比例
-        
-        # 評分邏輯
-        score = 0.0
-        
-        # 長度分數 (0-0.3)
-        if total_chars > 2000:
-            score += 0.3
-        elif total_chars > 1000:
-            score += 0.2
-        elif total_chars > 500:
-            score += 0.1
-            
-        # 段落分數 (0-0.3)
-        if paragraph_count > 5:
-            score += 0.3
-        elif paragraph_count > 2:
-            score += 0.2
-        elif paragraph_count > 0:
-            score += 0.1
-            
-        # 連結密度分數 (0-0.2，連結太多扣分)
-        if link_density < 0.05:  # 每100字少於5個連結
-            score += 0.2
-        elif link_density < 0.1:
-            score += 0.1
-            
-        # 內容結構分數 (0-0.2)
-        if header_count > 0 and content_ratio > 0.3:
-            score += 0.2
-        elif content_ratio > 0.2:
-            score += 0.1
-            
-        return min(score, 1.0)
-    
-    def _get_fast_params(self, base_params: dict) -> dict:
-        """獲取快速爬取參數（無 JS）"""
-        fast_params = base_params.copy()
-        
-        # 移除所有 JS 相關參數
-        fast_params.pop('js_code', None)
-        fast_params.pop('wait_for', None)
-        fast_params.pop('remove_overlay_elements', None)
-        
-        return fast_params
-    
-    def _get_js_params(self, base_params: dict, url: str) -> dict:
-        """根據 URL 動態生成 JS 參數"""
-        js_params = base_params.copy()
-        
-        # 根據網站類型調整參數
-        if "hackernoon.com" in url:
-            # HackerNoon 需要較長等待時間
-            js_params['js_code'] = [
-                "window.scrollTo(0, document.body.scrollHeight * 0.5);",
-                "await new Promise(resolve => setTimeout(resolve, 3000));"
-            ]
-            js_params['wait_for'] = 'js:() => document.querySelectorAll("p").length > 5'
-            
-        elif "medium.com" in url:
-            # Medium 通常載入較快
-            js_params['js_code'] = [
-                "window.scrollTo(0, document.body.scrollHeight * 0.3);",
-                "await new Promise(resolve => setTimeout(resolve, 1500));"
-            ]
-            js_params['wait_for'] = 'js:() => document.querySelector("article") !== null'
-            
-        else:
-            # 通用網站使用中等參數
-            js_params['js_code'] = [
-                "window.scrollTo(0, document.body.scrollHeight * 0.4);", 
-                "await new Promise(resolve => setTimeout(resolve, 2000));"
-            ]
-            js_params['wait_for'] = 'js:() => document.querySelectorAll("p").length > 3'
-            
-        return js_params
 
 
 async def main():
@@ -442,6 +300,8 @@ async def main():
     parser.add_argument('--result', type=str, default="relevant",
                        choices=["relevant", "irrelevant", "uncertain", "error"],
                        help='篩選結果類型 (預設: relevant，僅在抽樣模式中使用)')
+    parser.add_argument('--concurrency', type=int, default=DEFAULT_CONCURRENCY,
+                       help=f'並發 worker 數量 (預設: {DEFAULT_CONCURRENCY})')
     args = parser.parse_args()
     
     # 檢查參數互斥邏輯
@@ -500,20 +360,45 @@ async def main():
     
     print("\n🚀 開始雙重爬取測試...")
     print("-" * 50)
-    
-    # 執行雙重爬取
-    tester = CrawlTester()
+
+    # 以工作者池方式執行：每位工作者重用自己的 crawler
+    import crawl4ai
+    total = len(urls)
     success_count = 0
-    
-    for i, url_record in enumerate(urls, 1):
-        print(f"\n[{i}/{len(urls)}] ID: {url_record.id}")
-        print(f"         標題: {url_record.title[:TITLE_DETAIL_LENGTH]}...")
-        print(f"         URL: {url_record.url}")
-        
-        raw_result, filtered_result = await tester.crawl_url(url_record)
-        
-        if raw_result.success or filtered_result.success:
-            success_count += 1
+    counter_lock = asyncio.Lock()
+
+    queue: asyncio.Queue[URLRecord] = asyncio.Queue()
+    for u in urls:
+        queue.put_nowait(u)
+
+    async def worker(worker_id: int):
+        nonlocal success_count
+        tester = CrawlTester()
+        async with crawl4ai.AsyncWebCrawler(
+            headless=CRAWLER_HEADLESS,
+            verbose=CRAWLER_VERBOSE,
+            page_timeout=PAGE_TIMEOUT
+        ) as crawler:
+            tester.set_crawler(crawler)
+            while not queue.empty():
+                try:
+                    url_record = queue.get_nowait()
+                except asyncio.QueueEmpty:
+                    break
+
+                print(f"\n[W{worker_id}] ID: {url_record.id}")
+                print(f"         標題: {url_record.title[:TITLE_DETAIL_LENGTH]}...")
+                print(f"         URL: {url_record.url}")
+
+                raw_result, filtered_result = await tester.crawl_url(url_record)
+
+                async with counter_lock:
+                    if raw_result.success or filtered_result.success:
+                        success_count += 1
+                queue.task_done()
+
+    workers = [asyncio.create_task(worker(i+1)) for i in range(max(1, args.concurrency))]
+    await asyncio.gather(*workers)
     
     # 總結報告
     print("\n" + "=" * 50)

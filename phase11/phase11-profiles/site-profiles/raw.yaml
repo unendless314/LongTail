@@ -1,0 +1,13 @@
+version: 1
+site: raw
+match: ["*"]  # 匹配所有域名
+selectors:
+  target_elements: []  # 空數組 = 不使用 CSS selector
+  excluded_selector: ""  # 空字符串 = 不排除任何元素
+  excluded_tags: []  # 空數組 = 不排除任何標籤
+  fallback_chain: []  # 空數組 = 不使用回退鏈
+render:
+  wait_for: ""  # 空字符串 = 不等待特殊條件
+  scroll: 0.0  # 不滾動
+  timeout_ms: 10000  # 10秒超時
+  js_enabled: false  # 不執行 JavaScript

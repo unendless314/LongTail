@@ -1,0 +1,30 @@
+version: 1
+site: universal
+# Manual-only profile for broad unknown sites. Avoid auto-match to not override generic.
+match: []
+selectors:
+  # Broad, duplication-aware targets. Prefer article; use others only when no article exists.
+  target_elements:
+    - article
+    - 'main:not(:has(article))'
+    - '[role="main"]:not(:has(article))'
+    - '.article-body:not(:has(article))'
+  excluded_selector: |
+    .sidebar, .footer, .site-footer, .breadcrumb, .breadcrumbs,
+    .newsletter, .subscription, .share, .sharing, .social,
+    .comments, #comments, .byline, .author, .avatar,
+    img[src^="data:image"],
+    button[aria-label*="Copy"], [aria-label*="Share"], [aria-label*="Related"]
+  excluded_tags: [script, style, nav, header, footer, aside, form]
+  fallback_chain:
+    - specific_article
+    - content_areas
+    - main_element
+    - generic_content
+render:
+  # Wait until a main container exists and there are enough paragraphs
+  wait_for: 'js:() => { const c = document.querySelector("article, main, [role=main], .article-body"); return !!c && document.querySelectorAll("p").length > 3; }'
+  scroll: 0.3
+  timeout_ms: 7000
+  js_enabled: false
+

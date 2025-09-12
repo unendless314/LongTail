@@ -1,0 +1,14 @@
+name: v1
+thresholds:
+  quality_min: 0.6
+  quality_strict: 0.7
+weights:
+  len: 0.3
+  paragraphs: 0.3
+  link_density: 0.2
+  structure: 0.2
+overrides:
+  medium.com:
+    thresholds:
+      quality_min: 0.65
+

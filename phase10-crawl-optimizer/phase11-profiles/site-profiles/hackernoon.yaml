@@ -1,0 +1,24 @@
+version: 1
+site: hackernoon.com
+match: ["hackernoon.com"]
+selectors:
+  target_elements:
+    - article
+    - .article-content
+    - .post-content
+  excluded_selector: |
+    .related-posts, .newsletter, .sidebar, .footer
+  excluded_tags: [script, style, nav, header, footer, aside, form]
+  fallback_chain:
+    - specific_article
+    - content_classes
+    - content_ids
+    - content_areas
+    - main_element
+    - generic_content
+render:
+  wait_for: 'js:() => document.querySelectorAll("p").length > 5'
+  scroll: 0.5
+  timeout_ms: 7000
+  js_enabled: false
+

@@ -1,0 +1,26 @@
+version: 1
+site: medium.com
+match: ["medium.com"]
+selectors:
+  target_elements:
+    - article
+    - .post-content
+    - .entry-content
+  excluded_selector: |
+    [data-testid="recommendation"], [data-testid="related-stories"],
+    .related-posts, .sidebar, .footer, .post-recirc-item,
+    [aria-label*="Related"], [aria-label*="More from"]
+  excluded_tags: [script, style, nav, header, footer, aside, form]
+  fallback_chain:
+    - specific_article
+    - content_classes
+    - content_ids
+    - content_areas
+    - main_element
+    - generic_content
+render:
+  wait_for: 'js:() => document.querySelector("article") !== null'
+  scroll: 0.3
+  timeout_ms: 5000
+  js_enabled: false
+

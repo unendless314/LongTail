@@ -1,0 +1,22 @@
+version: 1
+site: generic
+match: ["*"]
+selectors:
+  target_elements:
+    - article
+    - .content-area
+    - .single-content
+  excluded_selector: |
+    .related-posts, .recommended, .sidebar, .footer, .cookie
+  excluded_tags: [script, style, nav, header, footer, aside, form]
+  fallback_chain:
+    - specific_article
+    - content_areas
+    - main_element
+    - generic_content
+render:
+  wait_for: 'js:() => document.querySelectorAll("p").length > 3'
+  scroll: 0.4
+  timeout_ms: 5000
+  js_enabled: false
+

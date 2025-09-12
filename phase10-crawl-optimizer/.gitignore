@@ -1,0 +1,11 @@
+# Environment
+.env
+
+# Phase 11 data artifacts (large / reproducible)
+phase11-data/snapshots/
+phase11-data/outputs/
+phase11-data/reports/
+
+# macOS
+.DS_Store
+

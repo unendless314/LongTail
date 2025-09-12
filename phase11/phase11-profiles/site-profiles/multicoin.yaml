@@ -1,0 +1,25 @@
+version: 1
+site: multicoin.capital
+match: ["multicoin.capital", "*.multicoin.capital"]
+selectors:
+  target_elements:
+    - article
+  excluded_selector: |
+    .sidebar, .footer, .site-footer, .breadcrumb, .breadcrumbs,
+    .newsletter, .subscription, .share, .sharing, .social,
+    .comments, #comments, .byline, .author, .avatar,
+    button[aria-label*="Copy"],
+    img[src^="data:image"]
+  excluded_tags: [script, style, nav, header, footer, aside, form]
+  fallback_chain:
+    - specific_article
+    - content_classes
+    - content_ids
+    - content_areas
+    - main_element
+    - generic_content
+render:
+  wait_for: 'js:() => { const c = document.querySelector("article, main, [role=main], .article-content, .post-content, .entry-content, .content"); return !!c && document.querySelectorAll("p").length > 3; }'
+  scroll: 0.3
+  timeout_ms: 7000
+  js_enabled: false
