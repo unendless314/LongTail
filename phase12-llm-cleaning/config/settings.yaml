@@ -1,0 +1,21 @@
+# Phase 12 LLM Cleaning Configuration
+
+llm:
+  model: "gpt-5-mini"
+  temperature: 1.0
+  max_completion_tokens: 4000
+  api_base_url: null
+
+processing:
+  batch_size: 10
+  retry_attempts: 0
+  prompt_template: "default"
+
+logging:
+  level: "INFO"
+  enable_stats: true
+
+paths:
+  input_dir: "data/input"
+  output_dir: "data/output"
+  log_dir: "data/logs"

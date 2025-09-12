@@ -25,8 +25,11 @@
 - `/phase5-domain-monitoring/` ⏸️ - 暫停，專注核心功能
 - `/phase6-integration/` ⏸️ - 放棄，架構過於複雜
 - `/phase8-smart-screening/` 🔄 - 階段性放棄，保留 RSS 抓取和 AI 篩選功能
-- `/phase9-url-crawler/` ✅ - URL-to-Markdown 爬蟲工具已完成
-- `/phase10-crawl-optimizer/` ✅ - Crawl4AI 過濾參數測試工具
+- `/phase9-url-crawler/` ⏸️ - URL-to-Markdown 爬蟲工具，已被 Phase 11-13 迭代取代，待確認後退場
+- `/phase10-crawl-optimizer/` ⏸️ - Crawl4AI 過濾參數測試工具，已被 Phase 11 迭代取代，待確認後退場
+- `/phase11-crawl4ai-extraction/` ✅ - Crawl4AI 網頁內容抓取和粗清洗
+- `/phase12-llm-cleaning/` 📋 - LLM API 內容精清洗和格式化
+- `/phase13-llm-enhancement/` 📋 - LLM API 內容增強和結構化
 
 ### 協作模式
 - **用戶：** 在各 phase 子目錄進行技術實作
@@ -63,11 +66,20 @@
 - 🔄 階段性放棄（保留有用功能）
 
 ### 當前狀態
-**Phase 9** - URL-to-Markdown 爬蟲：可將 URL 轉換為 markdown 文件
-**Phase 10** - Crawl4AI 參數測試器：對同一 URL 產生 raw 和 filtered 兩版本 markdown，透過手動比較找出最佳過濾參數
+**Phase 11** - Crawl4AI 內容抓取：使用 Crawl4AI 進行網頁內容抓取和粗清洗，已完成大部分功能
 
 ### 下一步規劃
-待定。
+**Phase 12** - LLM 精清洗：針對 Phase 11 粗清洗後的內容，使用 LLM API 進行精確清洗和格式化
+- 移除雜訊內容
+- 修正格式錯誤
+- 保持內容結構完整性
+- 監控：token 消耗、清洗成功率、錯誤類型
+
+**Phase 13** - LLM 內容增強：在清洗完成的基礎上進行內容增強
+- 摘要生成
+- 關鍵詞提取
+- 結構化標記
+- 監控：加工質量、處理時間、增值效果
 
 ### 長期願景
 **最終整合階段** - 當累積足夠的成功實驗後，設計全新的高複雜度系統。不調用舊 phase，而是將成功模式融入統一架構中，實現低技術債的複雜功能整合。
