@@ -236,30 +236,56 @@ class CrawlTester:
         return None
     
     async def _smart_filtered_crawl(self, crawler, original_url: str, params: dict):
-        """智能 Filtered 爬取：兩階段自適應策略"""
+        """智能 Filtered 爬取：V1 選擇器優先級系統"""
         from crawl4ai import CrawlerRunConfig
         
-        # 第一階段：快速爬取（無 JS）
+        # 階段1：選擇器優先級測試（V1 核心系統）
         fast_params = self._get_fast_params(params)
+        selector_groups = self._get_selector_priority_groups()
+        
+        for group_name, selectors in selector_groups:
+            try:
+                self._logger.debug(f"測試選擇器組 {group_name}: {selectors}")
+                
+                # 複製參數並設置當前選擇器
+                test_params = fast_params.copy()
+                test_params['target_elements'] = selectors
+                
+                config = CrawlerRunConfig(**test_params)
+                result = await crawler.arun(url=original_url, config=config)
+                
+                if result.success and result.markdown:
+                    quality_score = self._evaluate_content_quality(result.markdown)
+                    self._logger.debug(f"選擇器組 {group_name} 品質: {quality_score:.2f}")
+                    
+                    if quality_score >= 0.7:  # V1 品質門檻
+                        self._logger.info(f"選擇器成功 {group_name} (品質: {quality_score:.2f})")
+                        return result
+                        
+            except Exception as e:
+                self._logger.debug(f"選擇器組 {group_name} 失敗: {e}")
+        
+        # 階段2：URL 策略備用（品質門檻降低）
+        self._logger.debug("選擇器策略品質不佳，嘗試 URL 策略")
         strategies = self._get_url_strategies(original_url)
         
         for strategy_name, url in strategies:
             try:
-                self._logger.debug(f"快速策略 {strategy_name}")
+                self._logger.debug(f"URL策略 {strategy_name}")
                 config = CrawlerRunConfig(**fast_params)
                 result = await crawler.arun(url=url, config=config)
                 
                 if result.success and result.markdown:
                     quality_score = self._evaluate_content_quality(result.markdown)
                     
-                    if quality_score >= 0.7:  # 更高的品質門檻
-                        self._logger.info(f"快速成功 {strategy_name} (品質: {quality_score:.2f})")
+                    if quality_score >= 0.6:  # 較低的品質門檻
+                        self._logger.info(f"URL策略成功 {strategy_name} (品質: {quality_score:.2f})")
                         return result
                         
             except Exception as e:
-                self._logger.debug(f"快速策略 {strategy_name} 失敗: {e}")
+                self._logger.debug(f"URL策略 {strategy_name} 失敗: {e}")
         
-        # 第二階段：JS 渲染爬取（僅在必要時）
+        # 階段3：JS 渲染最後手段（寬泛選擇器）
         self._logger.info("快速策略品質不佳，啟動 JS 渲染模式")
         js_params = self._get_js_params(params, original_url)
         
@@ -298,6 +324,19 @@ class CrawlTester:
             strategies.insert(-1, ("no_rss", clean_url))
             
         return strategies
+    
+    def _get_selector_priority_groups(self):
+        """V1 選擇器優先級分組：8層從具體到通用"""
+        return [
+            ("specific_article", ['article']),
+            ("content_classes", ['.post-content', '.entry-content', '.article-content']),
+            ("news_content", ['.news-content', '.detail-content', '.story-content']),
+            ("content_ids", ['#main-content', '#post-content', '#article-content']),
+            ("cms_patterns", ['.post-body', '.entry-body', '.article-body']),
+            ("content_areas", ['.content-area', '.single-content', '.page-content']),
+            ("main_element", ['main']),
+            ("generic_content", ['.content'])
+        ]
     
     def _evaluate_content_quality(self, markdown: str) -> float:
         """評估內容品質分數 (0-1)"""

@@ -1,10 +1,10 @@
 <!-- Phase 10 爬取結果 -->
-<!-- URL: https://blog.kraken.com/product/asset-listings/avnt-is-available-for-trading -->
+<!-- URL: https://blog.kraken.com/product/asset-listings/zig-is-available-for-trading -->
 <!-- Type: raw -->
-<!-- Timestamp: 2025-09-12T00:03:50.574183 -->
-<!-- Article ID: 8016 -->
-<!-- Title: AVNT is available for trading! -->
-<!-- Published: 2025-09-09 14:25:42+00:00 -->
+<!-- Timestamp: 2025-09-12T08:52:20.735220 -->
+<!-- Article ID: 7835 -->
+<!-- Title: ZIG is available for trading! -->
+<!-- Published: 2025-09-04 14:14:20+00:00 -->
 <!-- Result: relevant -->
 <!-- Confidence: high -->
 
@@ -16,7 +16,7 @@
   * [Crypto Education](https://blog.kraken.com/category/crypto-education)
 
 
-[](https://blog.kraken.com/product/asset-listings/avnt-is-available-for-trading)
+[](https://blog.kraken.com/product/asset-listings/zig-is-available-for-trading)
 [Sign in](https://www.kraken.com/sign-in) [Sign up](https://www.kraken.com/sign-up)
   * [News](https://blog.kraken.com/category/news?view=archive)
   * [Product](https://blog.kraken.com/category/product)
@@ -26,18 +26,20 @@
 [Sign in](https://www.kraken.com/sign-in) [Sign up](https://www.kraken.com/sign-up)
 ×
 Search for: ×
-September 9, 2025 |  [Asset Listings](https://blog.kraken.com/category/product/asset-listings)
-# AVNT is available for trading!
-![](https://i0.wp.com/blog.kraken.com/wp-content/uploads/2025/09/l.png?fit=3070%2C1400&ssl=1)
-We’re thrilled to announce that AVNT is available for trading on Kraken!
+September 4, 2025 |  [Asset Listings](https://blog.kraken.com/category/product/asset-listings)
+# ZIG is available for trading!
+![](https://i0.wp.com/blog.kraken.com/wp-content/uploads/2025/09/ZIG.png?fit=3070%2C1400&ssl=1)
+We’re thrilled to announce that ZIG is available for trading on Kraken!
 ## **Funding and trading**
-[AVNT trading](https://p.k.xyz/9f1e/rl0bgefc) is live as of September 9, 2025.
+[ZIG trading](https://p.k.xyz/9f1e/ybwbpxom) is live as of September 4, 2025.
 To add an asset to your Kraken account, navigate to Funding, select the asset you’re after, and hit ‘Deposit’. 
 Make sure to deposit your tokens into networks supported by Kraken. Deposits made using other networks will be lost.
-[Trade on Kraken](https://p.k.xyz/9f1e/rl0bgefc)
+[Trade on Kraken](https://p.k.xyz/9f1e/ybwbpxom)
 ## Here’s some more information about this asset**:**
-## Avantis (AVNT)
-Avantis is a perpetual DEX on Base offering high-leverage trading across crypto, forex and commodities with synthetic liquidity, loss protection and dynamic risk tranches.
+## ZIGChain (ZIG)
+ZIGChain is a purpose-built Layer 1 blockchain that supports decentralized finance (DeFi) applications and real-world asset (RWA) tokenization.
+ZIGChain includes a wealth management module that enables users to invest alongside professional fund managers in RWAs, DeFi & beyond. The network is designed to support institutional adoption and regulatory compliance. Within this ecosystem, the ZIG token facilitates governance, transaction validation, and network participation incentives.
+Building its reputation since 2018 in CeFi wealth management through Zignaly, an FSCA-licensed social investment platform, the team is now extending its techstack into DeFi and RWAs with ZIGChain.
 **Please note:**
   * **Trading via Kraken App and Instant Buy will be available once the liquidity conditions are met** _(when a sufficient number of buyers and sellers have entered the market for their orders to be efficiently matched)._
   * **Geographic restrictions may apply**
@@ -47,27 +49,27 @@ Avantis is a perpetual DEX on Base offering high-leverage trading across crypto,
 ### **Will Kraken make more assets available?**
 Yes! But our policy is to never reveal any details until shortly before launch – including which assets we are considering. All of Kraken’s available tokens can be found [here](https://support.kraken.com/hc/en-us/articles/360000678446-Cryptocurrencies-available-on-Kraken), and all future tokens will be announced on our [Listings Roadmap](http://kraken.com/listings) and [social media profiles](https://x.com/krakenfx). Our client engagement specialists cannot answer any questions about which assets we may be making available in the future.
 ### Share this:
-  * [ Click to share on X (Opens in new window) X ](https://blog.kraken.com/product/asset-listings/avnt-is-available-for-trading?share=twitter&nb=1)
-  * [ Click to share on Facebook (Opens in new window) Facebook ](https://blog.kraken.com/product/asset-listings/avnt-is-available-for-trading?share=facebook&nb=1)
+  * [ Click to share on X (Opens in new window) X ](https://blog.kraken.com/product/asset-listings/zig-is-available-for-trading?share=twitter&nb=1)
+  * [ Click to share on Facebook (Opens in new window) Facebook ](https://blog.kraken.com/product/asset-listings/zig-is-available-for-trading?share=facebook&nb=1)
 
 
 ### Related Posts
-[ ![](https://i0.wp.com/blog.kraken.com/wp-content/uploads/2025/05/Kraken-Q1-Highlights.png?fit=300%2C137&ssl=1) ](https://blog.kraken.com/global/i-kwartal-2025)
-## [Dane finansowe platformy Kraken za I kwartał 2025 r.: siła w cyklach rynkowych](https://blog.kraken.com/global/i-kwartal-2025)
-7 min read 
-May 23rd, 2025
-[ ![](https://i0.wp.com/blog.kraken.com/wp-content/uploads/2025/09/NewAsset_Blog-4.png?fit=300%2C137&ssl=1) ](https://blog.kraken.com/product/asset-listings/lssol-is-available-for-trading)
-## [LsSOL is available for trading!](https://blog.kraken.com/product/asset-listings/lssol-is-available-for-trading)
+[ ![](https://i0.wp.com/blog.kraken.com/wp-content/uploads/2024/12/Institutional-YearInReview-Blog-2.png?fit=300%2C137&ssl=1) ](https://blog.kraken.com/news/kraken-institutional-2024)
+## [Kraken Institutional 2024 in review: A year of innovation and growth](https://blog.kraken.com/news/kraken-institutional-2024)
+4 min read 
+December 17th, 2024
+[ ![](https://i0.wp.com/blog.kraken.com/wp-content/uploads/2025/09/NewAsset_Blog-9.png?fit=300%2C137&ssl=1) ](https://blog.kraken.com/product/asset-listings/art-is-available-for-trading)
+## [ART is available for trading!](https://blog.kraken.com/product/asset-listings/art-is-available-for-trading)
+4 min read 
+September 11th, 2025
+[ ![](https://i0.wp.com/blog.kraken.com/wp-content/uploads/2025/08/NewAsset_Blog-4-1.png?fit=300%2C137&ssl=1) ](https://blog.kraken.com/product/asset-listings/akedo-is-available-for-trading)
+## [AKE is available for trading!](https://blog.kraken.com/product/asset-listings/akedo-is-available-for-trading)
 2 min read 
-September 3rd, 2025
-[ ![](https://i0.wp.com/blog.kraken.com/wp-content/uploads/2024/09/Blog_Header_1535x700.png?fit=300%2C137&ssl=1) ](https://blog.kraken.com/global/eea-mifid-poland)
-## [Ogłaszamy premierę oferty regulowanych kryptowalutowych instrumentów pochodnych dla Europy, wzmacniając tym samym naszą wiodącą pozycję rynkową w regionie](https://blog.kraken.com/global/eea-mifid-poland)
+August 22nd, 2025
+[ ![](https://i0.wp.com/blog.kraken.com/wp-content/uploads/2024/12/Frame-2041277481.png?fit=300%2C137&ssl=1) ](https://blog.kraken.com/product/asset-listings/neiro-is-available-for-trading)
+## [NEIRO is available for trading!](https://blog.kraken.com/product/asset-listings/neiro-is-available-for-trading)
 3 min read 
-May 24th, 2025
-[ ![](https://i0.wp.com/blog.kraken.com/wp-content/uploads/2025/05/Forbes-1.png?fit=300%2C137&ssl=1) ](https://blog.kraken.com/news/industry-news/kraken-est-1-par-forbes)
-## [Kraken est classé plateforme d’échange de crypto-monnaies n° 1 par Forbes](https://blog.kraken.com/news/industry-news/kraken-est-1-par-forbes)
-3 min read 
-May 7th, 2025
+December 5th, 2024
 These materials are for general information purposes only and are not investment advice or a recommendation or solicitation to buy, sell, stake or hold any cryptoasset or to engage in any specific trading strategy. Kraken will not undertake efforts to increase the value of any cryptoasset that you buy. Some crypto products and markets are unregulated, and you may not be protected by government compensation and/or regulatory protection schemes. The unpredictable nature of the cryptoasset markets can lead to loss of funds. Tax may be payable on any return and/or on any increase in the value of your cryptoassets and you should seek independent advice on your taxation position. 
 [![Kraken Blog Footer Logo](https://blog.kraken.com/wp-content/uploads/2023/05/Kraken-White-Logo.svg)](https://www.kraken.com/)
 #### Categories
@@ -134,50 +136,4 @@ These materials are for general information purposes only and are not investment
   * [Cookies Policy](https://www.kraken.com/legal/cookies)
 
 
-By clicking Accept All Cookies, you consent to the use of cookies and similar technologies to enhance site navigation, analyse site usage, and assist in our marketing and security efforts.
-Manage Cookie Settings Accept All Cookies
-![Company Logo](https://cdn.cookielaw.org/logos/7da03ef3-e935-4c0f-a4ad-8d18edf7354c/0196d3cf-769d-7473-8daf-4ab42a208f1e/6e580eef-994c-4beb-88f7-e3f2a11ffa94/kraken_logo_2024.jpg)
-## Use of Cookies and Similar Technologies
-  * ### Your Privacy
-  * ### Performance
-  * ### Advertising
-  * ### Functional
-  * ### Required
-
-
-#### Your Privacy
-Cookies, web beacons, pixels, conversion APIs and similar technologies help us recognise site visitors, analyse site usage, personalise your experience and measure our marketing performance. These technologies may collect identifiers which enable the linking of activity across websites and devices.   
-  
-Kraken respects your privacy and you can choose to disable processing in the categories of performance, functional and advertising. Disabling these categories may impact site functionality. Click on the category headings to find out more and change your preferences.   
-  
-Please note we do not sell your personal data but if you are resident in the US and wish to exercise your Do Not Share rights, you can exercise these rights by adjusting your preferences or by contacting us using our [contact form](https://support.kraken.com/forms/648008).
-#### Performance
-Performance Active
-These cookies and similar technologies allow us to count visits and traffic sources so we can measure and improve the performance of our site. They help us to know which pages are the most and least popular and see how visitors move around the site. Information these cookies and similar technologies collect is aggregated and de-identified.
-Cookies Details‎
-#### Advertising
-Advertising Active
-Kraken uses advertising cookies, web beacons, pixels, conversion APIs and similar technologies to place, measure and improve engagement with Kraken ads.
-Cookies Details‎
-#### Functional
-Functional Active
-These cookies and similar technologies enable the website to provide enhanced functionality and personalisation. If you do not allow these cookies and similar technologies then some or all of these services may not function properly.
-Cookies Details‎
-#### Required
-Always Active
-These cookies and similar technologies are necessary for you to browse the site and use features like signing into your account, and navigating back and forth between pages without losing previous actions. Cookies and similar technologies that help us protect the security of Kraken, our clients and help to combat fraud and other illegal activities are also included in this category.
-Cookies Details‎
-Back Button
-### Cookie List
-Filter Button
-Consent Leg.Interest
-checkbox label label
-checkbox label label
-checkbox label label
-Clear
-checkbox label label
-Apply Cancel
-Submit
-Reject All Allow All
-[![Powered by Onetrust](https://cdn.cookielaw.org/logos/static/powered_by_logo.svg)](https://www.onetrust.com/products/cookie-consent/)
-![](https://pixel.wp.com/g.gif?v=ext&blog=216213561&post=29852&tz=-4&srv=blog.kraken.com&hp=atomic&ac=2&amp=0&j=1%3A15.1-a.1&host=blog.kraken.com&ref=&fcp=1508&rand=0.7306890363940676)
+![](https://pixel.wp.com/g.gif?v=ext&blog=216213561&post=29728&tz=-4&srv=blog.kraken.com&hp=atomic&ac=2&amp=0&j=1%3A15.1-a.1&host=blog.kraken.com&ref=&fcp=1860&rand=0.15294277769016862)

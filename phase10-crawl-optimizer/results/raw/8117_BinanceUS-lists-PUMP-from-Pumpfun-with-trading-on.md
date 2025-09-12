@@ -1,12 +1,12 @@
 <!-- Phase 10 爬取結果 -->
-<!-- URL: https://cryptobriefing.com/almanak-alusd-pendle-points-bonus/ -->
+<!-- URL: https://cryptobriefing.com/binanceus-lists-pump-fun-pump-token-solana-support/ -->
 <!-- Type: raw -->
-<!-- Timestamp: 2025-09-12T00:02:28.845576 -->
-<!-- Article ID: 8113 -->
-<!-- Title: Almanak launches alUSD on Pendle with 1.25x Almanak Points boost for LPs and YT holders -->
-<!-- Published: 2025-09-10 16:41:01+00:00 -->
+<!-- Timestamp: 2025-09-12T08:51:22.090203 -->
+<!-- Article ID: 8117 -->
+<!-- Title: Binance.US lists $PUMP from Pump.fun with trading on PUMP/USDT and Solana network support -->
+<!-- Published: 2025-09-10 15:12:26+00:00 -->
 <!-- Result: relevant -->
-<!-- Confidence: high -->
+<!-- Confidence: medium -->
 
 ---
 
@@ -33,7 +33,7 @@ Menu
 [ ![Telegram](https://static.cryptobriefing.com/wp-content/uploads/2023/07/27135112/telegram.svg) ](https://t.me/cryptobriefing)
 [ ![LinkedIn](https://static.cryptobriefing.com/wp-content/uploads/2023/07/27135109/linkedin.svg) ](https://www.linkedin.com/company/cryptobriefing)
   * English
-  * [Español](https://es.cryptobriefing.com/almanak-alusd-pendle-puntos-bonus/ "Español")
+  * [Español](https://es.cryptobriefing.com/binanceus-lista-token-pump-pump-fun-soporte-solana/ "Español")
 
 
 [![Crypto Briefing logo](https://static.cryptobriefing.com/wp-content/uploads/2023/07/27135053/cb-logo-light.svg)](https://cryptobriefing.com)
@@ -47,7 +47,7 @@ Search
 [ ![Telegram](https://static.cryptobriefing.com/wp-content/uploads/2023/07/27135112/telegram.svg) ](https://t.me/cryptobriefing)
 [ ![LinkedIn](https://static.cryptobriefing.com/wp-content/uploads/2023/07/27135109/linkedin.svg) ](https://www.linkedin.com/company/cryptobriefing)
 English
-  * [Español](https://es.cryptobriefing.com/almanak-alusd-pendle-puntos-bonus/ "Español")
+  * [Español](https://es.cryptobriefing.com/binanceus-lista-token-pump-pump-fun-soporte-solana/ "Español")
 
 
 [](javascript:; "Sign In")
@@ -102,38 +102,36 @@ Jul 30, 8:20 PM
 [Robinhood reports 32% increase in Q2 crypto trading volume](https://cryptobriefing.com/newsbriefs/?id=175428&title=robinhood-reports-32-increase-in-q2-crypto-trading-volume)
 ![Loading...](data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%200%200'%3E%3C/svg%3E)
 [See all NewsBriefs](https://cryptobriefing.com/newsbriefs/)
-[ DeFi ](https://cryptobriefing.com/defi/)
-[Home](https://cryptobriefing.com/) » [DeFi](https://cryptobriefing.com/defi/) » Almanak launches alUSD on Pendle with 1.25x Almanak Points boost for LPs and YT holders
-# Almanak launches alUSD on Pendle with 1.25x Almanak Points boost for LPs and YT holders
+[ Business ](https://cryptobriefing.com/business/)
+[Home](https://cryptobriefing.com/) » [Business](https://cryptobriefing.com/business/) » Binance.US lists $PUMP from Pump.fun with trading on PUMP/USDT and Solana network support
+# Binance.US lists $PUMP from Pump.fun with trading on PUMP/USDT and Solana network support
 Powered by **[Gloria](https://www.itsgloria.ai)** | Edited by
-[Estefano Gomez](https://cryptobriefing.com/team/estefano-gomez/)
+[Vivian Nguyen](https://cryptobriefing.com/team/vivian-nguyen/)
 Sep. 10, 2025 
-## Pendle users get a 25% Almanak Points boost for LP and YT engagement with the new alUSD integration.
-![Almanak launches alUSD on Pendle with 1.25x Almanak Points boost for LPs and YT holders](https://static.cryptobriefing.com/wp-content/uploads/2025/09/10124007/e05c6865-c5bc-40bb-bb98-17f57be74565-400x210.jpg)
+## Binance.US opens trading for Pump.fun's PUMP token, supporting PUMP/USDT on the Solana network
+![Binance.US lists $PUMP from Pump.fun with trading on PUMPUSDT and Solana network support](https://static.cryptobriefing.com/wp-content/uploads/2025/09/10111124/7694919a-92e0-440b-a0a6-0af21b829c8f-400x210.jpg)
 ### Key Takeaways
-  * Almanak launched alUSD stablecoin on Pendle.
-  * Liquidity providers (LPs) and yield token (YT) holders receive a 1.25x Almanak Points multiplier.
+  * Binance.US has listed Pump.fun's native PUMP token on its platform.
+  * Trading is available for the PUMP/USDT pair.
 
 
 Share this article
 ![Follow on Google News](https://static.cryptobriefing.com/wp-content/uploads/2024/04/05153217/follow-us-on-google-news.png)
-Almanak[ launched](https://x.com/Almanak__/status/1965808200495866295) its alUSD stablecoin on Pendle today, offering a 1.25x multiplier on Almanak Points for liquidity providers and yield token holders.
-The integration provides a 25% bonus in Almanak Points for users who participate as LPs or hold yield tokens on the Pendle platform. The launch expands alUSD’s presence in the decentralized finance ecosystem and creates new yield-earning opportunities for users.
-Pendle operates as a yield trading protocol that allows users to tokenize and trade future yields from various crypto assets. The alUSD integration enables users to earn yield while accumulating additional Almanak Points through the enhanced multiplier system.
-The 1.25x points multiplier applies specifically to liquidity provision activities and yield token holdings within the Pendle protocol, creating incentives for users to engage with the newly launched alUSD pools.
+Binance.US listed Pump.fun’s PUMP token today, offering trading on the PUMP/USDT pair with Solana network support for withdrawals and deposits.
+The US-based crypto exchange added the meme coin platform’s native token to its trading platform, providing American users access to the digital asset that powers the popular token creation service built on Solana.
 Share this article
-![Follow on Google News](data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20140%2041'%3E%3C/svg%3E)
+![Follow on Google News](https://static.cryptobriefing.com/wp-content/uploads/2024/04/05153217/follow-us-on-google-news.png)
 [ Disclaimer ](https://cryptobriefing.com/disclaimer/)
 ### Trending News
 [SEC delays Franklin spot XRP ETF](https://cryptobriefing.com/sec-delays-spot-xrp-etf/)
 [Regulation](https://cryptobriefing.com/regulation/) Sep. 10, 2025 
 [SEC chairman Paul Atkins says crypto's time has come](https://cryptobriefing.com/sec-chairman-paul-atkins-crypto-time-has-come/)
 [Regulation](https://cryptobriefing.com/regulation/) Sep. 10, 2025 
-[El Salvador acquires $50M in gold for the first time since 1990 as Bitcoin bet continues](https://cryptobriefing.com/el-salvador-gold-bitcoin-bet/)
-[Markets](https://cryptobriefing.com/markets/) Sep. 5, 2025 
-[After 2049 reveals headliners Mind Against and Ajna & Samm for Singapore Grand Prix weekend kickoff](https://cryptobriefing.com/after-2049-singapore-headliners/)
+[Chainlink Labs hosts US senators to discuss digital asset regulation at CoinDesk Policy and Regulation event](https://cryptobriefing.com/chainlink-labs-us-senators-digital-asset-regulation-coindesk/)
+[Regulation](https://cryptobriefing.com/regulation/) Sep. 10, 2025 
+[Rain launches an alpha version of their open, fully decentralized, and automated options protocol, enabling the creation and resolution of prediction markets](https://cryptobriefing.com/decentralized-options-protocol-rain-alpha/)
 Press Release Sep. 11, 2025 
-[MEXC x Story Network (IP) $1M campaign records 1.59B USDT trading volume](https://cryptobriefing.com/mexc-trading-campaign-story-network/)
+[After 2049 reveals headliners Mind Against and Ajna & Samm for Singapore Grand Prix weekend kickoff](https://cryptobriefing.com/after-2049-singapore-headliners/)
 Press Release Sep. 11, 2025 
 ![Loading...](data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%200%200'%3E%3C/svg%3E)
 ### Trending News
@@ -141,11 +139,11 @@ Press Release Sep. 11, 2025
 [Regulation](https://cryptobriefing.com/regulation/) Sep. 10, 2025 
 [SEC chairman Paul Atkins says crypto's time has come](https://cryptobriefing.com/sec-chairman-paul-atkins-crypto-time-has-come/)
 [Regulation](https://cryptobriefing.com/regulation/) Sep. 10, 2025 
-[El Salvador acquires $50M in gold for the first time since 1990 as Bitcoin bet continues](https://cryptobriefing.com/el-salvador-gold-bitcoin-bet/)
-[Markets](https://cryptobriefing.com/markets/) Sep. 5, 2025 
-[After 2049 reveals headliners Mind Against and Ajna & Samm for Singapore Grand Prix weekend kickoff](https://cryptobriefing.com/after-2049-singapore-headliners/)
+[Chainlink Labs hosts US senators to discuss digital asset regulation at CoinDesk Policy and Regulation event](https://cryptobriefing.com/chainlink-labs-us-senators-digital-asset-regulation-coindesk/)
+[Regulation](https://cryptobriefing.com/regulation/) Sep. 10, 2025 
+[Rain launches an alpha version of their open, fully decentralized, and automated options protocol, enabling the creation and resolution of prediction markets](https://cryptobriefing.com/decentralized-options-protocol-rain-alpha/)
 Press Release Sep. 11, 2025 
-[MEXC x Story Network (IP) $1M campaign records 1.59B USDT trading volume](https://cryptobriefing.com/mexc-trading-campaign-story-network/)
+[After 2049 reveals headliners Mind Against and Ajna & Samm for Singapore Grand Prix weekend kickoff](https://cryptobriefing.com/after-2049-singapore-headliners/)
 Press Release Sep. 11, 2025 
 © Decentral Media and Crypto Briefing® 2025.
 [ ![X](https://static.cryptobriefing.com/wp-content/uploads/2024/05/21165219/x.svg) ](https://x.com/crypto_briefing)
@@ -166,13 +164,13 @@ Sign in to your account
 [Forgot Password?](javascript:;)
 Sign In
 or
-[Continue with **Google** ](https://cryptobriefing.com/login/?loginSocial=google&redirect=https%3A%2F%2Fcryptobriefing.com%2Falmanak-alusd-pendle-points-bonus%2F)
+[Continue with **Google** ](https://cryptobriefing.com/login/?loginSocial=google&redirect=https%3A%2F%2Fcryptobriefing.com%2Fbinanceus-lists-pump-fun-pump-token-solana-support%2F)
 Don’t have an account? [Create one](javascript:;)
 Create your account
 CryptoBriefing may send me offers and promotions. I accept [ Terms and Conditions / Privacy Policy ](https://cryptobriefing.com/terms-and-conditions/)
 Create account
 or
-[Continue with **Google** ](https://cryptobriefing.com/login/?loginSocial=google&redirect=https%3A%2F%2Fcryptobriefing.com%2Falmanak-alusd-pendle-points-bonus%2F)
+[Continue with **Google** ](https://cryptobriefing.com/login/?loginSocial=google&redirect=https%3A%2F%2Fcryptobriefing.com%2Fbinanceus-lists-pump-fun-pump-token-solana-support%2F)
 Already have an account? [Sign In](javascript:;)
 Forgot your password?
 Please enter your email address. You will receive a link to create a new password via email.
