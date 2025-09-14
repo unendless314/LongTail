@@ -1,0 +1,14 @@
+# Core Dependencies
+google-generativeai>=0.8.0
+python-dotenv>=1.0.0
+pydantic>=2.0.0
+
+# Data Processing
+sqlite3
+
+# Utilities
+requests>=2.31.0
+urllib3>=2.0.0
+
+# Future Dependencies (ChatGPT Backup)
+# openai>=1.0.0

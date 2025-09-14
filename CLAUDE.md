@@ -27,9 +27,10 @@
 - `/phase8-smart-screening/` 🔄 - 階段性放棄，保留 RSS 抓取和 AI 篩選功能
 - `/phase9-url-crawler/` ⏸️ - URL-to-Markdown 爬蟲工具，已被 Phase 11-13 迭代取代，待確認後退場
 - `/phase10-crawl-optimizer/` ⏸️ - Crawl4AI 過濾參數測試工具，已被 Phase 11 迭代取代，待確認後退場
-- `/phase11-crawl4ai-extraction/` ✅ - Crawl4AI 網頁內容抓取和粗清洗
-- `/phase12-llm-cleaning/` 📋 - LLM API 內容精清洗和格式化
-- `/phase13-llm-enhancement/` 📋 - LLM API 內容增強和結構化
+- `/phase11-crawl4ai-extraction/` 🔄 - Crawl4AI 網頁內容抓取，因內容雜訊過多而放棄
+- `/phase12-llm-cleaning/` ⏸️ - LLM API 內容精清洗，已被 Phase 14 整合取代
+- `/phase13-llm-enhancement/` 📋 - LLM API 內容增強和結構化，等待 Phase 14 完成後啟動
+- `/phase14-ai-content-extraction/` 🚧 - AI 原生內容抓取與清洗（Gemini 2.5 Flash）
 
 ### 協作模式
 - **用戶：** 在各 phase 子目錄進行技術實作
@@ -66,20 +67,20 @@
 - 🔄 階段性放棄（保留有用功能）
 
 ### 當前狀態
-**Phase 11** - Crawl4AI 內容抓取：使用 Crawl4AI 進行網頁內容抓取和粗清洗，已完成大部分功能
+**Phase 14** - AI 原生內容抓取：使用 Gemini 2.5 Flash 原生網路檢索能力，完全委託 AI 進行內容抓取和清洗
 
 ### 下一步規劃
-**Phase 12** - LLM 精清洗：針對 Phase 11 粗清洗後的內容，使用 LLM API 進行精確清洗和格式化
-- 移除雜訊內容
-- 修正格式錯誤
-- 保持內容結構完整性
-- 監控：token 消耗、清洗成功率、錯誤類型
+**Phase 14** 實作重點：
+- Gemini 2.5 Flash API 整合和內容抓取
+- 智能內容清洗和 Markdown 格式化
+- 品質評估和批量處理系統
+- 監控：API 成本、處理成功率、內容品質指標
 
-**Phase 13** - LLM 內容增強：在清洗完成的基礎上進行內容增強
-- 摘要生成
-- 關鍵詞提取
-- 結構化標記
-- 監控：加工質量、處理時間、增值效果
+**Phase 13** 後續規劃（Phase 14 完成後啟動）：
+- 基於 Phase 14 清洗後內容進行增強處理
+- 摘要生成和關鍵詞提取
+- 內容分類和結構化標記
+- 為最終整合系統提供增值處理
 
 ### 長期願景
 **最終整合階段** - 當累積足夠的成功實驗後，設計全新的高複雜度系統。不調用舊 phase，而是將成功模式融入統一架構中，實現低技術債的複雜功能整合。
