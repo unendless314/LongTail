@@ -4,7 +4,10 @@
 
 ```mermaid
 graph TD
-    A[Database] --> B[URL Loader]
+    Start[程式啟動] --> Config[Config Manager]
+    Config --> Logging[統一日誌初始化]
+    Logging --> A[Database]
+    A --> B[URL Loader]
     B --> C[URL Validator]
     C --> D{URL Valid?}
     D -->|Yes| E[Gemini Client]
@@ -16,48 +19,81 @@ graph TD
     I --> J[Quality Assessor]
     J --> K{Quality OK?}
     K -->|Yes| L[Markdown Writer]
-    K -->|No| M[Low Quality Logger]
-    L --> N[Metadata Writer]
-    N --> O[Success Logger]
-    F --> P[Output Results]
-    M --> P
-    O --> P
+    K -->|No| F
+    L --> M[Output Results]
+    F --> M
+
+    Logging -.->|日誌輸出| N[Console/File Logs]
+    B -.->|載入日誌| N
+    E -.->|API 日誌| N
+    F -.->|錯誤日誌| N
+    L -.->|成功日誌| N
 ```
 
 ## 2. 核心資料流程詳解
 
-### 2.1 輸入階段
+### 2.1 系統初始化階段
+**初始化順序**:
+1. **配置載入**: ConfigManager 載入 .env 和 YAML 配置
+2. **日誌初始化**: 統一設置所有模組的日誌配置
+3. **模組初始化**: 各功能模組在統一日誌環境下啟動
+
+**日誌配置特色**:
+- **模組級日誌等級**: 不同模組可設定不同的日誌詳細程度
+- **雙重輸出**: 同時支援控制台和檔案日誌輸出
+- **配置化管理**: 透過 YAML 檔案統一管理日誌設定
+
+### 2.2 輸入階段
 **主要資料來源**:
 - **Database**: SQLite 資料庫中已篩選的相關 URL 清單
 
 **處理邏輯**:
-1. 從資料庫讀取 URL 記錄（包含標題、域名、相關性分數）
-2. 驗證 URL 格式有效性
-3. 檢查 URL 可訪問性（HTTP 狀態碼）
-4. 過濾重複或無效的 URL
+1. **一次性查詢**：從資料庫讀取所有符合條件的 URL 記錄
+2. **記憶體載入**：將 URL 列表載入記憶體（支援進度追蹤）
+3. **基本驗證**：過濾明顯無效的 URL（格式錯誤等）
+4. **去重處理**：移除重複的 URL（如果存在）
 
-### 2.2 處理階段
+**日誌記錄**:
+- 資料庫連接狀態和載入統計
+- URL 驗證過程和過濾結果
+- 載入進度和最終統計資料
+
+### 2.3 處理階段
 **AI 內容抓取**:
 1. **Gemini API 調用**: 使用 2.5 Flash 模型進行網頁內容抓取
 2. **智能清洗**: AI 自動識別主要內容，移除廣告、導航等雜訊
 3. **結構化輸出**: 要求 AI 產生 YAML frontmatter（摘要、關鍵詞等）+ Markdown 正文
 4. **未來擴展**: 可增加「關聯主題」、「延伸思考」等更多元資料欄位
 
-**品質評估**:
-1. **內容有效性**: 檢查是否成功提取到主要內容（不以字數為準）
-2. **結構完整性**: 檢查是否包含標題等基本結構
-3. **雜訊比例**: 評估是否成功移除廣告、導航等無關內容
-4. **格式正確性**: 驗證 YAML frontmatter + Markdown 格式正確
+**日誌記錄**:
+- API 調用的成功/失敗狀態和響應時間
+- 內容抓取的進度和結果品質
+- 重試機制的觸發和結果記錄
+- token 消耗和 API 成本統計
 
-### 2.3 輸出階段
+**品質評估（簡化）**:
+1. **格式正確性**: 驗證 YAML frontmatter + Markdown 格式正確
+2. **內容長度**: 基本內容長度檢查（> 100 字元）
+3. **處理成功**: 能夠成功生成 Markdown 檔案
+
+**進階品質分析（v1.2）**:
+- 雜訊比例評估、結構完整性分析、內容語義分析等延後至未來版本
+
+### 2.4 輸出階段
 **檔案輸出**:
 - **成功**: 產生結構化 Markdown 檔案（YAML frontmatter + 清洗後內容）
 - **失敗**: CLI 顯示錯誤訊息 + 寫入月度錯誤日誌，不產生 Markdown 檔案
+
+**日誌輸出**:
+- 成功處理的檔案路徑和內容統計
+- 失敗情況的詳細錯誤訊息
+- 整體處理統計（成功率、平均時間等）
 
 **錯誤日誌格式**:
 ```
 2025-01-15T14:30:22Z | URL_ID:1247 | API_TIMEOUT | https://example.com/article | Gemini API request timeout after 120s
 2025-01-15T14:31:05Z | URL_ID:1248 | INVALID_RESPONSE | https://another.com/news | AI response missing YAML frontmatter
+2025-01-15T14:32:15Z | URL_ID:1249 | UNSUPPORTED_FILE_TYPE | https://podcast.com/episode.mp3 | Unsupported file type: .mp3
 ```
 
 **輸出格式範例**:
@@ -86,8 +122,8 @@ class URLRecord:
     url: str
     title: str
     published: Optional[datetime]    # 文章的發布時間
-    result: str                      # AI 分類結果：relevant、irrelevant、uncertain 或 error
-    confidence: str                  # AI 分類置信度：high、medium、low 或 unknown
+    result: str                      # AI 分類結果：relevant、irrelevant、uncertain、error
+    confidence: str                  # AI 分類置信度：high、medium、low、unknown
 ```
 
 ### 3.2 輸出資料
@@ -102,9 +138,11 @@ class ContentResult:
 ## 4. 錯誤處理流程
 
 ### 4.1 錯誤分類
-- **API 技術錯誤**: 網路超時、認證失敗、限制達到 → **值得重試**
+- **API 技術錯誤**: 網路超時、頻率限制、伺服器錯誤 → **值得重試**
 - **內容品質問題**: AI 回覆品質差、格式錯誤 → **不重試，記錄為低品質結果**
 - **URL 問題**: 無法訪問、404 錯誤 → **不重試，記錄為失敗**
+- **認證問題**: API Key 錯誤、認證失敗 → **不重試，需人工介入**
+- **檔案類型問題**: 音檔、視頻、壓縮檔等無法解析的檔案 → **不重試，記錄為 UNSUPPORTED_FILE_TYPE**
 
 ### 4.2 重試策略（僅限技術錯誤）
 ```python
@@ -112,15 +150,15 @@ class ContentResult:
 RETRY_WORTHY_ERRORS = [
     "API_RATE_LIMIT",     # 頻率限制
     "NETWORK_TIMEOUT",    # 網路超時
-    "AUTH_FAILURE",       # 認證失敗
     "SERVER_ERROR_5XX"    # 服務器錯誤
 ]
 
 # 不重試的情況
 NO_RETRY_ERRORS = [
-    "CONTENT_QUALITY_LOW",  # 內容品質差
-    "INVALID_RESPONSE",     # 回覆格式錯誤
-    "URL_INACCESSIBLE",     # URL 無法訪問
+    "CONTENT_QUALITY_LOW",       # 內容品質差
+    "INVALID_RESPONSE",          # 回覆格式錯誤
+    "URL_INACCESSIBLE",          # URL 無法訪問
+    "UNSUPPORTED_FILE_TYPE",     # 不支援的檔案類型（音檔、視頻等）
     "CONTENT_EXTRACTION_FAILED"  # AI 無法提取有效內容
 ]
 ```
@@ -132,27 +170,27 @@ NO_RETRY_ERRORS = [
 
 ## 5. 批量處理設計
 
-### 5.1 並行處理
-- **並行度控制**: 避免超出 API 頻率限制
-- **資源管理**: 控制記憶體使用和網路連線數
-- **進度追蹤**: 實時顯示處理進度和剩餘時間
+### 5.1 順序處理
+- **簡化架構**: 逐一處理 URL，避免並行複雜度
+- **API 安全**: 避免超出 Gemini API 頻率限制
+- **進度追蹤**: CLI 即時顯示處理進度（X/Y 已完成）
 
-### 5.2 檢查點機制
-- **進度保存**: 定期保存處理進度，支援中斷恢復
-- **增量處理**: 跳過已成功處理的 URL
-- **結果累積**: 分批輸出結果，避免資料丟失
+### 5.2 統計和日誌
+- **CLI 統計**: 處理完成後顯示成功率、總時間、平均時間等
+- **錯誤日誌**: 單一月度錯誤日誌 `YYYY-MM-errors.log`
+- **檢查點**: 跳過已存在的輸出檔案，支援中斷恢復
 
 ## 6. 品質監控流程
 
 ### 6.1 即時監控
-- **處理速度**: 每秒處理的 URL 數量
+- **處理進度**: CLI 顯示當前處理的 URL 編號和總數
 - **成功率**: 即時計算成功處理的比例
-- **API 使用**: 監控 API 調用次數和 token 消耗量
+- **API 使用**: 監控 API 調用次數
 
-### 6.2 品質指標
-- **內容完整性**: 抓取內容的完整程度
-- **清洗效果**: 雜訊移除的效果評估
-- **格式正確性**: Markdown 格式的正確性
+### 6.2 品質指標（簡化）
+- **格式正確性**: YAML frontmatter 格式正確性（使用 python-frontmatter 驗證）
+- **內容長度**: 基本的內容長度檢查（> 100 字元）
+- **處理成功**: 能夠成功生成 Markdown 檔案
 
 ## 7. 檔案組織結構
 
@@ -175,14 +213,14 @@ data/output/
 
 **標題處理**: 直接使用 Phase 8 資料庫的 `title` 欄位，僅處理檔案系統不允許的字元（/, \, :, *, ?, ", <, >, |）替換為底線。
 
-**邏輯**: 成功就有檔案，失敗就 CLI 顯示錯誤 + 寫入月度日誌。
+**處理邏輯**: 成功就產生檔案，失敗就 CLI 顯示錯誤 + 寫入月度日誌。
 
 ## 8. 效能考量
 
 ### 8.1 處理效能
-- **目標速度**: 平均 30 秒/URL
-- **併發限制**: 最多 5 個並行請求
-- **記憶體限制**: 單次批量處理 < 500MB
+- **目標速度**: 平均 < 2 分鐘/URL（包含 API 調用和重試時間）
+- **處理方式**: 順序處理，避免並行複雜度
+- **記憶體使用**: 單次處理一個 URL，記憶體使用最小化
 
 ### 8.2 成本控制
 - **API 成本**: 監控 API 調用次數和 token 消耗量

@@ -3,13 +3,14 @@
 llm:
   model: "gpt-5-mini"
   temperature: 1.0
-  max_completion_tokens: 4000
+  max_completion_tokens: 8000
   api_base_url: null
+  timeout: 120
 
 processing:
   batch_size: 10
   retry_attempts: 0
-  prompt_template: "default"
+  prompt_template: "robust_cleaning.txt"
 
 logging:
   level: "INFO"

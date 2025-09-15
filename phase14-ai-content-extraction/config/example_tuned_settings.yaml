@@ -1,0 +1,50 @@
+# Phase 14 优化配置示例
+# 展示如何调整 Gemini API 参数以获得不同效果
+
+# 查询条件和处理逻辑
+query:
+  result: ["relevant", "uncertain"]  # 包含不确定的内容
+  confidence: ["high", "medium"]     # 扩大置信度范围
+  limit: 50                          # 增加处理数量
+  published_after: "2024-01-01"     # 仅处理 2024 年后的内容
+  order_by: "published"
+  order_direction: "DESC"
+
+# Gemini API 调优设置
+gemini:
+  model: "gemini-2.5-flash"
+  prompt_file: "config/prompts/default.txt"
+  timeout: 180                       # 增加超时时间以处理复杂内容
+  max_retries: 5                     # 增加重试次数提高成功率
+
+  # 重试机制优化
+  base_delay: 1.0                    # 减少基础延迟，更快重试
+  max_delay: 30.0                    # 减少最大延迟
+  jitter: 0.2                        # 增加抖动避免雷群效应
+
+  # 生成参数调优
+  generation_config:
+    temperature: 0.05                # 更低温度，更一致的输出
+    max_output_tokens: 12288         # 增加输出长度支持长文章
+    top_p: 0.9                       # 稍微增加多样性
+    top_k: 50                        # 增加候选词汇
+
+# 输出设置
+output:
+  markdown_dir: "data/output/markdown"
+  logs_dir: "data/output/logs"
+  filename_template: "{url_id}_{title}"
+
+# 处理设置
+processing:
+  min_content_length: 200            # 提高内容质量门槛
+
+# 日志设置 - 调试模式
+logging:
+  level: "DEBUG"                     # 启用详细日志
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  module_levels:
+    config_manager: "INFO"
+    url_loader: "DEBUG"     # URL 加载详细日志
+    gemini_client: "DEBUG"  # API 调用详细日志
+    content_processor: "INFO"

@@ -52,19 +52,19 @@ cp .env.example .env
 ### Commands
 ```bash
 # Random sampling with auto-selected profiles (default: 10 articles, v1 variant)
-python crawl_compare.py --sample 10
-python crawl_compare.py --sample 5 --profiles medium,raw --variants v1
+python3 crawl_compare.py --sample 10
+python3 crawl_compare.py --sample 5 --profiles medium,raw --variants v1
 
 # Process specific articles by ID (mutually exclusive with --sample)
-python crawl_compare.py --ids 123,456,789
-python crawl_compare.py --ids 123 --profiles medium --variants v1
+python3 crawl_compare.py --ids 123,456,789
+python3 crawl_compare.py --ids 123 --profiles medium --variants v1
 
 # Profile comparison for A/B testing
-python crawl_compare.py --sample 5 --profiles medium,raw    # Compare filtering vs raw
-python crawl_compare.py --ids 123 --profiles medium,generic # Compare site-specific vs generic
+python3 crawl_compare.py --sample 5 --profiles medium,raw    # Compare filtering vs raw
+python3 crawl_compare.py --ids 123 --profiles medium,generic # Compare site-specific vs generic
 
 # Metadata control
-python crawl_compare.py --sample 5 --no-metadata           # Raw content without DB metadata
+python3 crawl_compare.py --sample 5 --no-metadata           # Raw content without DB metadata
 
 # System defaults (defined in src/constants.py):
 # - Profiles: automatic domain-based selection (medium.com → medium profile, * → generic)

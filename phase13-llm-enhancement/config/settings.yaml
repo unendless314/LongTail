@@ -1,0 +1,48 @@
+# Phase 13 LLM Enhancement Configuration
+
+llm:
+  model: "gpt-5-mini"
+  temperature: 1
+  max_completion_tokens: 5000
+  timeout: 120
+
+processing:
+  extract_only: false  # Set to true to skip LLM evaluation
+  generate_csv: false  # Set to true to generate CSV overview file
+  retry_attempts: 3
+
+# 模板系統配置
+scoring:
+  domain: "crypto"     # 當前使用的領域
+
+# 領域特定配置
+templates:
+  crypto:
+    prompt: "config/prompts/crypto_evaluation.txt"
+    parser_module: "src.templates.crypto"
+    parser_class: "CryptoTemplateSet"
+    categories:
+      - "technical_education"
+      - "investment_analysis"
+      - "industry_news"
+      - "project_introduction"
+      - "market_trends"
+      - "community_content"
+      - "others"
+      - "skip"
+
+  # 未來可以新增其他領域，例如：
+  # travel:
+  #   prompt: "config/prompts/travel_evaluation.txt"
+  #   parser_module: "src.templates.travel"
+  #   parser_class: "TravelTemplateSet"
+
+paths:
+  input_dir: "data/input"
+  output_dir: "data/output"
+  log_dir: "logs"
+
+logging:
+  level: "INFO"          # DEBUG, INFO, WARNING, ERROR
+  enable_stats: true     # Enable token usage tracking
+  console_output: true   # Show progress in console

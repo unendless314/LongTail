@@ -107,7 +107,7 @@ LOG_FORMAT = "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
 
 # Terminal output configuration
 TERMINAL_SUMMARY_MAX_FILES = 10
-FILENAME_MAX_LENGTH = 50
+FILENAME_MAX_LENGTH = 150
 TITLE_MAX_LENGTH = 100
 
 # Progress indicators

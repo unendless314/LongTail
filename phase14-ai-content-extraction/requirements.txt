@@ -1,14 +1,22 @@
 # Core Dependencies
 google-generativeai>=0.8.0
 python-dotenv>=1.0.0
-pydantic>=2.0.0
 
-# Data Processing
-sqlite3
+# Configuration and Data Processing
+PyYAML>=6.0.0
+python-frontmatter>=1.0.0
 
-# Utilities
-requests>=2.31.0
-urllib3>=2.0.0
+# Testing Dependencies
+pytest>=7.0.0
+pytest-asyncio>=0.21.0
+pytest-cov>=4.0.0
+
+# Development Dependencies (Optional)
+black>=23.0.0
+flake8>=6.0.0
+
+# Utilities (removed unnecessary dependencies)
+# Note: sqlite3 is built into Python, no need to install
 
 # Future Dependencies (ChatGPT Backup)
 # openai>=1.0.0

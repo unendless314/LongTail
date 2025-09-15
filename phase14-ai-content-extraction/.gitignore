@@ -1,0 +1,114 @@
+# Environment and Configuration
+.env
+.env.local
+.env.*.local
+config/custom_settings.yaml
+config/prompts/custom.txt
+
+# Output Data and Logs
+data/
+data/output/
+data/output/markdown/
+data/output/logs/
+logs/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Testing
+.coverage
+.pytest_cache/
+.tox/
+.coverage.*
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+.cache
+nosetests.xml
+coverage/
+htmlcov/
+
+# IDE and Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Virtual Environment
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Temporary Files
+*.tmp
+*.temp
+.temporary/
+temp_*
+tmp_*
+
+# Reports and Analysis
+reports/
+analysis/
+*.html
+*.xml
+*.json
+processing_report_*.txt
+quality_report_*.csv
+cost_analysis_*.xlsx
+
+# Backup Files
+*.bak
+*.backup
+*.old
+backup_*
+
+# OS Generated
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Phase 8 Database (if copied locally)
+index.db
+*.db
+*.sqlite
+*.sqlite3
+
+# API Keys and Secrets (extra safety)
+*api_key*
+*secret*
+*token*
+credentials.json

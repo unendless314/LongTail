@@ -30,7 +30,6 @@ cp .env.example .env
 
 ### 基本使用
 ```bash
-cd src
 python3 main.py
 ```
 
@@ -52,13 +51,14 @@ python3 main.py --config ../config/custom_settings.yaml
 llm:
   model: "gpt-5-mini"           # LLM 模型名稱
   temperature: 1.0              # 溫度參數（gpt-5-mini 固定為 1.0）
-  max_completion_tokens: 4000   # 最大輸出 token 數，可調整
+  max_completion_tokens: 8000   # 最大輸出 token 數，可調整
   api_base_url: null            # API 基礎 URL（通常使用預設值）
+  timeout: 120                  # API 超時時間（秒），預防異常長等待
 
 processing:
   batch_size: 10                # 批次大小（保留，暫未使用）
   retry_attempts: 0             # 重試次數，0 表示不重試
-  prompt_template: "default"    # Prompt 模板名稱，對應 prompts/ 目錄
+  prompt_template: "default_cleaning.txt"  # Prompt 模板檔名（完整檔名）
 
 logging:
   level: "INFO"                 # 日誌級別：DEBUG, INFO, WARNING, ERROR
@@ -75,7 +75,14 @@ paths:
 #### 調整 Token 限制
 ```yaml
 llm:
-  max_completion_tokens: 6000   # 增加到 6000 tokens
+  max_completion_tokens: 8000   # 增加到 8000 tokens
+```
+
+#### 調整 API 超時時間
+```yaml
+llm:
+  timeout: 60      # 設定為 1 分鐘超時（適合快速處理）
+  timeout: 180     # 設定為 3 分鐘超時（適合大型文件）
 ```
 
 #### 修改輸出路徑
@@ -102,16 +109,15 @@ logging:
 #### 查看當前使用的模板
 ```bash
 python3 -c "
-import sys; sys.path.append('src')
 from config_manager import ConfigManager
 config = ConfigManager('config/settings.yaml')
-print(f'當前模板: {config.config.processing.prompt_template}')
+print(f'當前模板檔案: {config.config.processing.prompt_template}')
 print('模板內容:', config.get_prompt_template()[:100] + '...')
 "
 ```
 
 #### 使用預設模板
-- **模板名稱**: `default`
+- **配置設定**: `prompt_template: "default_cleaning.txt"`
 - **文件路徑**: `config/prompts/default_cleaning.txt`
 - **功能**: 專業內容清洗，移除雜訊並修正格式錯誤
 
@@ -124,10 +130,10 @@ print('模板內容:', config.get_prompt_template()[:100] + '...')
 
 2. 編輯模板內容，設計你的 system prompt
 
-3. 修改 `config/settings.yaml` 中的模板名稱：
+3. 修改 `config/settings.yaml` 中的模板檔名：
    ```yaml
    processing:
-     prompt_template: "strict"  # 對應 strict_cleaning.txt
+     prompt_template: "strict_cleaning.txt"  # 完整檔名
    ```
 
 #### 常見模板範例
@@ -163,6 +169,7 @@ print('模板內容:', config.get_prompt_template()[:100] + '...')
 
 ## 錯誤處理
 
+- **API 超時**: 2分鐘後自動超時，記錄錯誤並繼續下個文件
 - **API 限流**: 自動記錄並跳過
 - **檔案讀取錯誤**: 記錄錯誤並繼續處理
 - **單個文件失敗**: 不中斷整體流程
