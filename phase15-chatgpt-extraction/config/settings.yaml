@@ -1,0 +1,42 @@
+# Phase 15 ChatGPT API Content Extraction Configuration
+
+# ChatGPT API Configuration (replaces Gemini)
+chatgpt:
+  model: "gpt-5-mini"                     # Cost-effective model for content extraction
+  timeout: 120                           # Request timeout in seconds
+  max_retries: 3                         # Maximum retry attempts for failed requests
+  prompt_file: "config/prompts/default.txt"  # Path to system prompt template
+  # api_key: loaded from OPENAI_API_KEY environment variable
+
+# Database Configuration (Phase 8 SQLite database)
+database:
+  path: "../phase8-smart-screening/data/index.db"  # Path to Phase 8 database
+
+# Query Configuration (URL filtering from database)
+query:
+  result: ["relevant"]                  # 筛选条件：relevant, irrelevant, uncertain, error
+  confidence: ["high"]                  # 信心度：high, medium, low, unknown
+  limit: 100                           # 处理数量 (null = 不限制，建议设置避免崩溃)
+  published_after: "2025-09-14"        # 时间范围 (YYYY-MM-DD)，null 表示不限制
+  published_before: null               # 截止时间 (YYYY-MM-DD)，null 表示不限制
+  order_by: "published"                # 排序字段：published, id, title
+  order_direction: "DESC"              # 排序方向：DESC, ASC（大小写不敏感）
+
+# Output Configuration
+output:
+  markdown_dir: "data/output/markdown"   # Markdown files output directory
+  logs_dir: "data/output/logs"          # Error logs directory
+  skip_existing: true                   # Skip processing if output file exists
+  filename_template: "{url_id}_{title}" # Output filename pattern
+
+# Processing Configuration
+processing:
+  min_content_length: 300               # Minimum content length for quality validation
+  batch_size: 1                        # Sequential processing (avoid API rate limits)
+  enable_retry: true                    # Enable automatic retry for failed requests
+
+# Logging Configuration
+logging:
+  level: "INFO"                         # Log level: DEBUG, INFO, WARNING, ERROR
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file_logging: false                   # Enable/disable file logging (overridden by CLI)

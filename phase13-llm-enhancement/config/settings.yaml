@@ -1,48 +1,30 @@
-# Phase 13 LLM Enhancement Configuration
+# config/settings.yaml - Phase 13 LLM 內容增強系統配置
 
+# LLM API 設定
 llm:
-  model: "gpt-5-mini"
-  temperature: 1
-  max_completion_tokens: 5000
-  timeout: 120
+  model: "gpt-5-mini"              # OpenAI 模型名稱
+  temperature: 1                   # 創造性參數 (0-2)
+  max_completion_tokens: 8000      # 最大回應 token 數
+  timeout: 120                     # API 超時秒數
+  # API Key 從環境變數讀取：OPENAI_API_KEY
 
+# 處理選項
 processing:
-  extract_only: false  # Set to true to skip LLM evaluation
-  generate_csv: false  # Set to true to generate CSV overview file
-  retry_attempts: 3
+  extract_only: false              # true: 僅提取結構，不調用 LLM
+  generate_csv: false              # true: 額外生成 CSV 格式總覽
 
-# 模板系統配置
-scoring:
-  domain: "crypto"     # 當前使用的領域
+# YAML Front Matter 處理
+yaml_fields:
+  required: ["summary", "keywords"]  # 必需欄位，缺少則跳過文件
+  # 其他欄位自動加入 metadata，無需預先定義
 
-# 領域特定配置
-templates:
-  crypto:
-    prompt: "config/prompts/crypto_evaluation.txt"
-    parser_module: "src.templates.crypto"
-    parser_class: "CryptoTemplateSet"
-    categories:
-      - "technical_education"
-      - "investment_analysis"
-      - "industry_news"
-      - "project_introduction"
-      - "market_trends"
-      - "community_content"
-      - "others"
-      - "skip"
-
-  # 未來可以新增其他領域，例如：
-  # travel:
-  #   prompt: "config/prompts/travel_evaluation.txt"
-  #   parser_module: "src.templates.travel"
-  #   parser_class: "TravelTemplateSet"
-
+# 檔案路徑
 paths:
-  input_dir: "data/input"
-  output_dir: "data/output"
-  log_dir: "logs"
+  input_dir: "data/input"          # 預設輸入目錄 (CLI 可覆蓋)
+  output_dir: "data/output"        # 輸出目錄
+  prompt_template: "config/prompts/evaluation.txt"  # System prompt 模板
 
-logging:
-  level: "INFO"          # DEBUG, INFO, WARNING, ERROR
-  enable_stats: true     # Enable token usage tracking
-  console_output: true   # Show progress in console
+# 輸出檔案命名 (自動加上日期)
+output_format:
+  report_filename: "report.md"           # 最終報告：YYYYMMDD_report.md
+  overview_filename: "overview.json"    # 中間產物：YYYYMMDD_overview.json

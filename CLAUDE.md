@@ -4,10 +4,9 @@
 通過聊天的方式，逐步設計出滿足需求的產品規劃設計
 
 ## 當前狀態
-- **Phase 1 RSS 監控系統已完成** ✅ - 功能已被 Phase 8 迭代取代，待退場 
-- **Phase 8 智能篩選系統** 🔄 - 階段性放棄，保留 RSS 抓取和批量篩選功能
-- **Phase 9 URL-to-Markdown 爬蟲** 🚧 - 基於 Phase 8 篩選結果，專注單一功能
-- 核心需求：**建立加密項目早期發現系統，提供未知項目枚舉清單** 
+- **Phase 13** ✅ - LLM API 內容增強和結構化，已完成
+- **Phase 15** 🚧 - ChatGPT API 內容抓取與清洗，開發中
+- 核心需求：**建立加密項目早期發現系統，提供未知項目枚舉清單**
 - 開發策略：**迭代實驗** - MVP → 測試邊界 → 學習 → 新 phase，複雜度過高時總結經驗，轉換至下一 phase 開發
 
 ## 目錄結構和工作規範
@@ -25,12 +24,13 @@
 - `/phase5-domain-monitoring/` ⏸️ - 暫停，專注核心功能
 - `/phase6-integration/` ⏸️ - 放棄，架構過於複雜
 - `/phase8-smart-screening/` 🔄 - 階段性放棄，保留 RSS 抓取和 AI 篩選功能
-- `/phase9-url-crawler/` ⏸️ - URL-to-Markdown 爬蟲工具，已被 Phase 11-13 迭代取代，待確認後退場
-- `/phase10-crawl-optimizer/` ⏸️ - Crawl4AI 過濾參數測試工具，已被 Phase 11 迭代取代，待確認後退場
+- `/phase9-url-crawler/` 🔄 - URL-to-Markdown 爬蟲工具，已被後續 phase 迭代取代
+- `/phase10-crawl-optimizer/` 🔄 - Crawl4AI 過濾參數測試工具，已被後續 phase 迭代取代
 - `/phase11-crawl4ai-extraction/` 🔄 - Crawl4AI 網頁內容抓取，因內容雜訊過多而放棄
-- `/phase12-llm-cleaning/` ⏸️ - LLM API 內容精清洗，已被 Phase 14 整合取代
-- `/phase13-llm-enhancement/` 📋 - LLM API 內容增強和結構化，等待 Phase 14 完成後啟動
-- `/phase14-ai-content-extraction/` 🚧 - AI 原生內容抓取與清洗（Gemini 2.5 Flash）
+- `/phase12-llm-cleaning/` ⏸️ - LLM API 內容清洗，可與 Phase 15 整合
+- `/phase13-llm-enhancement/` ✅ - LLM API 內容增強和結構化，已完成
+- `/phase14-ai-content-extraction/` 🔄 - AI 原生內容抓取與清洗（Gemini 2.5 Flash），因 Google 內容審查政策放棄
+- `/phase15-chatgpt-extraction/` 🚧 - AI 內容抓取與清洗（ChatGPT API + WebFetch）
 
 ### 協作模式
 - **用戶：** 在各 phase 子目錄進行技術實作
@@ -67,20 +67,17 @@
 - 🔄 階段性放棄（保留有用功能）
 
 ### 當前狀態
-**Phase 14** - AI 原生內容抓取：使用 Gemini 2.5 Flash 原生網路檢索能力，完全委託 AI 進行內容抓取和清洗
+**Phase 15** - ChatGPT API 內容抓取：取代 Phase 14，使用 ChatGPT API + WebFetch 實現相同功能
 
 ### 下一步規劃
-**Phase 14** 實作重點：
-- Gemini 2.5 Flash API 整合和內容抓取
+**Phase 15** 實作重點：
+- ChatGPT API 整合和 Web Search Tool 功能實現
+- 沿用 Phase 14 技術文檔和部分程式碼
 - 智能內容清洗和 Markdown 格式化
 - 品質評估和批量處理系統
 - 監控：API 成本、處理成功率、內容品質指標
 
-**Phase 13** 後續規劃（Phase 14 完成後啟動）：
-- 基於 Phase 14 清洗後內容進行增強處理
-- 摘要生成和關鍵詞提取
-- 內容分類和結構化標記
-- 為最終整合系統提供增值處理
+完成後準備進入**最終整合階段**
 
 ### 長期願景
 **最終整合階段** - 當累積足夠的成功實驗後，設計全新的高複雜度系統。不調用舊 phase，而是將成功模式融入統一架構中，實現低技術債的複雜功能整合。

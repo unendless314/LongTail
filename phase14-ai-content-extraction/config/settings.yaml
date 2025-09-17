@@ -4,8 +4,8 @@
 # 查询条件和处理逻辑
 query:
   result: ["relevant"]          # 筛选条件：relevant, irrelevant, uncertain, error
-  confidence: ["medium"]          # 信心度：high, medium, low, unknown
-  limit: 10                     # 处理数量
+  confidence: ["high"]          # 信心度：high, medium, low, unknown
+  limit: 100                     # 处理数量
   published_after: 2025-09-14         # 时间范围 (YYYY-MM-DD)，null 表示不限制
   order_by: "published"         # 排序字段：published, id, title
   order_direction: "DESC"       # 排序方向：DESC, ASC（大小写不敏感）

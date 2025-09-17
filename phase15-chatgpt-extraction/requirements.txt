@@ -1,0 +1,16 @@
+# Phase 15 ChatGPT API Content Extraction Dependencies
+
+# Core dependencies
+pyyaml>=6.0
+python-dotenv>=1.0.0
+aiofiles>=23.0.0
+
+# OpenAI API client (replaces Gemini) - Requires 1.107+ for Responses API
+openai>=1.107.3
+
+# Database access
+# (SQLite3 is included in Python standard library)
+
+# Optional: Development and testing
+# pytest>=7.0.0
+# pytest-asyncio>=0.21.0
