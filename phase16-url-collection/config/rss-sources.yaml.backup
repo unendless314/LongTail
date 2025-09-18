@@ -1,0 +1,3667 @@
+sources:
+- id: 1
+  title: 0x Blog - Medium
+  xml_url: https://blog.0xproject.com/feed
+  html_url: https://blog.0xproject.com?source=rss----86e37ca8e375---4/
+  category_id: 1
+  enabled: true
+- id: 2
+  title: 1inch exchange on Medium
+  xml_url: https://medium.com/feed/@1inch-exchange
+  html_url: https://medium.com/@1inch-exchange?source=rss-c4f4cadf8a31------2
+  category_id: 1
+  enabled: true
+- id: 3
+  title: 2key - Medium
+  xml_url: https://medium.com/feed/2key
+  html_url: https://medium.com/2key?source=rss----9d8bf7a70075---4
+  category_id: 1
+  enabled: true
+- id: 4
+  title: Aave
+  xml_url: https://aave.mirror.xyz/feed/atom
+  html_url: https://aave.mirror.xyz/
+  category_id: 1
+  enabled: true
+- id: 5
+  title: Aave Blog - Medium
+  xml_url: https://medium.com/feed/aave
+  html_url: https://medium.com/aave?source=rss----b4ab878e405---4
+  category_id: 1
+  enabled: true
+- id: 6
+  title: ACINQ on Medium
+  xml_url: https://medium.com/feed/@ACINQ
+  html_url: https://medium.com/@ACINQ?source=rss-74c0a4fc8ad0------2
+  category_id: 1
+  enabled: true
+- id: 7
+  title: Alchemist on Medium
+  xml_url: https://medium.com/feed/@alchemistcoin
+  html_url: https://medium.com/@alchemistcoin?source=rss-e06366021637------2
+  category_id: 1
+  enabled: true
+- id: 8
+  title: Alchemix Finance on Medium
+  xml_url: https://medium.com/feed/@alchemixfi
+  html_url: https://medium.com/@alchemixfi?source=rss-f61c1ead72e7------2
+  category_id: 1
+  enabled: true
+- id: 9
+  title: Algorand - Medium
+  xml_url: https://medium.com/feed/algorand
+  html_url: https://medium.com/algorand?source=rss----1841d6b46db8---4
+  category_id: 1
+  enabled: true
+- id: 10
+  title: Alkemi Network - Medium
+  xml_url: https://medium.com/feed/alkemi
+  html_url: https://medium.com/alkemi?source=rss----d948e2a23d9c---4
+  category_id: 1
+  enabled: true
+- id: 11
+  title: Alliance DAO - Medium
+  xml_url: https://medium.com/feed/defi-alliance
+  html_url: https://medium.com/alliancedao?source=rss----8cbc249b47fe---4
+  category_id: 1
+  enabled: true
+- id: 12
+  title: Alpha Finance Lab
+  xml_url: https://blog.alphafinance.io/rss/
+  html_url: https://blog.alphaventuredao.io/
+  category_id: 1
+  enabled: true
+- id: 13
+  title: AltLayer
+  xml_url: https://medium.com/feed/@altlayer
+  html_url: https://medium.com/@altlayer?source=rss-eb54c7376129------2
+  category_id: 1
+  enabled: true
+- id: 14
+  title: Anchorage Digital - Medium
+  xml_url: https://medium.com/feed/anchorage
+  html_url: https://medium.com/anchorage?source=rss----ce238f71fc69---4
+  category_id: 1
+  enabled: true
+- id: 15
+  title: Angle Protocol - Medium
+  xml_url: https://blog.angle.money/feed
+  html_url: https://blog.angle.money?source=rss----ae4bca80c747---4/
+  category_id: 1
+  enabled: true
+- id: 16
+  title: Anoma - Medium
+  xml_url: https://medium.com/feed/anomanetwork
+  html_url: https://medium.com/anomanetwork?source=rss----c5feaf7323ee---4
+  category_id: 1
+  enabled: true
+- id: 17
+  title: Apifiny - Medium
+  xml_url: https://medium.com/feed/apifiny
+  html_url: https://medium.com/apifiny?source=rss----b13cc89e35a7---4
+  category_id: 1
+  enabled: true
+- id: 18
+  title: Aptos
+  xml_url: https://aptoslabs.medium.com/feed
+  html_url: https://medium.com/@aptoslabs?source=rss-70211828fe2e------2
+  category_id: 1
+  enabled: true
+- id: 19
+  title: APWine Finance on Medium
+  xml_url: https://medium.com/feed/@apwine
+  html_url: https://medium.com/@apwine?source=rss-61c39ff7eaa8------2
+  category_id: 1
+  enabled: true
+- id: 20
+  title: Arcana Network on Medium
+  xml_url: https://medium.com/feed/@arcana-network
+  html_url: https://medium.com/@arcana-network?source=rss-aa460d59ab5d------2
+  category_id: 1
+  enabled: true
+- id: 21
+  title: Archer Team on Medium
+  xml_url: https://medium.com/feed/@archerdao
+  html_url: https://medium.com/@archerdao?source=rss-8e982cd365da------2
+  category_id: 1
+  enabled: true
+- id: 22
+  title: ArDrive
+  xml_url: https://ardrive.io/feed/
+  html_url: https://ardrive.io/
+  category_id: 1
+  enabled: true
+- id: 23
+  title: Argent - Medium
+  xml_url: https://medium.com/feed/argenthq
+  html_url: https://medium.com/argenthq?source=rss----e4d9d9d7d52d---4
+  category_id: 1
+  enabled: true
+- id: 24
+  title: Arianee - Medium
+  xml_url: https://medium.com/feed/arianee
+  html_url: https://medium.com/arianee?source=rss----5732deef1f4d---4
+  category_id: 1
+  enabled: true
+- id: 25
+  title: Arweave Project on Medium
+  xml_url: https://medium.com/feed/@arweave
+  html_url: https://medium.com/@arweave?source=rss-6dc77d82a3ce------2
+  category_id: 1
+  enabled: true
+- id: 26
+  title: Askasha.org Blog RSS Feed
+  xml_url: https://akasha.org/rss.xml
+  html_url: https://akasha.org/
+  category_id: 1
+  enabled: true
+- id: 27
+  title: Atvanguard on Medium
+  xml_url: https://medium.com/feed/@atvanguard
+  html_url: https://medium.com/@atvanguard?source=rss-694ca2a647c1------2
+  category_id: 1
+  enabled: true
+- id: 28
+  title: Augur Weekly
+  xml_url: https://augur.substack.com/feed/
+  html_url: https://augur.substack.com/
+  category_id: 1
+  enabled: true
+- id: 29
+  title: Authereum - Medium
+  xml_url: https://medium.com/feed/authereum
+  html_url: https://medium.com/authereum?source=rss----6420f9b3810c---4
+  category_id: 1
+  enabled: true
+- id: 30
+  title: Automata Network on Medium
+  xml_url: https://medium.com/feed/@automatanetwork
+  html_url: https://medium.com/@automatanetwork?source=rss-f15317e02c04------2
+  category_id: 1
+  enabled: true
+- id: 31
+  title: Ava Labs on Medium
+  xml_url: https://medium.com/feed/@avalabs
+  html_url: https://medium.com/@avalabs?source=rss-2d09314f14e9------2
+  category_id: 1
+  enabled: true
+- id: 32
+  title: Avalanche on Medium
+  xml_url: https://medium.com/feed/@avalancheavax
+  html_url: https://medium.com/@avalancheavax?source=rss-f7c9f4ea738f------2
+  category_id: 1
+  enabled: true
+- id: 33
+  title: Aztec Network - Medium
+  xml_url: https://medium.com/feed/aztec-protocol
+  html_url: https://medium.com/aztec-protocol?source=rss----f75d14c7bf64---4
+  category_id: 1
+  enabled: true
+- id: 34
+  title: Babylon.finance - Medium
+  xml_url: https://medium.com/feed/babylon-finance
+  html_url: https://medium.com/babylon-finance?source=rss----ac45421e0985---4
+  category_id: 1
+  enabled: true
+- id: 35
+  title: Badger DAO 🦡 on Medium
+  xml_url: https://medium.com/feed/@badgerdao
+  html_url: https://medium.com/@badgerdao?source=rss-ffca8eca24a------2
+  category_id: 1
+  enabled: true
+- id: 36
+  title: Bakkt Blog - Medium
+  xml_url: https://medium.com/feed/bakkt-blog
+  html_url: https://medium.com/bakkt-blog?source=rss----651ee7a81f08---4
+  category_id: 1
+  enabled: true
+- id: 37
+  title: Balancer Protocol - Medium
+  xml_url: https://medium.com/feed/balancer-protocol
+  html_url: https://medium.com/balancer-protocol?source=rss----c0ac9f127fc5---4
+  category_id: 1
+  enabled: true
+- id: 38
+  title: Bancor - Medium
+  xml_url: https://blog.bancor.network/feed/
+  html_url: https://blog.bancor.network?source=rss----ea0872525293---4/
+  category_id: 1
+  enabled: true
+- id: 39
+  title: BanklessDAO - Medium
+  xml_url: https://medium.com/feed/bankless-dao
+  html_url: https://medium.com/bankless-dao?source=rss----2e8b6adb479c---4
+  category_id: 1
+  enabled: true
+- id: 40
+  title: BarnBridge - Medium
+  xml_url: https://medium.com/feed/barnbridge
+  html_url: https://medium.com/barnbridge?source=rss----c360cdb00b16---4
+  category_id: 1
+  enabled: true
+- id: 41
+  title: BEAM Privacy - Medium
+  xml_url: https://medium.com/feed/beam-mw
+  html_url: https://medium.com/beam-mw?source=rss----dc2e8961f33f---4
+  category_id: 1
+  enabled: true
+- id: 42
+  title: BENQI on Medium
+  xml_url: https://medium.com/feed/@benqifinance
+  html_url: https://medium.com/@benqifinance?source=rss-742a4284a7c9------2
+  category_id: 1
+  enabled: true
+- id: 43
+  title: Bisq
+  xml_url: https://bisq.network/blog/feed.atom
+  html_url: https://bisq.network/
+  category_id: 1
+  enabled: true
+- id: 44
+  title: Bitcoin Core releases
+  xml_url: https://bitcoin.org/en/rss/releases.rss
+  html_url: https://bitcoin.org/en/version-history
+  category_id: 1
+  enabled: true
+- id: 45
+  title: Bitfinex blog
+  xml_url: http://blog.bitfinex.com/feed/
+  html_url: https://blog.bitfinex.com/
+  category_id: 1
+  enabled: true
+- id: 46
+  title: BitGo Blog - Medium
+  xml_url: https://blog.bitgo.com/feed
+  html_url: https://blog.bitgo.com?source=rss----9f21e8f3e4cf---4/
+  category_id: 1
+  enabled: true
+- id: 47
+  title: BitMEX Blog
+  xml_url: https://blog.bitmex.com/feed/
+  html_url: https://blog.bitmex.com/
+  category_id: 1
+  enabled: true
+- id: 48
+  title: BitMEX Blog (Chinese)
+  xml_url: https://blog.bitmex.com/feed/?lang=zh_CN
+  html_url: https://blog.bitmex.com/
+  category_id: 1
+  enabled: true
+- id: 49
+  title: Bitquery
+  xml_url: https://bitquery.io/feed
+  html_url: https://bitquery.io/
+  category_id: 1
+  enabled: true
+- id: 50
+  title: Bitwise Asset Management - Medium
+  xml_url: https://medium.com/feed/bitwise-asset-management
+  html_url: https://medium.com/bitwise-asset-management?source=rss----eca2e68c9fe1---4
+  category_id: 1
+  enabled: true
+- id: 51
+  title: Blockchain.com
+  xml_url: https://medium.com/feed/blockchain
+  html_url: https://medium.com/blockchain?source=rss----8ac49aa8fe03---4
+  category_id: 1
+  enabled: true
+- id: 52
+  title: Blockfolio on Medium
+  xml_url: https://medium.com/feed/@Blockfolio
+  html_url: https://medium.com/@blockfolio?source=rss-1de88e7fa3dd------2
+  category_id: 1
+  enabled: true
+- id: 53
+  title: BlockNative
+  xml_url: https://blog.blocknative.com/blog/rss.xml
+  html_url: https://www.blocknative.com/blog
+  category_id: 1
+  enabled: true
+- id: 54
+  title: BlockRocket - Medium
+  xml_url: https://medium.com/feed/blockrocket
+  html_url: https://medium.com/blockrocket?source=rss----7f76c9c078cf---4
+  category_id: 1
+  enabled: true
+- id: 55
+  title: BlocksetHQ - Medium
+  xml_url: https://medium.com/feed/blocksethq
+  html_url: https://medium.com/blocksethq?source=rss----9750d5009905---4
+  category_id: 1
+  enabled: true
+- id: 56
+  title: Blockstream
+  xml_url: https://blog.blockstream.com/rss/
+  html_url: https://blog.blockstream.com/
+  category_id: 1
+  enabled: true
+- id: 57
+  title: Blockstream on Medium
+  xml_url: https://medium.com/feed/@blockstream
+  html_url: https://medium.com/@blockstream?source=rss-b04e9938aa06------2
+  category_id: 1
+  enabled: true
+- id: 58
+  title: BlockWallet on Medium
+  xml_url: https://medium.com/feed/@blockwallet
+  html_url: https://medium.com/@blockwallet?source=rss-dcf6523f0415------2
+  category_id: 1
+  enabled: true
+- id: 59
+  title: Blockware Research & Publications - Blockware Solutions
+  xml_url: https://www.blockwaresolutions.com/research-and-publications?format=rss
+  html_url: https://www.blockwaresolutions.com/research-and-publications/
+  category_id: 1
+  enabled: true
+- id: 60
+  title: Blog - Trust Machines
+  xml_url: https://www.trustmachines.co/blog?format=rss
+  html_url: https://www.trustmachines.co/blog/
+  category_id: 1
+  enabled: true
+- id: 61
+  title: Blog on Berty Technologies
+  xml_url: https://berty.tech/blog/index.xml
+  html_url: https://berty.tech/blog/
+  category_id: 1
+  enabled: true
+- id: 62
+  title: bloXroute Team on Medium
+  xml_url: https://medium.com/feed/@bloxroutelabs
+  html_url: https://medium.com/@bloxroutelabs?source=rss-ca4f4916e54f------2
+  category_id: 1
+  enabled: true
+- id: 63
+  title: Bluesky
+  xml_url: https://blueskyweb.xyz/rss.xml
+  html_url: https://blueskyweb.xyz/
+  category_id: 1
+  enabled: true
+- id: 64
+  title: bluewallet - Medium
+  xml_url: https://medium.com/feed/bluewallet
+  html_url: https://medium.com/bluewallet?source=rss----e015e4cf0a9---4
+  category_id: 1
+  enabled: true
+- id: 65
+  title: Boba
+  xml_url: https://boba.network/feed/
+  html_url: https://boba.network/
+  category_id: 1
+  enabled: true
+- id: 66
+  title: Borderless Capital on Medium
+  xml_url: https://medium.com/feed/@borderlesscapital
+  html_url: https://medium.com/@borderlesscapital?source=rss-554e3c0c6258------2
+  category_id: 1
+  enabled: true
+- id: 67
+  title: Bounce.finance on Medium
+  xml_url: https://medium.com/feed/@bouncefinance
+  html_url: https://medium.com/@bouncefinance?source=rss-74b4e5aa79f6------2
+  category_id: 1
+  enabled: true
+- id: 68
+  title: Brave Browser
+  xml_url: https://brave.com/blog/feed
+  html_url: https://brave.com/blog/
+  category_id: 1
+  enabled: true
+- id: 69
+  title: Breez Technology - Medium
+  xml_url: https://medium.com/feed/breez-technology
+  html_url: https://medium.com/breez-technology?source=rss----5f269a6c2ae1---4
+  category_id: 1
+  enabled: true
+- id: 70
+  title: Caitlin Long
+  xml_url: https://caitlin-long.com/feed/
+  html_url: https://caitlin-long.com/
+  category_id: 1
+  enabled: true
+- id: 71
+  title: Cartesi - Medium
+  xml_url: https://medium.com/feed/cartesi
+  html_url: https://medium.com/cartesi?source=rss----3d101cbe0e79---4
+  category_id: 1
+  enabled: true
+- id: 72
+  title: Casa Blog
+  xml_url: https://blog.keys.casa/rss/
+  html_url: https://blog.keys.casa/
+  category_id: 1
+  enabled: true
+- id: 73
+  title: Celer Network
+  xml_url: https://blog.celer.network/feed/
+  html_url: https://blog.celer.network/
+  category_id: 1
+  enabled: true
+- id: 74
+  title: Celestia Blog
+  xml_url: https://blog.celestia.org/rss/
+  html_url: https://blog.celestia.org/
+  category_id: 1
+  enabled: true
+- id: 75
+  title: Centre blog - Medium
+  xml_url: https://medium.com/feed/centre-blog
+  html_url: https://medium.com/centre-blog?source=rss----f6dff22fec50---4
+  category_id: 1
+  enabled: true
+- id: 76
+  title: Centrifuge - Medium
+  xml_url: https://medium.com/feed/centrifuge
+  html_url: https://medium.com/centrifuge?source=rss----3fedb79e85fe---4
+  category_id: 1
+  enabled: true
+- id: 77
+  title: ChainFeeds
+  xml_url: http://mirror.xyz/chainfeeds.eth/feed/atom
+  html_url: https://mirror.xyz/chainfeeds.eth/
+  category_id: 1
+  enabled: true
+- id: 78
+  title: Chainlink
+  xml_url: https://blog.chain.link/rss/
+  html_url: https://blog.chain.link/
+  category_id: 1
+  enabled: true
+- id: 79
+  title: ChainSafe - Medium
+  xml_url: https://medium.com/feed/chainsafe-systems
+  html_url: https://blog.chainsafe.io?source=rss----5bc1bd9a4d33---4/
+  category_id: 1
+  enabled: true
+- id: 80
+  title: ChainSecurity - Medium
+  xml_url: https://medium.com/feed/chainsecurity
+  html_url: https://medium.com/chainsecurity?source=rss----1ce063846624---4
+  category_id: 1
+  enabled: true
+- id: 81
+  title: Charm - Medium
+  xml_url: https://medium.com/feed/charmfinance
+  html_url: https://medium.com/charmfinance?source=rss----e3d6417747b5---4
+  category_id: 1
+  enabled: true
+- id: 82
+  title: Chia Network
+  xml_url: https://chia.net/feed.xml
+  html_url: https://chia.net/
+  category_id: 1
+  enabled: true
+- id: 83
+  title: Circle Blog
+  xml_url: https://www.circle.com/blog/rss.xml
+  html_url: https://www.circle.com/blog
+  category_id: 1
+  enabled: true
+- id: 84
+  title: CityDAO
+  xml_url: http://city.mirror.xyz/feed/atom
+  html_url: https://city.mirror.xyz/
+  category_id: 1
+  enabled: true
+- id: 85
+  title: Clipper
+  xml_url: https://blog.clipper.exchange/rss
+  html_url: https://blog.clipper.exchange/
+  category_id: 1
+  enabled: true
+- id: 86
+  title: clr.fund
+  xml_url: http://blog.clr.fund/feed
+  html_url: https://blog.clr.fund/
+  category_id: 1
+  enabled: true
+- id: 87
+  title: CMT Digital Limited on Medium
+  xml_url: https://medium.com/feed/@CMTDigitalLtd
+  html_url: https://medium.com/@cmtdigitalltd?source=rss-3f56c0cc3760------2
+  category_id: 1
+  enabled: true
+- id: 88
+  title: Coin Center
+  xml_url: https://www.coincenter.org/feed
+  html_url: https://www.coincenter.org/
+  category_id: 1
+  enabled: true
+- id: 89
+  title: Colony Blog
+  xml_url: https://blog.colony.io/rss/
+  html_url: https://blog.colony.io/
+  category_id: 1
+  enabled: true
+- id: 90
+  title: Compound - Medium
+  xml_url: https://medium.com/feed/compound-finance
+  html_url: https://medium.com/compound-finance?source=rss----22e4df2110f5---4
+  category_id: 1
+  enabled: true
+- id: 91
+  title: Concourse Open
+  xml_url: https://concourseopen.com/blog/feed
+  html_url: https://concourseopen.com/blog
+  category_id: 1
+  enabled: true
+- id: 92
+  title: Connext - Medium
+  xml_url: https://medium.com/feed/connext
+  html_url: https://blog.connext.network?source=rss----2ac5b00f188e---4/
+  category_id: 1
+  enabled: true
+- id: 93
+  title: ConsenSys
+  xml_url: https://feeds.feedburner.com/ConsenSys/posts
+  html_url: https://consensys.net/
+  category_id: 1
+  enabled: true
+- id: 94
+  title: ConsenSys Media - Medium
+  xml_url: https://media.consensys.net/feed
+  html_url: https://media.consensys.net?source=rss----3018c972aab8---4/
+  category_id: 1
+  enabled: true
+- id: 95
+  title: Convergence Finance on Medium
+  xml_url: https://medium.com/feed/@convergencefinance
+  html_url: https://medium.com/@convergencefinance?source=rss-4c4afe7e003b------2
+  category_id: 1
+  enabled: true
+- id: 96
+  title: Crypto.com | Official Blog
+  xml_url: https://blog.crypto.com/rss/
+  html_url: https://blog.crypto.com/
+  category_id: 1
+  enabled: true
+- id: 97
+  title: Curve Finance
+  xml_url: https://blog.curve.fi/feed
+  html_url: https://blog.curve.fi/
+  category_id: 1
+  enabled: true
+- id: 98
+  title: DAOfi - Medium
+  xml_url: https://medium.com/feed/daofi
+  html_url: https://medium.com/daofi?source=rss----a599c834877c---4
+  category_id: 1
+  enabled: true
+- id: 99
+  title: Dapper Labs on Medium
+  xml_url: https://medium.com/feed/@hellodapper
+  html_url: https://medium.com/@hellodapper?source=rss-6544777e30d2------2
+  category_id: 1
+  enabled: true
+- id: 100
+  title: Decentraland
+  xml_url: https://decentraland.org/blog/feed.xml
+  html_url: https://decentraland.org/blog/
+  category_id: 1
+  enabled: true
+- id: 101
+  title: Defi Lab on Medium
+  xml_url: https://medium.com/feed/@defi-lab
+  html_url: https://medium.com/@defi-lab?source=rss-915f6bb96892------2
+  category_id: 1
+  enabled: true
+- id: 102
+  title: DeFi Saver - Medium
+  xml_url: https://medium.com/feed/defi-saver
+  html_url: https://medium.com/defi-saver?source=rss----7a348acbc4a4---4
+  category_id: 1
+  enabled: true
+- id: 103
+  title: DeGate Team on Medium
+  xml_url: https://medium.com/feed/@degate
+  html_url: https://medium.com/@degate?source=rss-a24c95fa993d------2
+  category_id: 1
+  enabled: true
+- id: 104
+  title: DEGO on Medium
+  xml_url: https://medium.com/feed/@degofinance
+  html_url: https://medium.com/@degofinance?source=rss-505a08ac3de1------2
+  category_id: 1
+  enabled: true
+- id: 105
+  title: Delphinus Lab
+  xml_url: https://delphinuslab.com/feed/
+  html_url: https://delphinuslab.com/
+  category_id: 1
+  enabled: true
+- id: 106
+  title: Deribit Insights
+  xml_url: https://blog.deribit.com/feed/
+  html_url: https://insights.deribit.com/
+  category_id: 1
+  enabled: true
+- id: 107
+  title: DerivaDEX - Medium
+  xml_url: https://medium.com/feed/derivadex
+  html_url: https://medium.com/derivadex?source=rss----7c760cf81e2a---4
+  category_id: 1
+  enabled: true
+- id: 108
+  title: DFINITY on Medium
+  xml_url: https://medium.com/feed/@dfinity
+  html_url: https://medium.com/@dfinity?source=rss-f46cd59473d8------2
+  category_id: 1
+  enabled: true
+- id: 109
+  title: dForce - Medium
+  xml_url: https://medium.com/feed/dforcenet
+  html_url: https://medium.com/dforcenet?source=rss----ed9dcd685d4a---4
+  category_id: 1
+  enabled: true
+- id: 110
+  title: dHEDGE on Medium
+  xml_url: https://medium.com/feed/@dhedgeorg
+  html_url: https://medium.com/@dhedgeorg?source=rss-ad98078febf1------2
+  category_id: 1
+  enabled: true
+- id: 111
+  title: DIA Insights - Medium
+  xml_url: https://medium.com/feed/dia-insights
+  html_url: https://medium.com/dia-insights?source=rss----f4e4fee4b1de---4
+  category_id: 1
+  enabled: true
+- id: 112
+  title: DMM DAO - Medium
+  xml_url: https://medium.com/feed/dmm-dao
+  html_url: https://medium.com/dmm-dao?source=rss----421e966e10fa---4
+  category_id: 1
+  enabled: true
+- id: 113
+  title: DuckDAO - Medium
+  xml_url: https://medium.com/feed/duckdao
+  html_url: https://medium.com/duckdao?source=rss----3c7886fabf1f---4
+  category_id: 1
+  enabled: true
+- id: 114
+  title: dYdX - The Integral
+  xml_url: https://integral.dydx.exchange/rss/
+  html_url: https://integral.dydx.exchange/
+  category_id: 1
+  enabled: true
+- id: 115
+  title: Edgeware
+  xml_url: https://blog.edgewa.re/rss/
+  html_url: https://blog.edgewa.re/
+  category_id: 1
+  enabled: true
+- id: 116
+  title: EGL on Medium
+  xml_url: https://medium.com/feed/@eglvote
+  html_url: https://medium.com/@eglvote?source=rss-d9b260dc303d------2
+  category_id: 1
+  enabled: true
+- id: 117
+  title: Electric Coin Company
+  xml_url: https://electriccoin.co/feed/
+  html_url: https://electriccoin.co/
+  category_id: 1
+  enabled: true
+- id: 118
+  title: Electron Labs - Medium
+  xml_url: https://medium.com/feed/electron-labs
+  html_url: https://medium.com/electron-labs?source=rss----e522118f0019---4
+  category_id: 1
+  enabled: true
+- id: 119
+  title: Element Finance - Medium
+  xml_url: https://medium.com/feed/element-finance
+  html_url: https://medium.com/element-finance?source=rss----c970070d83e1---4
+  category_id: 1
+  enabled: true
+- id: 120
+  title: Enigma - Medium
+  xml_url: http://blog.enigma.co/rss
+  html_url: https://blog.enigma.co?source=rss----6cb5d792f282---4/
+  category_id: 1
+  enabled: true
+- id: 121
+  title: ENS
+  xml_url: https://ens.mirror.xyz/feed/atom
+  html_url: https://ens.mirror.xyz/
+  category_id: 1
+  enabled: true
+- id: 122
+  title: EnsoFinance - Medium
+  xml_url: https://medium.com/feed/ensofinance
+  html_url: https://medium.com/ensofinance?source=rss----cd7c74b58282---4
+  category_id: 1
+  enabled: true
+- id: 123
+  title: Enterprise Ethereum Alliance
+  xml_url: https://entethalliance.org/feed/
+  html_url: https://entethalliance.org/
+  category_id: 1
+  enabled: true
+- id: 124
+  title: Enzyme - Medium
+  xml_url: https://medium.com/feed/melonprotocol
+  html_url: https://medium.com/enzymefinance?source=rss----738060d65eb9---4
+  category_id: 1
+  enabled: true
+- id: 125
+  title: EOSIO
+  xml_url: https://eos.io/feed/
+  html_url: https://eos.io/
+  category_id: 1
+  enabled: true
+- id: 126
+  title: Equilibrium - Medium
+  xml_url: https://medium.com/feed/equilibrium-eosdt
+  html_url: https://medium.com/equilibrium-eosdt?source=rss----57df018d3ce6---4
+  category_id: 1
+  enabled: true
+- id: 127
+  title: ErisX
+  xml_url: https://www.erisx.com/feed/
+  html_url: https://www.erisx.com/
+  category_id: 1
+  enabled: true
+- id: 128
+  title: ErisX Insights on Medium
+  xml_url: https://medium.com/feed/@erisxinsights
+  html_url: https://medium.com/@erisxinsights?source=rss-4bda2338fcd9------2
+  category_id: 1
+  enabled: true
+- id: 129
+  title: Esprezzo Blog
+  xml_url: https://blog.esprezzo.io/rss.xml
+  html_url: https://blog.esprezzo.io/
+  category_id: 1
+  enabled: true
+- id: 130
+  title: Ethereum Blog
+  xml_url: https://blog.ethereum.org/feed.xml
+  html_url: https://blog.ethereum.org/
+  category_id: 1
+  enabled: true
+- id: 131
+  title: Ethereum Cat Herders - Medium
+  xml_url: https://medium.com/feed/ethereum-cat-herders
+  html_url: https://medium.com/ethereum-cat-herders?source=rss----cb99bef2c5dc---4
+  category_id: 1
+  enabled: true
+- id: 132
+  title: Ethereum Swarm - Medium
+  xml_url: https://medium.com/feed/ethereum-swarm
+  html_url: https://medium.com/ethereum-swarm?source=rss----6491b1f2d8f9---4
+  category_id: 1
+  enabled: true
+- id: 133
+  title: Ethereum World Blog
+  xml_url: https://blog.ethereum.world/rss/
+  html_url: https://blog.ethereum.world/
+  category_id: 1
+  enabled: true
+- id: 134
+  title: Ethernity Chain on Medium
+  xml_url: https://medium.com/feed/@ethernitychain
+  html_url: https://medium.com/@ethernitychain?source=rss-162d5aab32c4------2
+  category_id: 1
+  enabled: true
+- id: 135
+  title: Etherscan Blog - Medium
+  xml_url: https://medium.com/feed/etherscan-blog
+  html_url: https://medium.com/etherscan-blog?source=rss----3f7df27da979---4
+  category_id: 1
+  enabled: true
+- id: 136
+  title: eToro
+  xml_url: https://www.etoro.com/en-us/news-and-analysis/crypto/feed/
+  html_url: https://www.etoro.com/en-us/news-and-analysis/crypto/feed/
+  category_id: 1
+  enabled: true
+- id: 137
+  title: Euler Newsletter
+  xml_url: https://newsletter.euler.finance/feed
+  html_url: https://newsletter.euler.finance/
+  category_id: 1
+  enabled: true
+- id: 138
+  title: Fei Protocol - Medium
+  xml_url: https://medium.com/feed/fei-protocol
+  html_url: https://medium.com/fei-protocol?source=rss----b0badb1560ea---4
+  category_id: 1
+  enabled: true
+- id: 139
+  title: Filecoin
+  xml_url: https://filecoin.io/blog/feed/index.xml
+  html_url: https://filecoin.io/blog/feed/
+  category_id: 1
+  enabled: true
+- id: 140
+  title: Findora - Medium
+  xml_url: https://medium.com/feed/findora
+  html_url: https://medium.com/findora?source=rss----3cb84c699100---4
+  category_id: 1
+  enabled: true
+- id: 141
+  title: FIO Blog - Medium
+  xml_url: https://medium.com/feed/fio-blog
+  html_url: https://medium.com/fio-blog?source=rss----512dde304f1a---4
+  category_id: 1
+  enabled: true
+- id: 142
+  title: Firefly - Medium
+  xml_url: https://medium.com/feed/dtrade
+  html_url: https://medium.com/firefly?source=rss----c8d458de65e5---4
+  category_id: 1
+  enabled: true
+- id: 143
+  title: Flashbots - Medium
+  xml_url: https://medium.com/feed/flashbots
+  html_url: https://medium.com/flashbots?source=rss----cedc9103358b---4
+  category_id: 1
+  enabled: true
+- id: 144
+  title: Fleek Blog
+  xml_url: https://blog.fleek.co/rss.xml
+  html_url: https://blog.fleek.co/
+  category_id: 1
+  enabled: true
+- id: 145
+  title: Flexa - Medium
+  xml_url: https://medium.com/feed/flexa
+  html_url: https://medium.com/flexa?source=rss----1c78872c0f5a---4
+  category_id: 1
+  enabled: true
+- id: 146
+  title: Float Protocol on Medium
+  xml_url: https://medium.com/feed/@floatprotocol
+  html_url: https://medium.com/@floatprotocol?source=rss-f0ba53b91a14------2
+  category_id: 1
+  enabled: true
+- id: 147
+  title: Fluidity - Medium
+  xml_url: https://medium.com/feed/fluidity
+  html_url: https://medium.com/fluidity?source=rss----3ae031e78825---4
+  category_id: 1
+  enabled: true
+- id: 148
+  title: Force on Medium
+  xml_url: https://medium.com/feed/@forcedao
+  html_url: https://medium.com/@forcedao?source=rss-e0f61a4e39fd------2
+  category_id: 1
+  enabled: true
+- id: 149
+  title: Forta Network
+  xml_url: https://forta.org/blog/feed
+  html_url: https://forta.org/
+  category_id: 1
+  enabled: true
+- id: 150
+  title: Frame Labs
+  xml_url: https://blog.frame.sh/rss/
+  html_url: https://blog.frame.sh/
+  category_id: 1
+  enabled: true
+- id: 151
+  title: Fuel Labs
+  xml_url: https://fuel-labs.ghost.io/rss/
+  html_url: https://fuel-labs.ghost.io/
+  category_id: 1
+  enabled: true
+- id: 152
+  title: Futureswap - Medium
+  xml_url: https://medium.com/feed/futureswap
+  html_url: https://medium.com/futureswap?source=rss----29e14fc8a5a0---4
+  category_id: 1
+  enabled: true
+- id: 153
+  title: Gelato Network on Medium
+  xml_url: https://medium.com/feed/@gelatonetwork
+  html_url: https://medium.com/@gelatonetwork?source=rss-138670364fdd------2
+  category_id: 1
+  enabled: true
+- id: 154
+  title: Ghost
+  xml_url: https://ghost.org/changelog/rss/
+  html_url: https://ghost.org/changelog/
+  category_id: 1
+  enabled: true
+- id: 155
+  title: Gitcoin's Blog
+  xml_url: https://gitcoin.co/blog/feed/
+  html_url: https://gitcoin.co/blog/
+  category_id: 1
+  enabled: true
+- id: 156
+  title: GiveCrypto.org - Medium
+  xml_url: https://medium.com/feed/givecrypto
+  html_url: https://medium.com/givecrypto?source=rss----714f6f68e5be---4
+  category_id: 1
+  enabled: true
+- id: 157
+  title: Gnosis - Medium
+  xml_url: https://blog.gnosis.pm/feed
+  html_url: https://blog.gnosis.pm?source=rss----ea1d6ddec010---4/
+  category_id: 1
+  enabled: true
+- id: 158
+  title: Gnosis on Medium
+  xml_url: https://medium.com/feed/@gnosisPM
+  html_url: https://medium.com/@gnosisPM?source=rss-e7281ad70ea------2
+  category_id: 1
+  enabled: true
+- id: 159
+  title: Gnosis Safe
+  xml_url: https://safe.mirror.xyz/feed/atom
+  html_url: https://safe.mirror.xyz/
+  category_id: 1
+  enabled: true
+- id: 160
+  title: Golem
+  xml_url: https://blog.golemproject.net/feed
+  html_url: https://blog.golemproject.net/
+  category_id: 1
+  enabled: true
+- id: 161
+  title: GoodGhosting on Medium
+  xml_url: https://medium.com/feed/@goodghosting
+  html_url: https://medium.com/@goodghosting?source=rss-ce37c71232eb------2
+  category_id: 1
+  enabled: true
+- id: 162
+  title: GPU Report on Medium
+  xml_url: https://medium.com/feed/@raiden_network
+  html_url: https://medium.com/@raiden_network?source=rss-7f4283e262ec------2
+  category_id: 1
+  enabled: true
+- id: 163
+  title: Grayscale Investments
+  xml_url: https://www.globenewswire.com/SubscribeToRss/uYBer3uzJgsFPGKc1jORaA%3d%3d
+  html_url: https://www.globenewswire.com/RssFeed/Organization/jINPji4SQ9aFRzTPilg1xQ==
+  category_id: 1
+  enabled: true
+- id: 164
+  title: GridPlus - Medium
+  xml_url: https://blog.gridplus.io/feed
+  html_url: https://blog.gridplus.io?source=rss----40c8ba40960---4/
+  category_id: 1
+  enabled: true
+- id: 165
+  title: Gro on Medium
+  xml_url: https://medium.com/feed/@groprotocol
+  html_url: https://medium.com/@groprotocol?source=rss-5e3d2ad71cc6------2
+  category_id: 1
+  enabled: true
+- id: 166
+  title: gyroscope-protocol - Medium
+  xml_url: https://medium.com/feed/gyroscope-protocol
+  html_url: https://medium.com/gyroscope-protocol?source=rss----1d44736f4db6---4
+  category_id: 1
+  enabled: true
+- id: 167
+  title: Hang
+  xml_url: https://mirror.xyz/0x86D4b75B33989e04cfaA630d243642a7784e06ED/feed/atom
+  html_url: https://mirror.xyz/0x86D4b75B33989e04cfaA630d243642a7784e06ED/
+  category_id: 1
+  enabled: true
+- id: 168
+  title: Helium Foundation on Medium
+  xml_url: https://medium.com/feed/@dewialliance
+  html_url: https://medium.com/@dewialliance?source=rss-a789e9404ef7------2
+  category_id: 1
+  enabled: true
+- id: 169
+  title: Hermez | Blog
+  xml_url: https://blog.hermez.io/feed
+  html_url: https://blog.hermez.io/
+  category_id: 1
+  enabled: true
+- id: 170
+  title: Hop
+  xml_url: https://hop.mirror.xyz/feed/atom
+  html_url: https://hop.mirror.xyz/
+  category_id: 1
+  enabled: true
+- id: 171
+  title: HOPR - Medium
+  xml_url: https://medium.com/feed/hoprnet
+  html_url: https://medium.com/hoprnet?source=rss----e2d690217e99---4
+  category_id: 1
+  enabled: true
+- id: 172
+  title: Horizon Games - Medium
+  xml_url: https://medium.com/feed/horizongames
+  html_url: https://medium.com/horizongames?source=rss----1c57cdf4f813---4
+  category_id: 1
+  enabled: true
+- id: 173
+  title: Hyperledger
+  xml_url: https://www.hyperledger.org/feed
+  html_url: https://www.hyperledger.org/
+  category_id: 1
+  enabled: true
+- id: 174
+  title: IDEX Blog
+  xml_url: https://blog.idex.io/all-posts?format=rss
+  html_url: https://blog.idex.io/all-posts/
+  category_id: 1
+  enabled: true
+- id: 175
+  title: Idle on Medium
+  xml_url: https://medium.com/feed/@idlefinance
+  html_url: https://medium.com/@idlefinance?source=rss-da9bdf996fb4------2
+  category_id: 1
+  enabled: true
+- id: 176
+  title: Illuvium on Medium
+  xml_url: https://medium.com/feed/@illuvium
+  html_url: https://medium.com/@illuvium?source=rss-1c2a2f798ba2------2
+  category_id: 1
+  enabled: true
+- id: 177
+  title: InstaDApp - Medium
+  xml_url: https://medium.com/feed/instadapp
+  html_url: https://medium.com/instadapp?source=rss----ec9ccaa9fe7c---4
+  category_id: 1
+  enabled: true
+- id: 178
+  title: Interlay - Medium
+  xml_url: https://medium.com/feed/interlay
+  html_url: https://medium.com/interlay?source=rss----31867097c1a3---4
+  category_id: 1
+  enabled: true
+- id: 179
+  title: IPFS Blog & News
+  xml_url: https://blog.ipfs.io/index.xml
+  html_url: https://blog.ipfs.tech/
+  category_id: 1
+  enabled: true
+- id: 180
+  title: Jack Mallers on Medium
+  xml_url: https://medium.com/feed/@JimmyMow
+  html_url: https://medium.com/@jimmymow?source=rss-fb26851df6e0------2
+  category_id: 1
+  enabled: true
+- id: 181
+  title: Jarvis Network - Medium
+  xml_url: https://medium.com/feed/jarvis-network
+  html_url: https://medium.com/jarvis-network?source=rss----b52144783e2---4
+  category_id: 1
+  enabled: true
+- id: 182
+  title: Keep Network - Medium
+  xml_url: https://blog.keep.network/feed
+  html_url: https://blog.keep.network?source=rss----97dbae9a533---4/
+  category_id: 1
+  enabled: true
+- id: 183
+  title: Keystone Wallet
+  xml_url: https://blog.keyst.one/feed
+  html_url: https://blog.keyst.one?source=rss----a9077bfb4ed8---4/
+  category_id: 1
+  enabled: true
+- id: 184
+  title: Keystone Wallet (Chinese)
+  xml_url: https://mirror.xyz/keystonecn.eth/feed/atom
+  html_url: https://mirror.xyz/keystonecn.eth/
+  category_id: 1
+  enabled: true
+- id: 185
+  title: Klaytn - Medium
+  xml_url: https://medium.com/feed/klaytn
+  html_url: https://medium.com/klaytn?source=rss----fdd4b65b0d8f---4
+  category_id: 1
+  enabled: true
+- id: 186
+  title: Kraken Blog
+  xml_url: https://blog.kraken.com/feed/
+  html_url: https://blog.kraken.com/
+  category_id: 1
+  enabled: true
+- id: 187
+  title: Krystal DeFi - Medium
+  xml_url: https://medium.com/feed/krystaldefi
+  html_url: https://blog.krystal.app?source=rss----c50893e2a0ed---4/
+  category_id: 1
+  enabled: true
+- id: 188
+  title: KYVE - Medium
+  xml_url: https://blog.kyve.network/feed
+  html_url: https://blog.kyve.network?source=rss----e18740274836---4/
+  category_id: 1
+  enabled: true
+- id: 189
+  title: LayerZero Official - Medium
+  xml_url: https://medium.com/feed/layerzero-official
+  html_url: https://medium.com/layerzero-official?source=rss----86a3a7f3e9a7---4
+  category_id: 1
+  enabled: true
+- id: 190
+  title: Ledger
+  xml_url: https://www.ledger.com/category/blog-posts/feed/
+  html_url: https://www.ledger.com/
+  category_id: 1
+  enabled: true
+- id: 191
+  title: LEVERJ - Medium
+  xml_url: https://blog.leverj.io/feed
+  html_url: https://blog.leverj.io?source=rss----1efc2f0df9de---4/
+  category_id: 1
+  enabled: true
+- id: 192
+  title: LexDAOism - Medium
+  xml_url: https://medium.com/feed/lexdaoism
+  html_url: https://medium.com/lexdaoism?source=rss----ca74c08fed97---4
+  category_id: 1
+  enabled: true
+- id: 193
+  title: Lien - Medium
+  xml_url: https://medium.com/feed/lien-finance
+  html_url: https://medium.com/lien-finance?source=rss----7037e013e675---4
+  category_id: 1
+  enabled: true
+- id: 194
+  title: Liquity - Medium
+  xml_url: https://medium.com/feed/liquity
+  html_url: https://medium.com/liquity?source=rss----38abf0a5eb61---4
+  category_id: 1
+  enabled: true
+- id: 195
+  title: Magic - Medium
+  xml_url: https://medium.com/feed/magiclabs
+  html_url: https://medium.com/magiclabs?source=rss----879bd95001c8---4
+  category_id: 1
+  enabled: true
+- id: 196
+  title: Maker Blog
+  xml_url: https://blog.makerdao.com/feed
+  html_url: https://blog.makerdao.com/
+  category_id: 1
+  enabled: true
+- id: 197
+  title: Mask Network (Chinese)
+  xml_url: https://news.mask.io/zh-Hans/rss-feed.xml
+  html_url: http:///zh-Hans
+  category_id: 1
+  enabled: true
+- id: 198
+  title: Matter Labs - Medium
+  xml_url: https://medium.com/feed/matter-labs
+  html_url: https://blog.matter-labs.io?source=rss----bd3444e7f3b9---4/
+  category_id: 1
+  enabled: true
+- id: 199
+  title: Matter Labs on Medium
+  xml_url: https://medium.com/feed/@matterlabs
+  html_url: https://medium.com/@matterlabs?source=rss-ce7010e1f5b3------2
+  category_id: 1
+  enabled: true
+- id: 200
+  title: Mechanism Capital
+  xml_url: https://www.mechanism.capital/feed/
+  html_url: https://www.mechanism.capital/
+  category_id: 1
+  enabled: true
+- id: 201
+  title: Mercuryo - Medium
+  xml_url: https://medium.com/feed/mercuryo
+  html_url: https://medium.com/mercuryo?source=rss----274d18e0c699---4
+  category_id: 1
+  enabled: true
+- id: 202
+  title: MetaCartel DAO - Medium
+  xml_url: https://medium.com/feed/metacartel
+  html_url: https://medium.com/metacartel?source=rss----95022a27897---4
+  category_id: 1
+  enabled: true
+- id: 203
+  title: MetaMask - Medium
+  xml_url: https://medium.com/feed/metamask
+  html_url: https://medium.com/metamask?source=rss----a7c9b269e554---4
+  category_id: 1
+  enabled: true
+- id: 204
+  title: MetisDAO
+  xml_url: https://medium.com/feed/@metisdao
+  html_url: https://medium.com/@metisdao?source=rss-bd38879543ea------2
+  category_id: 1
+  enabled: true
+- id: 205
+  title: Mina Protocol
+  xml_url: https://minaprotocol.com/feed
+  html_url: https://minaprotocol.com/
+  category_id: 1
+  enabled: true
+- id: 206
+  title: MinaProtocol - Medium
+  xml_url: https://medium.com/feed/minaprotocol/
+  html_url: https://medium.com/minaprotocol?source=rss----b335894c85e1---4
+  category_id: 1
+  enabled: true
+- id: 207
+  title: Mining DAO - Medium
+  xml_url: https://medium.com/feed/mining-dao
+  html_url: https://medium.com/mining-dao?source=rss----d03b1308be21---4
+  category_id: 1
+  enabled: true
+- id: 208
+  title: Mintbase - Medium
+  xml_url: https://medium.com/feed/mintbase
+  html_url: https://blog.mintbase.io?source=rss----dd628fb3a722---4/
+  category_id: 1
+  enabled: true
+- id: 209
+  title: Mirror Development
+  xml_url: https://dev.mirror.xyz/feed/atom
+  html_url: https://dev.mirror.xyz/
+  category_id: 1
+  enabled: true
+- id: 210
+  title: MIXMARVEL on Medium
+  xml_url: https://medium.com/feed/@MIXMARVELGAME
+  html_url: https://medium.com/@mixmarvelgame?source=rss-aae187a0e1b------2
+  category_id: 1
+  enabled: true
+- id: 211
+  title: Monolith - Medium
+  xml_url: https://medium.com/feed/monolith
+  html_url: https://medium.com/monolith?source=rss----b4688084ca7e---4
+  category_id: 1
+  enabled: true
+- id: 212
+  title: Moralis
+  xml_url: https://moralis.io/blog/feed/
+  html_url: https://moralis.io/blog/
+  category_id: 1
+  enabled: true
+- id: 213
+  title: mStable - Medium
+  xml_url: https://medium.com/feed/mstable
+  html_url: https://medium.com/mstable?source=rss----51cbfe8929bd---4
+  category_id: 1
+  enabled: true
+- id: 214
+  title: Muun - Medium
+  xml_url: https://medium.com/feed/muunwallet
+  html_url: https://medium.com/muunwallet?source=rss----ec2f323c0a55---4
+  category_id: 1
+  enabled: true
+- id: 215
+  title: MyCrypto - Medium
+  xml_url: https://medium.com/feed/mycrypto
+  html_url: https://medium.com/mycrypto?source=rss----73b403ec792---4
+  category_id: 1
+  enabled: true
+- id: 216
+  title: MyEtherWallet on Medium
+  xml_url: https://medium.com/feed/@myetherwallet
+  html_url: https://medium.com/@myetherwallet?source=rss-a9af0d538df5------2
+  category_id: 1
+  enabled: true
+- id: 217
+  title: Mysterium Network - Medium
+  xml_url: https://medium.com/feed/mysterium-network
+  html_url: https://medium.com/mysterium-network?source=rss----e1f644086cfd---4
+  category_id: 1
+  enabled: true
+- id: 218
+  title: NEAR Protocol
+  xml_url: https://nearprotocol.com/feed/
+  html_url: https://near.org/
+  category_id: 1
+  enabled: true
+- id: 219
+  title: NEAR Protocol - Medium
+  xml_url: https://medium.com/feed/nearprotocol
+  html_url: https://medium.com/nearprotocol?source=rss----1128a53be4a7---4
+  category_id: 1
+  enabled: true
+- id: 220
+  title: Neo blog posts list
+  xml_url: https://neo.org/blog/rss?language=zh
+  html_url: https://neo.org/blog
+  category_id: 1
+  enabled: true
+- id: 221
+  title: Nethermind.eth - Medium
+  xml_url: https://medium.com/feed/nethermind-eth
+  html_url: https://medium.com/nethermind-eth?source=rss----1bff9efe177b---4
+  category_id: 1
+  enabled: true
+- id: 222
+  title: Nexo - Medium
+  xml_url: https://medium.com/feed/nexo
+  html_url: https://medium.com/nexo?source=rss----e822ef111e82---4
+  category_id: 1
+  enabled: true
+- id: 223
+  title: Nexus Mutual - Medium
+  xml_url: https://medium.com/feed/nexus-mutual
+  html_url: https://medium.com/nexus-mutual?source=rss----d805f56259b0---4
+  category_id: 1
+  enabled: true
+- id: 224
+  title: nickler's
+  xml_url: https://nickler.ninja/atom.xml
+  html_url: null
+  category_id: 1
+  enabled: true
+- id: 225
+  title: NKN - Medium
+  xml_url: https://medium.com/feed/nknetwork
+  html_url: https://medium.com/nknetwork?source=rss----74a530315018---4
+  category_id: 1
+  enabled: true
+- id: 226
+  title: NODE from Voyager
+  xml_url: https://www.investvoyager.com/blog/rss
+  html_url: https://www.investvoyager.com/blog/
+  category_id: 1
+  enabled: true
+- id: 227
+  title: Nodle - Medium
+  xml_url: https://medium.com/feed/nodle-io
+  html_url: https://medium.com/nodle-io?source=rss----6fd562c04010---4
+  category_id: 1
+  enabled: true
+- id: 228
+  title: Nomic Foundation - Medium
+  xml_url: https://medium.com/feed/nomic-foundation-blog
+  html_url: https://medium.com/nomic-foundation-blog?source=rss----2db11fd1fd8e---4
+  category_id: 1
+  enabled: true
+- id: 229
+  title: Nomics Blog
+  xml_url: https://blog.nomics.com/feed/
+  html_url: https://nomics.com/blog
+  category_id: 1
+  enabled: true
+- id: 230
+  title: Notes.Finance - Medium
+  xml_url: https://medium.com/feed/notes-finance
+  html_url: https://medium.com/notes-finance?source=rss----ba17caaefdfc---4
+  category_id: 1
+  enabled: true
+- id: 231
+  title: NuCypher
+  xml_url: https://blog.nucypher.com/rss/
+  html_url: https://blog.nucypher.com/
+  category_id: 1
+  enabled: true
+- id: 232
+  title: Nym on Medium
+  xml_url: https://medium.com/feed/@nymtech
+  html_url: https://medium.com/@nymtech?source=rss-31df456bf882------2
+  category_id: 1
+  enabled: true
+- id: 233
+  title: Offchain Labs
+  xml_url: https://offchain.medium.com/feed
+  html_url: https://medium.com/@offchain?source=rss-bf4bb58fa5e5------2
+  category_id: 1
+  enabled: true
+- id: 234
+  title: Offchain Labs (Arbitrum)
+  xml_url: https://medium.com/feed/offchainlabs
+  html_url: https://medium.com/offchainlabs?source=rss----8fe9b9975433---4
+  category_id: 1
+  enabled: true
+- id: 235
+  title: OmniBOLT - Medium
+  xml_url: https://medium.com/feed/omnibolt
+  html_url: https://medium.com/omnibolt?source=rss----5771bfed6642---4
+  category_id: 1
+  enabled: true
+- id: 236
+  title: OpenDAO - Medium
+  xml_url: https://medium.com/feed/opendao
+  html_url: https://medium.com/opendao?source=rss----264b0082a1fe---4
+  category_id: 1
+  enabled: true
+- id: 237
+  title: OpenGSN on Medium
+  xml_url: https://medium.com/feed/@opengsn
+  html_url: https://medium.com/@opengsn?source=rss-6b884a5e08ce------2
+  category_id: 1
+  enabled: true
+- id: 238
+  title: OpenNode Blog
+  xml_url: https://www.opennode.co/blog/feed/
+  html_url: https://www.opennode.com/blog/
+  category_id: 1
+  enabled: true
+- id: 239
+  title: OpenZeppelin blog
+  xml_url: https://blog.openzeppelin.com/feed/
+  html_url: https://blog.openzeppelin.com/
+  category_id: 1
+  enabled: true
+- id: 240
+  title: Opium Team - Medium
+  xml_url: https://medium.com/feed/opium-network
+  html_url: https://medium.com/opium-network?source=rss----7cecf055b4bc---4
+  category_id: 1
+  enabled: true
+- id: 241
+  title: Opyn - Medium
+  xml_url: https://medium.com/feed/opyn
+  html_url: https://medium.com/opyn?source=rss----850b56baf5d0---4
+  category_id: 1
+  enabled: true
+- id: 242
+  title: Orchid RSS feed
+  xml_url: https://blog.orchid.com/rss.xml
+  html_url: https://blog.orchid.com/
+  category_id: 1
+  enabled: true
+- id: 243
+  title: Our Status
+  xml_url: https://our.status.im/rss/
+  html_url: https://our.status.im/
+  category_id: 1
+  enabled: true
+- id: 244
+  title: PayPal Newsroom
+  xml_url: https://newsroom.paypal-corp.com/news?pagetemplate=rss
+  html_url: https://newsroom.paypal-corp.com/
+  category_id: 1
+  enabled: true
+- id: 245
+  title: Pendle - Medium
+  xml_url: https://medium.com/feed/pendle
+  html_url: https://medium.com/pendle?source=rss----f12bc65d5788---4
+  category_id: 1
+  enabled: true
+- id: 246
+  title: Percent
+  xml_url: https://withcadence.io/feed/
+  html_url: https://percent.com/
+  category_id: 1
+  enabled: true
+- id: 247
+  title: Phoenix Finance - Medium
+  xml_url: https://medium.com/feed/finnexus
+  html_url: https://medium.com/phoenix-finance?source=rss----1036c5691134---4
+  category_id: 1
+  enabled: true
+- id: 248
+  title: PieDAO - Medium
+  xml_url: https://medium.com/feed/piedao
+  html_url: https://medium.com/piedao?source=rss----fff42cec1eb8---4
+  category_id: 1
+  enabled: true
+- id: 249
+  title: Pinata - Medium
+  xml_url: https://medium.com/feed/pinata
+  html_url: https://medium.com/pinata?source=rss----2673487302f5---4
+  category_id: 1
+  enabled: true
+- id: 250
+  title: pNetwork Team on Medium
+  xml_url: https://medium.com/feed/@provablethings
+  html_url: https://medium.com/@provablethings?source=rss-a41c4fa08481------2
+  category_id: 1
+  enabled: true
+- id: 251
+  title: POAP - Medium
+  xml_url: https://medium.com/feed/poap
+  html_url: https://medium.com/poap?source=rss----749eb44bc66b---4
+  category_id: 1
+  enabled: true
+- id: 252
+  title: Pods - Medium
+  xml_url: https://blog.pods.finance/feed
+  html_url: https://blog.pods.finance?source=rss----8db42191a3a2---4/
+  category_id: 1
+  enabled: true
+- id: 253
+  title: Polkadot Network
+  xml_url: https://polkadot.network/blog/feed
+  html_url: https://polkadot.network/
+  category_id: 1
+  enabled: true
+- id: 254
+  title: Polkadot Network - Medium
+  xml_url: https://medium.com/feed/polkadot-network
+  html_url: https://medium.com/polkadot-network?source=rss----c4f9788290b0---4
+  category_id: 1
+  enabled: true
+- id: 255
+  title: PoolTogether - Medium
+  xml_url: https://medium.com/feed/pooltogether
+  html_url: https://medium.com/pooltogether?source=rss----29205989d61a---4
+  category_id: 1
+  enabled: true
+- id: 256
+  title: Portis on Medium
+  xml_url: https://medium.com/feed/@portis
+  html_url: https://medium.com/@portis?source=rss-56bd0a809585------2
+  category_id: 1
+  enabled: true
+- id: 257
+  title: PowerPool - Medium
+  xml_url: https://medium.com/feed/powerpool/
+  html_url: https://medium.com/powerpool?source=rss----734b6abdb4f3---4
+  category_id: 1
+  enabled: true
+- id: 258
+  title: PrimeDAO on Medium
+  xml_url: https://medium.com/feed/@primefoundation
+  html_url: null
+  category_id: 1
+  enabled: true
+- id: 259
+  title: Primitive on Medium
+  xml_url: https://medium.com/feed/@primitivefinance
+  html_url: https://medium.com/@primitivefinance?source=rss-60c08806472a------2
+  category_id: 1
+  enabled: true
+- id: 260
+  title: Propine
+  xml_url: https://www.propine.com/feed/
+  html_url: https://propine.com/
+  category_id: 1
+  enabled: true
+- id: 261
+  title: Prysmatic Labs - Medium
+  xml_url: https://medium.com/feed/prysmatic-labs
+  html_url: https://medium.com/prysmatic-labs?source=rss----33260c5177c6---4
+  category_id: 1
+  enabled: true
+- id: 262
+  title: Quoletta on Medium
+  xml_url: https://medium.com/feed/@mustcometh
+  html_url: https://medium.com/@mustcometh?source=rss-4cce6205c4fa------2
+  category_id: 1
+  enabled: true
+- id: 263
+  title: RabbitHole
+  xml_url: https://rabbithole.mirror.xyz/feed/atom
+  html_url: https://rabbithole.mirror.xyz/
+  category_id: 1
+  enabled: true
+- id: 264
+  title: Radicle
+  xml_url: https://radicle.mirror.xyz/feed/atom
+  html_url: https://radicle.mirror.xyz/
+  category_id: 1
+  enabled: true
+- id: 265
+  title: Reach Platform - Medium
+  xml_url: https://medium.com/feed/reach-sh
+  html_url: https://medium.com/reach-sh?source=rss----d99f38c59b5---4
+  category_id: 1
+  enabled: true
+- id: 266
+  title: Reflexer Labs - Medium
+  xml_url: https://medium.com/feed/reflexer-labs
+  html_url: https://medium.com/reflexer-labs?source=rss----af574d3e4bbf---4
+  category_id: 1
+  enabled: true
+- id: 267
+  title: Ren Project - Medium
+  xml_url: https://medium.com/feed/renproject
+  html_url: https://medium.com/renproject?source=rss----bdbd2b280141---4
+  category_id: 1
+  enabled: true
+- id: 268
+  title: Reserve - Medium
+  xml_url: https://medium.com/feed/reserve-currency
+  html_url: https://medium.com/reserve-currency?source=rss----5698c40d7862---4
+  category_id: 1
+  enabled: true
+- id: 269
+  title: Revolut Blog
+  xml_url: https://blog.revolut.com/rss
+  html_url: https://blog.revolut.com/
+  category_id: 1
+  enabled: true
+- id: 270
+  title: Ribbon Finance on Medium
+  xml_url: https://medium.com/feed/@ribbonfinance
+  html_url: https://medium.com/@ribbonfinance?source=rss-232ac4f79e84------2
+  category_id: 1
+  enabled: true
+- id: 271
+  title: RISC Zero Blog
+  xml_url: https://www.risczero.com/blog/rss.xml
+  html_url: https://risczero.com/blog
+  category_id: 1
+  enabled: true
+- id: 272
+  title: Rocket Pool - Medium
+  xml_url: https://medium.com/feed/rocket-pool
+  html_url: https://medium.com/rocket-pool?source=rss----5245e87458b9---4
+  category_id: 1
+  enabled: true
+- id: 273
+  title: Roll – the new standard in social money
+  xml_url: https://tryroll.com/feed/
+  html_url: https://tryroll.com/
+  category_id: 1
+  enabled: true
+- id: 274
+  title: safenetwork - Medium
+  xml_url: https://medium.com/feed/safenetwork
+  html_url: https://medium.com/safenetwork?source=rss----7e00c60e6bd---4
+  category_id: 1
+  enabled: true
+- id: 275
+  title: Samourai Wallet
+  xml_url: https://blog.samouraiwallet.com/rss
+  html_url: https://blog.samouraiwallet.com/
+  category_id: 1
+  enabled: true
+- id: 276
+  title: Samourai Wallet on Medium
+  xml_url: https://medium.com/feed/@SamouraiWallet
+  html_url: https://medium.com/@SamouraiWallet?source=rss-adf906ef26f3------2
+  category_id: 1
+  enabled: true
+- id: 277
+  title: ScopeLift - High Caliber Crypto
+  xml_url: https://www.scopelift.co/blog?format=rss
+  html_url: https://www.scopelift.co/blog/
+  category_id: 1
+  enabled: true
+- id: 278
+  title: Scroll
+  xml_url: https://mirror.xyz/scroll.eth/feed/atom
+  html_url: https://scroll.mirror.xyz/
+  category_id: 1
+  enabled: true
+- id: 279
+  title: Set Labs - Medium
+  xml_url: https://medium.com/feed/set-protocol
+  html_url: https://medium.com/set-protocol?source=rss----26ee7b38ba12---4
+  category_id: 1
+  enabled: true
+- id: 280
+  title: Sia and Skynet Blog - Medium
+  xml_url: https://blog.sia.tech/feed
+  html_url: https://blog.sia.tech?source=rss----4cd2f4a04096---4/
+  category_id: 1
+  enabled: true
+- id: 281
+  title: Sigma Prime
+  xml_url: https://blog.sigmaprime.io/feeds/all.atom.xml
+  html_url: https://blog.sigmaprime.io/
+  category_id: 1
+  enabled: true
+- id: 282
+  title: SIMBA Chain Blog
+  xml_url: https://blog.simbachain.com/blog/rss.xml
+  html_url: https://blog.simbachain.com/blog
+  category_id: 1
+  enabled: true
+- id: 283
+  title: Sismo on Medium
+  xml_url: https://blog.sismo.io/feed
+  html_url: https://medium.com/@sismo_eth?source=rss-1e60085551f7------2
+  category_id: 1
+  enabled: true
+- id: 284
+  title: SKALE Blog
+  xml_url: https://skale.network/blog/rss
+  html_url: https://skaleblog.ghost.io/
+  category_id: 1
+  enabled: true
+- id: 285
+  title: slock.it Blog - Medium
+  xml_url: https://blog.slock.it/feed
+  html_url: https://blog.slock.it?source=rss----15115b6d917a---4/
+  category_id: 1
+  enabled: true
+- id: 286
+  title: SlowMist on Medium
+  xml_url: https://slowmist.medium.com/feed
+  html_url: https://medium.com/@slowmist?source=rss-4ceeedda40e8------2
+  category_id: 1
+  enabled: true
+- id: 287
+  title: Smart Token Labs - Medium
+  xml_url: https://medium.com/feed/alphawallet
+  html_url: https://medium.com/alphawallet?source=rss----4bb94869cb8e---4
+  category_id: 1
+  enabled: true
+- id: 288
+  title: Snake Charmers
+  xml_url: https://snakecharmers.ethereum.org/rss/
+  html_url: https://snakecharmers.ethereum.org/
+  category_id: 1
+  enabled: true
+- id: 289
+  title: Snapshot Labs
+  xml_url: https://snapshot.mirror.xyz/feed/atom
+  html_url: https://snapshot.mirror.xyz/
+  category_id: 1
+  enabled: true
+- id: 290
+  title: Solidity Blog
+  xml_url: https://solidity.ethereum.org/feed.xml
+  html_url: https://blog.soliditylang.org/
+  category_id: 1
+  enabled: true
+- id: 291
+  title: Solv Protocol
+  xml_url: https://solvprotocol.medium.com/feed
+  html_url: https://medium.com/@solvprotocol?source=rss-86cf48717cc5------2
+  category_id: 1
+  enabled: true
+- id: 292
+  title: Spatium Blog - Medium
+  xml_url: https://medium.com/feed/spatium-blog
+  html_url: https://medium.com/spatium-blog?source=rss----a543d958e7---4
+  category_id: 1
+  enabled: true
+- id: 293
+  title: Spruce
+  xml_url: https://blog.spruceid.com/rss
+  html_url: https://blog.spruceid.com/
+  category_id: 1
+  enabled: true
+- id: 294
+  title: Stacks Blog – Apps and smart contracts for Bitcoin
+  xml_url: https://blog.blockstack.org/feed/
+  html_url: https://blog.blockstack.org/
+  category_id: 1
+  enabled: true
+- id: 295
+  title: Stakenet - Medium
+  xml_url: https://medium.com/feed/stakenet
+  html_url: https://medium.com/stakenet?source=rss----45b27f57b6cb---4
+  category_id: 1
+  enabled: true
+- id: 296
+  title: StarkWare on Medium
+  xml_url: https://medium.com/feed/@StarkWare
+  html_url: https://medium.com/@starkware?source=rss-373f5878a0c6------2
+  category_id: 1
+  enabled: true
+- id: 297
+  title: STASIS Blog - Medium
+  xml_url: https://medium.com/feed/stasis-blog
+  html_url: https://medium.com/stasis-blog?source=rss----f79575ccb03---4
+  category_id: 1
+  enabled: true
+- id: 298
+  title: SubQuery Network on Medium
+  xml_url: https://medium.com/feed/@subquery
+  html_url: https://medium.com/@subquery?source=rss-363112002081------2
+  category_id: 1
+  enabled: true
+- id: 299
+  title: Sui by Mysten Labs
+  xml_url: https://medium.com/feed/mysten-labs
+  html_url: https://medium.com/mysten-labs?source=rss----4218d77ddb4d---4
+  category_id: 1
+  enabled: true
+- id: 300
+  title: Superfluid on Medium
+  xml_url: https://medium.com/feed/@superfluid_HQ
+  html_url: https://medium.com/@superfluid_HQ?source=rss-e67994220d22------2
+  category_id: 1
+  enabled: true
+- id: 301
+  title: Sushi - Medium
+  xml_url: https://medium.com/feed/sushiswap-org
+  html_url: https://medium.com/sushiswap-org?source=rss----253ae1eaeb9e---4
+  category_id: 1
+  enabled: true
+- id: 302
+  title: Swipe - Medium
+  xml_url: https://medium.com/feed/swipe
+  html_url: https://blog.swipe.io?source=rss----572ba2f33ce4---4/
+  category_id: 1
+  enabled: true
+- id: 303
+  title: Sylo - Medium
+  xml_url: https://medium.com/feed/sylo-io
+  html_url: https://medium.com/sylo-io?source=rss----c7b219b42ce7---4
+  category_id: 1
+  enabled: true
+- id: 304
+  title: Synthetix Blog
+  xml_url: https://blog.synthetix.io/rss/
+  html_url: https://blog.synthetix.io/
+  category_id: 1
+  enabled: true
+- id: 305
+  title: Tally Ho!
+  xml_url: https://blog.tally.cash/rss
+  html_url: https://blog.tally.cash/
+  category_id: 1
+  enabled: true
+- id: 306
+  title: Taxa Network - Medium
+  xml_url: https://medium.com/feed/taxanetwork
+  html_url: https://medium.com/taxanetwork?source=rss----60fd07f5375d---4
+  category_id: 1
+  enabled: true
+- id: 307
+  title: tbDEX - @TBD54566975
+  xml_url: https://tbd54566975.ghost.io/rss/
+  html_url: https://tbd54566975.ghost.io/
+  category_id: 1
+  enabled: true
+- id: 308
+  title: Tellor Core on Medium
+  xml_url: https://medium.com/feed/@tellor
+  html_url: https://medium.com/@tellor?source=rss-3d2211a8ac6b------2
+  category_id: 1
+  enabled: true
+- id: 309
+  title: tempus - Medium
+  xml_url: https://medium.com/feed/tempusfinance
+  html_url: https://medium.com/tempusfinance?source=rss----53d8a9af663a---4
+  category_id: 1
+  enabled: true
+- id: 310
+  title: Thales on Medium
+  xml_url: https://medium.com/feed/@thalesmarket
+  html_url: https://medium.com/@thalesmarket?source=rss-485757756f28------2
+  category_id: 1
+  enabled: true
+- id: 311
+  title: The BitPay Blog
+  xml_url: https://bitpay.com/blog/feed
+  html_url: https://bitpay.com/blog/
+  category_id: 1
+  enabled: true
+- id: 312
+  title: The Celo Blog - Medium
+  xml_url: https://medium.com/feed/celoorg
+  html_url: https://medium.com/celoorg?source=rss----291cc98479ad---4
+  category_id: 1
+  enabled: true
+- id: 313
+  title: The Ceramic Blog
+  xml_url: https://blog.ceramic.network/rss/
+  html_url: https://blog.ceramic.network/
+  category_id: 1
+  enabled: true
+- id: 314
+  title: The Coinbase Blog - Medium
+  xml_url: https://blog.coinbase.com/feed
+  html_url: https://blog.coinbase.com?source=rss----c114225aeaf7---4/
+  category_id: 1
+  enabled: true
+- id: 315
+  title: The DeversiFi Blog
+  xml_url: https://blog.ethfinex.com/rss/
+  html_url: https://rhino.fi/
+  category_id: 1
+  enabled: true
+- id: 316
+  title: The Ethereum Name Service - Medium
+  xml_url: https://medium.com/feed/the-ethereum-name-service
+  html_url: https://medium.com/the-ethereum-name-service?source=rss----63df5ce4636f---4
+  category_id: 1
+  enabled: true
+- id: 317
+  title: The Index Coop - Medium
+  xml_url: https://medium.com/feed/indexcoop
+  html_url: https://medium.com/indexcoop?source=rss----8cc89e2e4cf4---4
+  category_id: 1
+  enabled: true
+- id: 318
+  title: The LAO on Medium
+  xml_url: https://medium.com/feed/@thelaoofficial
+  html_url: https://medium.com/@thelaoofficial?source=rss-61217eadf32d------2
+  category_id: 1
+  enabled: true
+- id: 319
+  title: The Optimism Collective
+  xml_url: https://optimism.mirror.xyz/feed/atom
+  html_url: https://optimism.mirror.xyz/
+  category_id: 1
+  enabled: true
+- id: 320
+  title: The Optimistic Dev Blog
+  xml_url: https://dev.optimism.io/rss/
+  html_url: https://dev.optimism.io/
+  category_id: 1
+  enabled: true
+- id: 321
+  title: The Rook Blog
+  xml_url: https://blog.rook.fi/rss/
+  html_url: https://blog.rook.fi/
+  category_id: 1
+  enabled: true
+- id: 322
+  title: The Sandbox - Medium
+  xml_url: https://medium.com/feed/sandbox-game
+  html_url: https://medium.com/sandbox-game?source=rss----df97fb047c1e---4
+  category_id: 1
+  enabled: true
+- id: 323
+  title: Theta Network - Medium
+  xml_url: https://medium.com/feed/theta-network
+  html_url: https://medium.com/theta-network?source=rss----87e3dcb520ee---4
+  category_id: 1
+  enabled: true
+- id: 324
+  title: THORChain - Medium
+  xml_url: https://medium.com/feed/thorchain
+  html_url: https://medium.com/thorchain?source=rss----7451090fee20---4
+  category_id: 1
+  enabled: true
+- id: 325
+  title: Tornado Cash on Medium
+  xml_url: https://medium.com/feed/@tornado-cash
+  html_url: https://medium.com/@tornado-cash?source=rss-f5afbb39f1c0------2
+  category_id: 1
+  enabled: true
+- id: 326
+  title: Truebit Network Sync
+  xml_url: https://truebit.substack.com/feed
+  html_url: https://truebit.substack.com/
+  category_id: 1
+  enabled: true
+- id: 327
+  title: Trustless Fund - Medium
+  xml_url: https://medium.com/feed/trustless-fund
+  html_url: https://medium.com/trustless-fund?source=rss----7f9b3736637---4
+  category_id: 1
+  enabled: true
+- id: 328
+  title: UMA Project - Medium
+  xml_url: https://medium.com/feed/uma-project
+  html_url: https://medium.com/uma-project?source=rss----e0a14dc9da94---4
+  category_id: 1
+  enabled: true
+- id: 329
+  title: Umbrel Blog - Medium
+  xml_url: https://blog.getumbrel.com/feed
+  html_url: https://blog.getumbrel.com?source=rss----504a8e1ca3b9---4/
+  category_id: 1
+  enabled: true
+- id: 330
+  title: UniLogin - Medium
+  xml_url: https://medium.com/feed/universal-ethereum
+  html_url: https://medium.com/universal-ethereum?source=rss----6bb8b9ef68fa---4
+  category_id: 1
+  enabled: true
+- id: 331
+  title: Unitradeappnews on Medium
+  xml_url: https://medium.com/feed/@unitradeapp
+  html_url: https://medium.com/@unitradeapp?source=rss-e5e8dadd1875------2
+  category_id: 1
+  enabled: true
+- id: 332
+  title: Universal Protocol - Medium
+  xml_url: https://medium.com/feed/universalprotocol
+  html_url: https://medium.com/universalprotocol?source=rss----971f34a4465a---4
+  category_id: 1
+  enabled: true
+- id: 333
+  title: Uphold Blog
+  xml_url: https://uphold.com/en/blog/feed
+  html_url: https://blog.uphold.com/
+  category_id: 1
+  enabled: true
+- id: 334
+  title: UpshotHQ - Medium
+  xml_url: https://medium.com/feed/upshothq
+  html_url: https://blog.upshot.io?source=rss----7a0db4cf2a6---4/
+  category_id: 1
+  enabled: true
+- id: 335
+  title: Utopia Labs
+  xml_url: https://mirror.xyz/utopialabs.eth/feed/atom
+  html_url: https://mirror.xyz/utopialabs.eth/
+  category_id: 1
+  enabled: true
+- id: 336
+  title: Vega Protocol - Medium
+  xml_url: https://medium.com/feed/vegaprotocol
+  html_url: https://blog.vega.xyz?source=rss----ac3f275d266f---4/
+  category_id: 1
+  enabled: true
+- id: 337
+  title: Vertalo on Medium
+  xml_url: https://medium.com/feed/@Vertalo
+  html_url: https://medium.com/@vertalo?source=rss-86347d8c846f------2
+  category_id: 1
+  enabled: true
+- id: 338
+  title: Vesper Finance - Medium
+  xml_url: https://medium.com/feed/vesperfinance
+  html_url: https://medium.com/vesperfinance?source=rss----8ef8ac6c0597---4
+  category_id: 1
+  enabled: true
+- id: 339
+  title: Visor Finance - Medium
+  xml_url: https://medium.com/feed/visorfinance
+  html_url: https://medium.com/visorfinance?source=rss----d6f0b74e53c7---4
+  category_id: 1
+  enabled: true
+- id: 340
+  title: Visor Finance on Medium
+  xml_url: https://medium.com/feed/@visorfinance
+  html_url: https://medium.com/@visorfinance?source=rss-b882b8a1079d------2
+  category_id: 1
+  enabled: true
+- id: 341
+  title: WalletConnect - Medium
+  xml_url: https://medium.com/feed/walletconnect
+  html_url: https://medium.com/walletconnect?source=rss----4480e03af75e---4
+  category_id: 1
+  enabled: true
+- id: 342
+  title: WalletConnect — Mirror
+  xml_url: http://walletconnect.submirror.xyz/
+  html_url: https://walletconnect.mirror.xyz/
+  category_id: 1
+  enabled: true
+- id: 343
+  title: Wasabi Wallet Blog
+  xml_url: https://blog.wasabiwallet.io/rss/
+  html_url: https://blog.wasabiwallet.io/
+  category_id: 1
+  enabled: true
+- id: 344
+  title: Web3Auth - Medium
+  xml_url: https://medium.com/feed/toruslabs
+  html_url: https://medium.com/toruslabs?source=rss----d7a5d97be647---4
+  category_id: 1
+  enabled: true
+- id: 345
+  title: Whale Shark on Medium
+  xml_url: https://medium.com/feed/@whalesharkdotpro
+  html_url: https://medium.com/@whalesharkdotpro?source=rss-46e637eb91ff------2
+  category_id: 1
+  enabled: true
+- id: 346
+  title: Wyre on Medium
+  xml_url: https://medium.com/feed/@wyre
+  html_url: https://medium.com/@wyre?source=rss-eaf6087c3e95------2
+  category_id: 1
+  enabled: true
+- id: 347
+  title: Xage Security
+  xml_url: https://xage.com/feed/
+  html_url: https://xage.com/
+  category_id: 1
+  enabled: true
+- id: 348
+  title: XDEFI Wallet on Medium
+  xml_url: https://medium.com/feed/@xdefi-io
+  html_url: https://medium.com/@xdefi-io?source=rss-afa23a7e872a------2
+  category_id: 1
+  enabled: true
+- id: 349
+  title: Yearn - Medium
+  xml_url: https://medium.com/feed/iearn
+  html_url: https://medium.com/iearn?source=rss----3ee5f70df954---4
+  category_id: 1
+  enabled: true
+- id: 350
+  title: Zcash foundation
+  xml_url: https://zfnd.org/feed/
+  html_url: https://zfnd.org/
+  category_id: 1
+  enabled: true
+- id: 351
+  title: Zeitgeist
+  xml_url: https://blog.zeitgeist.pm/rss/
+  html_url: https://blog.zeitgeist.pm/
+  category_id: 1
+  enabled: true
+- id: 352
+  title: ZenGo – Bitcoin & Cryptocurrency Wallet
+  xml_url: https://zengo.com/feed/
+  html_url: https://zengo.com/
+  category_id: 1
+  enabled: true
+- id: 353
+  title: Zilliqa — Official Blog - Medium
+  xml_url: https://blog.zilliqa.com/feed
+  html_url: https://blog.zilliqa.com/
+  category_id: 1
+  enabled: true
+- id: 354
+  title: zkLinkDeFi - Medium
+  xml_url: https://medium.com/feed/zklinkdefi
+  html_url: https://blog.zk.link?source=rss----ecb0b0bf9f0f---4/
+  category_id: 1
+  enabled: true
+- id: 355
+  title: ZKOPRU (EF)
+  xml_url: https://medium.com/feed/privacy-scaling-explorations
+  html_url: https://medium.com/privacy-scaling-explorations?source=rss----67efc7e2b2cd---4
+  category_id: 1
+  enabled: true
+- id: 356
+  title: BlockTempo (Chinese)
+  xml_url: https://www.blocktempo.com/feed/
+  html_url: https://www.blocktempo.com/
+  category_id: 2
+  enabled: true
+- id: 357
+  title: Blockworks
+  xml_url: https://blockworks.co/feed/
+  html_url: https://blockworks.co/
+  category_id: 2
+  enabled: true
+- id: 358
+  title: ChainFeeds Selected (Chinese)
+  xml_url: https://www.chainfeeds.xyz/rss
+  html_url: null
+  category_id: 2
+  enabled: true
+- id: 359
+  title: CoinDesk
+  xml_url: http://feeds.feedburner.com/Coindesk
+  html_url: https://www.coindesk.com/
+  category_id: 2
+  enabled: true
+- id: 360
+  title: Cointelegraph.com News
+  xml_url: https://cointelegraph.com/rss
+  html_url: https://cointelegraph.com/
+  category_id: 2
+  enabled: true
+- id: 361
+  title: Crunchbase Crypto
+  xml_url: https://news.crunchbase.com/sections/crypto/feed/
+  html_url: https://news.crunchbase.com/sections/fintech-ecommerce/crypto/
+  category_id: 2
+  enabled: true
+- id: 362
+  title: Crypto Briefing
+  xml_url: https://cryptobriefing.com/feed/
+  html_url: https://cryptobriefing.com/
+  category_id: 2
+  enabled: true
+- id: 363
+  title: Crypto News on Seeking Alpha
+  xml_url: https://seekingalpha.com/news/crypto/feed
+  html_url: https://seekingalpha.com/news/crypto
+  category_id: 2
+  enabled: true
+- id: 364
+  title: Decrypt
+  xml_url: https://decryptmedia.com/feed/
+  html_url: https://decrypt.co/feed
+  category_id: 2
+  enabled: true
+- id: 365
+  title: ECN (Chinese)
+  xml_url: https://news.ethereum.cn/rss.xml
+  html_url: http://github.com/dylang/node-rss
+  category_id: 2
+  enabled: true
+- id: 366
+  title: Hacker Noon
+  xml_url: https://hackernoon.com/feed
+  html_url: https://hackernoon.com/
+  category_id: 2
+  enabled: true
+- id: 367
+  title: Messari Crypto News Feed
+  xml_url: https://messari.io/rss
+  html_url: https://messari.io/
+  category_id: 2
+  enabled: true
+- id: 368
+  title: Paradigm Fund
+  xml_url: https://medium.com/feed/paradigm-fund/
+  html_url: https://medium.com/paradigm-fund?source=rss----fe7d5ed1e915---4
+  category_id: 2
+  enabled: true
+- id: 369
+  title: TechCrunch - Bitcoin
+  xml_url: https://techcrunch.com/tag/bitcoin/feed
+  html_url: https://techcrunch.com/
+  category_id: 2
+  enabled: true
+- id: 370
+  title: TechFlow (Chinese)
+  xml_url: https://techflowpost.mirror.xyz/feed/atom
+  html_url: https://techflowpost.mirror.xyz/
+  category_id: 2
+  enabled: true
+- id: 371
+  title: Trustnodes
+  xml_url: https://www.trustnodes.com/feed
+  html_url: https://www.trustnodes.com/
+  category_id: 2
+  enabled: true
+- id: 372
+  title: 🔐Kurt Pan’s Crypto Weekly
+  xml_url: https://www.getrevue.co/profile/kurtpan?format=rss
+  html_url: https://www.getrevue.co/profile/kurtpan
+  category_id: 3
+  enabled: true
+- id: 373
+  title: 0xSoros (Chinese)
+  xml_url: https://0xsoros.substack.com/feed
+  html_url: https://0xsoros.substack.com/
+  category_id: 3
+  enabled: true
+- id: 374
+  title: a16z web3 weekly
+  xml_url: https://a16zcrypto.substack.com/feed
+  html_url: https://a16zcrypto.substack.com/
+  category_id: 3
+  enabled: true
+- id: 375
+  title: AllCoreDevs Updates  — Mirror
+  xml_url: https://tim.submirror.xyz/
+  html_url: https://tim.mirror.xyz/
+  category_id: 3
+  enabled: true
+- id: 376
+  title: Bitcoin Magazine PRO®
+  xml_url: https://bmpro.substack.com/feed
+  html_url: https://bmpro.substack.com/
+  category_id: 3
+  enabled: true
+- id: 377
+  title: Bitcoin Optech
+  xml_url: https://bitcoinops.org/feed.xml
+  html_url: https://bitcoinops.org/
+  category_id: 3
+  enabled: true
+- id: 378
+  title: Boardroom
+  xml_url: https://governance.substack.com/feed
+  html_url: https://governance.substack.com/
+  category_id: 3
+  enabled: true
+- id: 379
+  title: ChainBreaker (Chinese)
+  xml_url: https://submirror.xyz/0xchainbreaker.eth
+  html_url: https://mirror.xyz/0xchainbreaker.eth
+  category_id: 3
+  enabled: true
+- id: 380
+  title: ChainFeeds Selection
+  xml_url: https://chainfeeds.substack.com/feed
+  html_url: https://chainfeeds.substack.com/
+  category_id: 3
+  enabled: true
+- id: 381
+  title: ChainFeeds Selection — Mirror
+  xml_url: https://submirror.xyz/feedselection.eth
+  html_url: https://mirror.xyz/feedselection.eth
+  category_id: 3
+  enabled: true
+- id: 382
+  title: Coin Metrics' State of the Network
+  xml_url: https://coinmetrics.substack.com/feed
+  html_url: https://coinmetrics.substack.com/
+  category_id: 3
+  enabled: true
+- id: 383
+  title: DeFi Weekly
+  xml_url: https://defiweekly.substack.com/feed
+  html_url: https://kermankohli.substack.com/
+  category_id: 3
+  enabled: true
+- id: 384
+  title: DotLeap
+  xml_url: https://dotleap.substack.com/feed
+  html_url: https://newsletter.dotleap.com/
+  category_id: 3
+  enabled: true
+- id: 385
+  title: Dove Dispatch
+  xml_url: https://dovemountain.substack.com/feed
+  html_url: https://dovemountain.substack.com/
+  category_id: 3
+  enabled: true
+- id: 386
+  title: EthHub
+  xml_url: https://ethhub.substack.com/feed
+  html_url: https://ethhub.substack.com/
+  category_id: 3
+  enabled: true
+- id: 387
+  title: Grin Newsletter
+  xml_url: https://grinnews.substack.com/feed
+  html_url: https://grinnews.substack.com/
+  category_id: 3
+  enabled: true
+- id: 388
+  title: MatrixDAO’s Newsletter
+  xml_url: https://matrixdao.substack.com/feed
+  html_url: https://matrixdao.substack.com/
+  category_id: 3
+  enabled: true
+- id: 389
+  title: mcdao
+  xml_url: https://mcdao.mirror.xyz/feed/atom
+  html_url: https://mcdao.mirror.xyz/
+  category_id: 3
+  enabled: true
+- id: 390
+  title: MinerUpdate
+  xml_url: https://minerupdate.substack.com/feed
+  html_url: https://minerupdate.substack.com/
+  category_id: 3
+  enabled: true
+- id: 391
+  title: Mirror DAO
+  xml_url: https://dao.mirror.xyz/feed/atom
+  html_url: https://dao.mirror.xyz/
+  category_id: 3
+  enabled: true
+- id: 392
+  title: O’Reilly Radar
+  xml_url: http://www.oreilly.com/radar/feed/index.xml
+  html_url: https://www.oreilly.com/radar
+  category_id: 3
+  enabled: true
+- id: 393
+  title: Orange Paper (Chinese)
+  xml_url: https://orangexyz.mirror.xyz/feed/atom
+  html_url: https://orangexyz.mirror.xyz/
+  category_id: 3
+  enabled: true
+- id: 394
+  title: Proof of Work
+  xml_url: https://proofofwork.news/feed
+  html_url: https://proofofwork.news/
+  category_id: 3
+  enabled: true
+- id: 395
+  title: StarkNet CN (Chinese)
+  xml_url: https://starknetzh.substack.com/feed
+  html_url: https://starknetzh.substack.com/
+  category_id: 3
+  enabled: true
+- id: 396
+  title: TechFlow (Chinese)
+  xml_url: https://techflowpost.substack.com/feed
+  html_url: https://techflowpost.substack.com/
+  category_id: 3
+  enabled: true
+- id: 397
+  title: The Daily Gwei
+  xml_url: https://thedailygwei.substack.com/feed
+  html_url: https://thedailygwei.substack.com/
+  category_id: 3
+  enabled: true
+- id: 398
+  title: The Defiant
+  xml_url: https://thedefiant.substack.com/feed
+  html_url: https://newsletter.thedefiant.io/
+  category_id: 3
+  enabled: true
+- id: 399
+  title: un.Block 周报
+  xml_url: https://unblock256.substack.com/feed
+  html_url: https://unblock256.substack.com/
+  category_id: 3
+  enabled: true
+- id: 400
+  title: Week in Ethereum News
+  xml_url: https://weekinethereumnews.com/feed/
+  html_url: https://weekinethereumnews.com/
+  category_id: 3
+  enabled: true
+- id: 401
+  title: ZK Whiteboard Sessions
+  xml_url: https://whiteboard.zkhack.dev/feed/
+  html_url: https://zkhack.dev/whiteboard/
+  category_id: 3
+  enabled: true
+- id: 402
+  title: zkMesh
+  xml_url: https://zkmesh.substack.com/feed
+  html_url: https://zkmesh.substack.com/
+  category_id: 3
+  enabled: true
+- id: 403
+  title: Alpha-wallet-ios
+  xml_url: https://github.com/AlphaWallet/alpha-wallet-ios/releases.atom
+  html_url: https://github.com/AlphaWallet/alpha-wallet-ios/releases
+  category_id: 4
+  enabled: true
+- id: 404
+  title: Anoma
+  xml_url: https://github.com/anoma/anoma/releases.atom
+  html_url: https://github.com/anoma/anoma/releases
+  category_id: 4
+  enabled: true
+- id: 405
+  title: Arbitrum
+  xml_url: https://github.com/OffchainLabs/arbitrum/releases.atom
+  html_url: https://github.com/OffchainLabs/arbitrum/releases
+  category_id: 4
+  enabled: true
+- id: 406
+  title: Ardrive-web
+  xml_url: https://github.com/ardriveapp/ardrive-web/releases.atom
+  html_url: https://github.com/ardriveapp/ardrive-web/releases
+  category_id: 4
+  enabled: true
+- id: 407
+  title: Argent-x
+  xml_url: https://github.com/argentlabs/argent-x/releases.atom
+  html_url: https://github.com/argentlabs/argent-x/releases
+  category_id: 4
+  enabled: true
+- id: 408
+  title: Arweave
+  xml_url: https://github.com/ArweaveTeam/arweave/releases.atom
+  html_url: https://github.com/ArweaveTeam/arweave/releases
+  category_id: 4
+  enabled: true
+- id: 409
+  title: Bitcoin
+  xml_url: https://github.com/bitcoin/bitcoin/releases.atom
+  html_url: https://github.com/bitcoin/bitcoin/releases
+  category_id: 4
+  enabled: true
+- id: 410
+  title: BlueWallet
+  xml_url: https://github.com/BlueWallet/BlueWallet/releases.atom
+  html_url: https://github.com/BlueWallet/BlueWallet/releases
+  category_id: 4
+  enabled: true
+- id: 411
+  title: Brave-ios
+  xml_url: https://github.com/brave/brave-ios/releases.atom
+  html_url: https://github.com/brave/brave-ios/releases
+  category_id: 4
+  enabled: true
+- id: 412
+  title: Breezmobile
+  xml_url: https://github.com/breez/breezmobile/releases.atom
+  html_url: https://github.com/breez/breezmobile/releases
+  category_id: 4
+  enabled: true
+- id: 413
+  title: Cairo-contracts
+  xml_url: https://github.com/OpenZeppelin/cairo-contracts/releases.atom
+  html_url: https://github.com/OpenZeppelin/cairo-contracts/releases
+  category_id: 4
+  enabled: true
+- id: 414
+  title: Cairo-lang
+  xml_url: https://github.com/starkware-libs/cairo-lang/releases.atom
+  html_url: https://github.com/starkware-libs/cairo-lang/releases
+  category_id: 4
+  enabled: true
+- id: 415
+  title: Cape by Espresso
+  xml_url: https://github.com/EspressoSystems/cape/releases.atom
+  html_url: https://github.com/EspressoSystems/cape/releases
+  category_id: 4
+  enabled: true
+- id: 416
+  title: Cardano-node
+  xml_url: https://github.com/input-output-hk/cardano-node/releases.atom
+  html_url: https://github.com/input-output-hk/cardano-node/releases
+  category_id: 4
+  enabled: true
+- id: 417
+  title: Celo-blockchain
+  xml_url: https://github.com/celo-org/celo-blockchain/releases.atom
+  html_url: https://github.com/celo-org/celo-blockchain/releases
+  category_id: 4
+  enabled: true
+- id: 418
+  title: ceno-browser
+  xml_url: https://github.com/censorship-no/ceno-browser/releases.atom
+  html_url: https://github.com/censorship-no/ceno-browser/releases
+  category_id: 4
+  enabled: true
+- id: 419
+  title: Chia-blockchain
+  xml_url: https://github.com/Chia-Network/chia-blockchain/releases.atom
+  html_url: https://github.com/Chia-Network/chia-blockchain/releases
+  category_id: 4
+  enabled: true
+- id: 420
+  title: ckb
+  xml_url: https://github.com/nervosnetwork/ckb/releases.atom
+  html_url: https://github.com/nervosnetwork/ckb/releases
+  category_id: 4
+  enabled: true
+- id: 421
+  title: clr.fund
+  xml_url: https://github.com/clrfund/monorepo/releases.atom
+  html_url: https://github.com/clrfund/monorepo/releases
+  category_id: 4
+  enabled: true
+- id: 422
+  title: Cosmos-sdk
+  xml_url: https://github.com/cosmos/cosmos-sdk/releases.atom
+  html_url: https://github.com/cosmos/cosmos-sdk/releases
+  category_id: 4
+  enabled: true
+- id: 423
+  title: council by Element
+  xml_url: https://github.com/element-fi/council/releases.atom
+  html_url: https://github.com/element-fi/council/releases
+  category_id: 4
+  enabled: true
+- id: 424
+  title: COWswap
+  xml_url: https://github.com/gnosis/cowswap/releases.atom
+  html_url: https://github.com/gnosis/cowswap/releases
+  category_id: 4
+  enabled: true
+- id: 425
+  title: Daedalus
+  xml_url: https://github.com/input-output-hk/daedalus/releases.atom
+  html_url: https://github.com/input-output-hk/daedalus/releases
+  category_id: 4
+  enabled: true
+- id: 426
+  title: Eclair
+  xml_url: https://github.com/ACINQ/eclair/releases.atom
+  html_url: https://github.com/ACINQ/eclair/releases
+  category_id: 4
+  enabled: true
+- id: 427
+  title: EEA L2
+  xml_url: https://github.com/eea-oasis/L2/releases.atom
+  html_url: https://github.com/eea-oasis/L2/releases
+  category_id: 4
+  enabled: true
+- id: 428
+  title: Erigon
+  xml_url: https://github.com/ledgerwatch/erigon/releases.atom
+  html_url: https://github.com/ledgerwatch/erigon/releases
+  category_id: 4
+  enabled: true
+- id: 429
+  title: Facebook Winterfell
+  xml_url: https://github.com/novifinancial/winterfell/releases.atom
+  html_url: https://github.com/novifinancial/winterfell/releases
+  category_id: 4
+  enabled: true
+- id: 430
+  title: forta-node
+  xml_url: https://github.com/forta-network/forta-node/releases.atom
+  html_url: https://github.com/forta-network/forta-node/releases
+  category_id: 4
+  enabled: true
+- id: 431
+  title: Frame wallet
+  xml_url: https://github.com/floating/frame/releases.atom
+  html_url: https://github.com/floating/frame/releases
+  category_id: 4
+  enabled: true
+- id: 432
+  title: Fuel-core
+  xml_url: https://github.com/FuelLabs/fuel-core/releases.atom
+  html_url: https://github.com/FuelLabs/fuel-core/releases
+  category_id: 4
+  enabled: true
+- id: 433
+  title: Gitcoin web
+  xml_url: https://github.com/gitcoinco/web/releases.atom
+  html_url: https://github.com/gitcoinco/web/releases
+  category_id: 4
+  enabled: true
+- id: 434
+  title: go-ethereum
+  xml_url: https://github.com/ethereum/go-ethereum/releases.atom
+  html_url: https://github.com/ethereum/go-ethereum/releases
+  category_id: 4
+  enabled: true
+- id: 435
+  title: go-ipfs
+  xml_url: https://github.com/ipfs/go-ipfs/releases.atom
+  html_url: https://github.com/ipfs/kubo/releases
+  category_id: 4
+  enabled: true
+- id: 436
+  title: go-spacemesh
+  xml_url: https://github.com/spacemeshos/go-spacemesh/releases.atom
+  html_url: https://github.com/spacemeshos/go-spacemesh/releases
+  category_id: 4
+  enabled: true
+- id: 437
+  title: green_ios
+  xml_url: https://github.com/Blockstream/green_ios/releases.atom
+  html_url: https://github.com/Blockstream/green_ios/releases
+  category_id: 4
+  enabled: true
+- id: 438
+  title: Grin
+  xml_url: https://github.com/mimblewimble/grin/releases.atom
+  html_url: https://github.com/mimblewimble/grin/releases
+  category_id: 4
+  enabled: true
+- id: 439
+  title: hubble-contracts
+  xml_url: https://github.com/thehubbleproject/hubble-contracts/releases.atom
+  html_url: https://github.com/thehubbleproject/hubble-contracts/releases
+  category_id: 4
+  enabled: true
+- id: 440
+  title: Huff (Low level language for EVM)
+  xml_url: https://github.com/huff-language/huffc/releases.atom
+  html_url: https://github.com/huff-language/huffc/releases
+  category_id: 4
+  enabled: true
+- id: 441
+  title: ibc-go
+  xml_url: https://github.com/cosmos/ibc-go/releases.atom
+  html_url: https://github.com/cosmos/ibc-go/releases
+  category_id: 4
+  enabled: true
+- id: 442
+  title: js-ceramic
+  xml_url: https://github.com/ceramicnetwork/js-ceramic/releases.atom
+  html_url: https://github.com/ceramicnetwork/js-ceramic/releases
+  category_id: 4
+  enabled: true
+- id: 443
+  title: juvix
+  xml_url: https://github.com/anoma/juvix/releases.atom
+  html_url: https://github.com/anoma/juvix/releases
+  category_id: 4
+  enabled: true
+- id: 444
+  title: kepler
+  xml_url: https://github.com/spruceid/kepler/releases.atom
+  html_url: https://github.com/spruceid/kepler/releases
+  category_id: 4
+  enabled: true
+- id: 445
+  title: Kryptology
+  xml_url: https://github.com/coinbase/kryptology/commits/master.atom
+  html_url: https://github.com/coinbase/kryptology/commits/master
+  category_id: 4
+  enabled: true
+- id: 446
+  title: KYVE
+  xml_url: https://github.com/KYVENetwork/chain/releases.atom
+  html_url: https://github.com/KYVENetwork/chain/releases
+  category_id: 4
+  enabled: true
+- id: 447
+  title: Ledger-live-desktop
+  xml_url: https://github.com/LedgerHQ/ledger-live-desktop/releases.atom
+  html_url: https://github.com/LedgerHQ/ledger-live-desktop/releases
+  category_id: 4
+  enabled: true
+- id: 448
+  title: Lighthouse
+  xml_url: https://github.com/sigp/lighthouse/releases.atom
+  html_url: https://github.com/sigp/lighthouse/releases
+  category_id: 4
+  enabled: true
+- id: 449
+  title: Lightning
+  xml_url: https://github.com/ElementsProject/lightning/releases.atom
+  html_url: https://github.com/ElementsProject/lightning/releases
+  category_id: 4
+  enabled: true
+- id: 450
+  title: lnd
+  xml_url: https://github.com/lightningnetwork/lnd/releases.atom
+  html_url: https://github.com/lightningnetwork/lnd/releases
+  category_id: 4
+  enabled: true
+- id: 451
+  title: Lodestar
+  xml_url: https://github.com/ChainSafe/lodestar/releases.atom
+  html_url: https://github.com/ChainSafe/lodestar/releases
+  category_id: 4
+  enabled: true
+- id: 452
+  title: Loop
+  xml_url: https://github.com/lightninglabs/loop/releases.atom
+  html_url: https://github.com/lightninglabs/loop/releases
+  category_id: 4
+  enabled: true
+- id: 453
+  title: Maskbook
+  xml_url: https://github.com/DimensionDev/Maskbook/releases.atom
+  html_url: https://github.com/DimensionDev/Maskbook/releases
+  category_id: 4
+  enabled: true
+- id: 454
+  title: Metamask-mobile
+  xml_url: https://github.com/MetaMask/metamask-mobile/releases.atom
+  html_url: https://github.com/MetaMask/metamask-mobile/releases
+  category_id: 4
+  enabled: true
+- id: 455
+  title: MEV-geth
+  xml_url: https://github.com/flashbots/mev-geth/releases.atom
+  html_url: https://github.com/flashbots/mev-geth/releases
+  category_id: 4
+  enabled: true
+- id: 456
+  title: Monero
+  xml_url: https://github.com/monero-project/monero/releases.atom
+  html_url: https://github.com/monero-project/monero/releases
+  category_id: 4
+  enabled: true
+- id: 457
+  title: Mysterium
+  xml_url: https://github.com/MysteriumNetwork/node/releases.atom
+  html_url: https://github.com/mysteriumnetwork/node/releases
+  category_id: 4
+  enabled: true
+- id: 458
+  title: NEAR Core
+  xml_url: https://github.com/near/nearcore/releases.atom
+  html_url: https://github.com/near/nearcore/releases
+  category_id: 4
+  enabled: true
+- id: 459
+  title: Nethermind
+  xml_url: https://github.com/NethermindEth/nethermind/releases.atom
+  html_url: https://github.com/NethermindEth/nethermind/releases
+  category_id: 4
+  enabled: true
+- id: 460
+  title: Nimbus-eth1
+  xml_url: https://github.com/status-im/nimbus-eth1/releases.atom
+  html_url: https://github.com/status-im/nimbus-eth1/releases
+  category_id: 4
+  enabled: true
+- id: 461
+  title: Nimbus-eth2
+  xml_url: https://github.com/status-im/nimbus-eth2/releases.atom
+  html_url: https://github.com/status-im/nimbus-eth2/releases
+  category_id: 4
+  enabled: true
+- id: 462
+  title: NXTP
+  xml_url: https://github.com/connext/nxtp/releases.atom
+  html_url: https://github.com/connext/nxtp/releases
+  category_id: 4
+  enabled: true
+- id: 463
+  title: NYM
+  xml_url: https://github.com/nymtech/nym/releases.atom
+  html_url: https://github.com/nymtech/nym/releases
+  category_id: 4
+  enabled: true
+- id: 464
+  title: Oasis-core
+  xml_url: https://github.com/oasisprotocol/oasis-core/releases.atom
+  html_url: https://github.com/oasisprotocol/oasis-core/releases
+  category_id: 4
+  enabled: true
+- id: 465
+  title: OpenEthereum
+  xml_url: https://github.com/openethereum/openethereum/releases.atom
+  html_url: https://github.com/openethereum/openethereum/releases
+  category_id: 4
+  enabled: true
+- id: 466
+  title: Openzeppelin-contracts
+  xml_url: https://github.com/OpenZeppelin/openzeppelin-contracts/releases.atom
+  html_url: https://github.com/OpenZeppelin/openzeppelin-contracts/releases
+  category_id: 4
+  enabled: true
+- id: 467
+  title: Opera Desktop
+  xml_url: https://blogs.opera.com/desktop/feed/
+  html_url: https://blogs.opera.com/desktop
+  category_id: 4
+  enabled: true
+- id: 468
+  title: Opera Mobile
+  xml_url: https://blogs.opera.com/mobile/feed/
+  html_url: https://blogs.opera.com/mobile
+  category_id: 4
+  enabled: true
+- id: 469
+  title: Otterscan
+  xml_url: https://github.com/wmitsuda/otterscan/releases.atom
+  html_url: https://github.com/wmitsuda/otterscan/releases
+  category_id: 4
+  enabled: true
+- id: 470
+  title: Phoenix
+  xml_url: https://github.com/ACINQ/phoenix/releases.atom
+  html_url: https://github.com/ACINQ/phoenix/releases
+  category_id: 4
+  enabled: true
+- id: 471
+  title: PlatON-Go
+  xml_url: https://github.com/PlatONnetwork/PlatON-Go/releases.atom
+  html_url: https://github.com/PlatONnetwork/PlatON-Go/releases
+  category_id: 4
+  enabled: true
+- id: 472
+  title: Pocket-core
+  xml_url: https://github.com/pokt-network/pocket-core/releases.atom
+  html_url: https://github.com/pokt-network/pocket-core/releases
+  category_id: 4
+  enabled: true
+- id: 473
+  title: Polkadot
+  xml_url: https://github.com/paritytech/polkadot/releases.atom
+  html_url: https://github.com/paritytech/polkadot/releases
+  category_id: 4
+  enabled: true
+- id: 474
+  title: prysm
+  xml_url: https://github.com/prysmaticlabs/prysm/releases.atom
+  html_url: https://github.com/prysmaticlabs/prysm/releases
+  category_id: 4
+  enabled: true
+- id: 475
+  title: Recent Commits to eth:master
+  xml_url: https://github.com/darkforest-eth/eth/commits/master.atom
+  html_url: https://github.com/darkforest-eth/eth/commits/master
+  category_id: 4
+  enabled: true
+- id: 476
+  title: Recent Commits to ferveo:master
+  xml_url: https://github.com/anoma/ferveo/commits/master.atom
+  html_url: https://github.com/anoma/ferveo/commits/master
+  category_id: 4
+  enabled: true
+- id: 477
+  title: Release notes from akula
+  xml_url: https://github.com/akula-bft/akula/releases.atom
+  html_url: https://github.com/akula-bft/akula/releases
+  category_id: 4
+  enabled: true
+- id: 478
+  title: Release notes from almonit-plugin
+  xml_url: https://github.com/almonit/almonit-plugin/releases.atom
+  html_url: https://github.com/almonit/almonit-plugin/releases
+  category_id: 4
+  enabled: true
+- id: 479
+  title: Release notes from aptos-core
+  xml_url: https://github.com/aptos-labs/aptos-core/releases.atom
+  html_url: https://github.com/aptos-labs/aptos-core/releases
+  category_id: 4
+  enabled: true
+- id: 480
+  title: Release notes from argent-contracts
+  xml_url: https://github.com/argentlabs/argent-contracts/releases.atom
+  html_url: https://github.com/argentlabs/argent-contracts/releases
+  category_id: 4
+  enabled: true
+- id: 481
+  title: Release notes from baseline
+  xml_url: https://github.com/eea-oasis/baseline/releases.atom
+  html_url: https://github.com/eea-oasis/baseline/releases
+  category_id: 4
+  enabled: true
+- id: 482
+  title: Release notes from beaker
+  xml_url: https://github.com/beakerbrowser/beaker/releases.atom
+  html_url: https://github.com/beakerbrowser/beaker/releases
+  category_id: 4
+  enabled: true
+- id: 483
+  title: Release notes from celestia-core
+  xml_url: https://github.com/celestiaorg/celestia-core/releases.atom
+  html_url: https://github.com/celestiaorg/celestia-core/releases
+  category_id: 4
+  enabled: true
+- id: 484
+  title: Release notes from consensus-specs
+  xml_url: https://github.com/ethereum/eth2.0-specs/releases.atom
+  html_url: https://github.com/ethereum/consensus-specs/releases
+  category_id: 4
+  enabled: true
+- id: 485
+  title: Release notes from contracts
+  xml_url: https://github.com/hermeznetwork/contracts/releases.atom
+  html_url: https://github.com/hermeznetwork/contracts/releases
+  category_id: 4
+  enabled: true
+- id: 486
+  title: Release notes from core
+  xml_url: https://github.com/aave/lens-protocol/releases.atom
+  html_url: https://github.com/lens-protocol/core/releases
+  category_id: 4
+  enabled: true
+- id: 487
+  title: Release notes from eclair-mobile
+  xml_url: https://github.com/ACINQ/eclair-wallet/releases.atom
+  html_url: https://github.com/ACINQ/eclair-mobile/releases
+  category_id: 4
+  enabled: true
+- id: 488
+  title: Release notes from electrum
+  xml_url: https://github.com/spesmilo/electrum/releases.atom
+  html_url: https://github.com/spesmilo/electrum/releases
+  category_id: 4
+  enabled: true
+- id: 489
+  title: Release notes from extension
+  xml_url: https://github.com/tallycash/tally-extension/releases.atom
+  html_url: https://github.com/tallycash/extension/releases
+  category_id: 4
+  enabled: true
+- id: 490
+  title: Release notes from fe
+  xml_url: https://github.com/ethereum/fe/releases.atom
+  html_url: https://github.com/ethereum/fe/releases
+  category_id: 4
+  enabled: true
+- id: 491
+  title: Release notes from green_qt
+  xml_url: https://github.com/Blockstream/green_qt/releases.atom
+  html_url: https://github.com/Blockstream/green_qt/releases
+  category_id: 4
+  enabled: true
+- id: 492
+  title: Release notes from hardhat
+  xml_url: https://github.com/nomiclabs/hardhat/releases.atom
+  html_url: https://github.com/NomicFoundation/hardhat/releases
+  category_id: 4
+  enabled: true
+- id: 493
+  title: Release notes from hummingbot
+  xml_url: https://github.com/CoinAlpha/hummingbot/releases.atom
+  html_url: https://github.com/CoinAlpha/hummingbot/releases
+  category_id: 4
+  enabled: true
+- id: 494
+  title: Release notes from keep-core
+  xml_url: https://github.com/keep-network/keep-core/releases.atom
+  html_url: https://github.com/keep-network/keep-core/releases
+  category_id: 4
+  enabled: true
+- id: 495
+  title: Release notes from metamask-extension
+  xml_url: https://github.com/MetaMask/metamask-extension/releases.atom
+  html_url: https://github.com/MetaMask/metamask-extension/releases
+  category_id: 4
+  enabled: true
+- id: 496
+  title: Release notes from miden
+  xml_url: https://github.com/maticnetwork/miden/releases.atom
+  html_url: https://github.com/maticnetwork/miden/releases
+  category_id: 4
+  enabled: true
+- id: 497
+  title: Release notes from mina
+  xml_url: https://github.com/MinaProtocol/mina/releases.atom
+  html_url: https://github.com/MinaProtocol/mina/releases
+  category_id: 4
+  enabled: true
+- id: 498
+  title: Release notes from mobilecoin
+  xml_url: https://github.com/mobilecoinfoundation/mobilecoin/releases.atom
+  html_url: https://github.com/mobilecoinfoundation/mobilecoin/releases
+  category_id: 4
+  enabled: true
+- id: 499
+  title: Release notes from motoko
+  xml_url: https://github.com/dfinity/motoko/releases.atom
+  html_url: https://github.com/dfinity/motoko/releases
+  category_id: 4
+  enabled: true
+- id: 500
+  title: Release notes from MyCrypto
+  xml_url: https://github.com/MyCryptoHQ/MyCrypto/releases.atom
+  html_url: https://github.com/MyCryptoHQ/MyCrypto/releases
+  category_id: 4
+  enabled: true
+- id: 501
+  title: Release notes from MyEtherWallet
+  xml_url: https://github.com/MyEtherWallet/MyEtherWallet/releases.atom
+  html_url: https://github.com/MyEtherWallet/MyEtherWallet/releases
+  category_id: 4
+  enabled: true
+- id: 502
+  title: Release notes from nightfall_3
+  xml_url: https://github.com/EYBlockchain/nightfall_3/releases.atom
+  html_url: https://github.com/EYBlockchain/nightfall_3/releases
+  category_id: 4
+  enabled: true
+- id: 503
+  title: Release notes from Planet
+  xml_url: https://github.com/Planetable/Planet/releases.atom
+  html_url: https://github.com/Planetable/Planet/releases
+  category_id: 4
+  enabled: true
+- id: 504
+  title: Release notes from protocol-monorepo
+  xml_url: https://github.com/superfluid-finance/protocol-monorepo/releases.atom
+  html_url: https://github.com/superfluid-finance/protocol-monorepo/releases
+  category_id: 4
+  enabled: true
+- id: 505
+  title: Release notes from rust-lightning
+  xml_url: https://github.com/rust-bitcoin/rust-lightning/releases.atom
+  html_url: https://github.com/lightningdevkit/rust-lightning/releases
+  category_id: 4
+  enabled: true
+- id: 506
+  title: Release notes from safe-contracts
+  xml_url: https://github.com/gnosis/safe-contracts/releases.atom
+  html_url: https://github.com/safe-global/safe-contracts/releases
+  category_id: 4
+  enabled: true
+- id: 507
+  title: Release notes from safe-ios
+  xml_url: https://github.com/gnosis/safe-ios/releases.atom
+  html_url: https://github.com/safe-global/safe-ios/releases
+  category_id: 4
+  enabled: true
+- id: 508
+  title: Release notes from safe-react
+  xml_url: https://github.com/gnosis/safe-react/releases.atom
+  html_url: https://github.com/safe-global/safe-react/releases
+  category_id: 4
+  enabled: true
+- id: 509
+  title: Release notes from siwe
+  xml_url: https://github.com/spruceid/siwe/releases.atom
+  html_url: https://github.com/spruceid/siwe/releases
+  category_id: 4
+  enabled: true
+- id: 510
+  title: Release notes from snarkVM
+  xml_url: https://github.com/AleoHQ/snarkVM/releases.atom
+  html_url: https://github.com/AleoHQ/snarkVM/releases
+  category_id: 4
+  enabled: true
+- id: 511
+  title: Release notes from sparrow
+  xml_url: https://github.com/sparrowwallet/sparrow/releases.atom
+  html_url: https://github.com/sparrowwallet/sparrow/releases
+  category_id: 4
+  enabled: true
+- id: 512
+  title: Release notes from specter-desktop
+  xml_url: https://github.com/cryptoadvance/specter-desktop/releases.atom
+  html_url: https://github.com/cryptoadvance/specter-desktop/releases
+  category_id: 4
+  enabled: true
+- id: 513
+  title: Release notes from synthetix
+  xml_url: https://github.com/Synthetixio/synthetix/releases.atom
+  html_url: https://github.com/Synthetixio/synthetix/releases
+  category_id: 4
+  enabled: true
+- id: 514
+  title: Release notes from venus
+  xml_url: https://github.com/filecoin-project/go-filecoin/releases.atom
+  html_url: https://github.com/filecoin-project/venus/releases
+  category_id: 4
+  enabled: true
+- id: 515
+  title: Release notes from wallet
+  xml_url: https://github.com/liquality/wallet/releases.atom
+  html_url: https://github.com/liquality/wallet/releases
+  category_id: 4
+  enabled: true
+- id: 516
+  title: Release notes from WalletWasabi
+  xml_url: https://github.com/zkSNACKs/WalletWasabi/releases.atom
+  html_url: https://github.com/zkSNACKs/WalletWasabi/releases
+  category_id: 4
+  enabled: true
+- id: 517
+  title: Release notes from zcash-ios-wallet
+  xml_url: https://github.com/zcash/zcash-ios-wallet/releases.atom
+  html_url: https://github.com/zcash/zcash-ios-wallet/releases
+  category_id: 4
+  enabled: true
+- id: 518
+  title: Release notes from zebra
+  xml_url: https://github.com/ZcashFoundation/zebra/releases.atom
+  html_url: https://github.com/ZcashFoundation/zebra/releases
+  category_id: 4
+  enabled: true
+- id: 519
+  title: Release notes from zkevm-circuits
+  xml_url: https://github.com/appliedzkp/zkevm-circuits/releases.atom
+  html_url: https://github.com/privacy-scaling-explorations/zkevm-circuits/releases
+  category_id: 4
+  enabled: true
+- id: 520
+  title: Release notes from zodiac
+  xml_url: https://github.com/gnosis/zodiac/releases.atom
+  html_url: https://github.com/gnosis/zodiac/releases
+  category_id: 4
+  enabled: true
+- id: 521
+  title: Remix-desktop
+  xml_url: https://github.com/ethereum/remix-desktop/releases.atom
+  html_url: https://github.com/ethereum/remix-desktop/releases
+  category_id: 4
+  enabled: true
+- id: 522
+  title: risc0
+  xml_url: https://github.com/risc0/risc0/releases.atom
+  html_url: https://github.com/risc0/risc0/releases
+  category_id: 4
+  enabled: true
+- id: 523
+  title: Rosetta-specifications
+  xml_url: https://github.com/coinbase/rosetta-specifications/releases.atom
+  html_url: https://github.com/coinbase/rosetta-specifications/releases
+  category_id: 4
+  enabled: true
+- id: 524
+  title: Rotki
+  xml_url: https://github.com/rotki/rotki/releases.atom
+  html_url: https://github.com/rotki/rotki/releases
+  category_id: 4
+  enabled: true
+- id: 525
+  title: RSS Aggregator for Web3
+  xml_url: https://github.com/chainfeeds/RSSAggregatorforWeb3/releases.atom
+  html_url: https://github.com/chainfeeds/RSSAggregatorforWeb3/releases
+  category_id: 4
+  enabled: true
+- id: 526
+  title: Seaport from Opensea
+  xml_url: https://github.com/ProjectOpenSea/seaport/releases.atom
+  html_url: https://github.com/ProjectOpenSea/seaport/releases
+  category_id: 4
+  enabled: true
+- id: 527
+  title: Secret Network
+  xml_url: https://github.com/scrtlabs/SecretNetwork/releases.atom
+  html_url: https://github.com/scrtlabs/SecretNetwork/releases
+  category_id: 4
+  enabled: true
+- id: 528
+  title: semaphore
+  xml_url: https://github.com/semaphore-protocol/semaphore/releases.atom
+  html_url: https://github.com/semaphore-protocol/semaphore/releases
+  category_id: 4
+  enabled: true
+- id: 529
+  title: snarkOS by Aleo
+  xml_url: https://github.com/AleoHQ/snarkOS/releases.atom
+  html_url: https://github.com/AleoHQ/snarkOS/releases
+  category_id: 4
+  enabled: true
+- id: 530
+  title: Solana
+  xml_url: https://github.com/solana-labs/solana/releases.atom
+  html_url: https://github.com/solana-labs/solana/releases
+  category_id: 4
+  enabled: true
+- id: 531
+  title: Solidity
+  xml_url: https://github.com/ethereum/solidity/releases.atom
+  html_url: https://github.com/ethereum/solidity/releases
+  category_id: 4
+  enabled: true
+- id: 532
+  title: StarkEx-contracts
+  xml_url: https://github.com/starkware-libs/starkex-contracts/releases.atom
+  html_url: https://github.com/starkware-libs/starkex-contracts/releases
+  category_id: 4
+  enabled: true
+- id: 533
+  title: Status-desktop
+  xml_url: https://github.com/status-im/status-desktop/releases.atom
+  html_url: https://github.com/status-im/status-desktop/releases
+  category_id: 4
+  enabled: true
+- id: 534
+  title: Status-react
+  xml_url: https://github.com/status-im/status-react/releases.atom
+  html_url: https://github.com/status-im/status-mobile/releases
+  category_id: 4
+  enabled: true
+- id: 535
+  title: Substrate
+  xml_url: https://github.com/paritytech/substrate/releases.atom
+  html_url: https://github.com/paritytech/substrate/releases
+  category_id: 4
+  enabled: true
+- id: 536
+  title: Sui
+  xml_url: https://github.com/MystenLabs/sui/releases.atom
+  html_url: https://github.com/MystenLabs/sui/releases
+  category_id: 4
+  enabled: true
+- id: 537
+  title: Swarm Desktop
+  xml_url: https://github.com/ethersphere/bee-desktop/releases.atom
+  html_url: https://github.com/ethersphere/swarm-desktop/releases
+  category_id: 4
+  enabled: true
+- id: 538
+  title: Sway by Fuel
+  xml_url: https://github.com/FuelLabs/sway/releases.atom
+  html_url: https://github.com/FuelLabs/sway/releases
+  category_id: 4
+  enabled: true
+- id: 539
+  title: Tags from radicle-upstream
+  xml_url: https://github.com/radicle-dev/radicle-upstream/tags.atom
+  html_url: https://github.com/radicle-dev/radicle-upstream/releases
+  category_id: 4
+  enabled: true
+- id: 540
+  title: Tags from tor
+  xml_url: https://github.com/torproject/tor/tags.atom
+  html_url: https://github.com/torproject/tor/releases
+  category_id: 4
+  enabled: true
+- id: 541
+  title: Trueblocks-core
+  xml_url: https://github.com/TrueBlocks/trueblocks-core/releases.atom
+  html_url: https://github.com/TrueBlocks/trueblocks-core/releases
+  category_id: 4
+  enabled: true
+- id: 542
+  title: Trust wallet core
+  xml_url: https://github.com/trustwallet/wallet-core/releases.atom
+  html_url: https://github.com/trustwallet/wallet-core/releases
+  category_id: 4
+  enabled: true
+- id: 543
+  title: umbrel
+  xml_url: https://github.com/getumbrel/umbrel/releases.atom
+  html_url: https://github.com/getumbrel/umbrel/releases
+  category_id: 4
+  enabled: true
+- id: 544
+  title: Walletconnect
+  xml_url: https://github.com/WalletConnect/walletconnect-monorepo/releases.atom
+  html_url: https://github.com/WalletConnect/walletconnect-monorepo/releases
+  category_id: 4
+  enabled: true
+- id: 545
+  title: Zap-desktop
+  xml_url: https://github.com/LN-Zap/zap-desktop/releases.atom
+  html_url: https://github.com/LN-Zap/zap-desktop/releases
+  category_id: 4
+  enabled: true
+- id: 546
+  title: ZCash
+  xml_url: https://github.com/zcash/zcash/releases.atom
+  html_url: https://github.com/zcash/zcash/releases
+  category_id: 4
+  enabled: true
+- id: 547
+  title: Zeus
+  xml_url: https://github.com/ZeusLN/zeus/releases.atom
+  html_url: https://github.com/ZeusLN/zeus/releases
+  category_id: 4
+  enabled: true
+- id: 548
+  title: zkopru
+  xml_url: https://github.com/zkopru-network/zkopru/releases.atom
+  html_url: https://github.com/zkopru-network/zkopru/releases
+  category_id: 4
+  enabled: true
+- id: 549
+  title: zkSync
+  xml_url: https://github.com/matter-labs/zksync/releases.atom
+  html_url: https://github.com/matter-labs/zksync/releases
+  category_id: 4
+  enabled: true
+- id: 550
+  title: '0xB10C''s Blog: German Bitcoin freelance developer on 0xB10C''s Blog'
+  xml_url: https://b10c.me/feed.xml
+  html_url: https://b10c.me/
+  category_id: 5
+  enabled: true
+- id: 551
+  title: a16z Crypto
+  xml_url: https://a16z.com/category/blockchain-cryptocurrencies/feed/
+  html_url: https://a16z.com/
+  category_id: 5
+  enabled: true
+- id: 552
+  title: Alex Beckett
+  xml_url: https://www.alexbeckett.xyz/rss/
+  html_url: https://www.alexbeckett.xyz/
+  category_id: 5
+  enabled: true
+- id: 553
+  title: AlfaBlok
+  xml_url: https://alfablok.substack.com/feed
+  html_url: https://alfablok.substack.com/
+  category_id: 5
+  enabled: true
+- id: 554
+  title: bitcoin-dev blog
+  xml_url: https://bitcoin-dev.blog/feed.xml
+  html_url: https://bitcoin-dev.blog/
+  category_id: 5
+  enabled: true
+- id: 555
+  title: BTC Study (Chinese)
+  xml_url: https://www.btcstudy.org/atom.xml
+  html_url: null
+  category_id: 5
+  enabled: true
+- id: 556
+  title: Chainalysis
+  xml_url: https://blog.chainalysis.com/feed/
+  html_url: https://blog.chainalysis.com/
+  category_id: 5
+  enabled: true
+- id: 557
+  title: Cobie
+  xml_url: https://cobie.substack.com/feed
+  html_url: https://cobie.substack.com/
+  category_id: 5
+  enabled: true
+- id: 558
+  title: Collider Ventures - Medium
+  xml_url: https://medium.com/feed/colliderventures
+  html_url: https://medium.com/colliderventures?source=rss----eb22130b2449---4
+  category_id: 5
+  enabled: true
+- id: 559
+  title: Crypto Punks - Medium
+  xml_url: https://medium.com/feed/crypto-punks
+  html_url: https://medium.com/crypto-punks?source=rss----23fc77c20ccd---4
+  category_id: 5
+  enabled: true
+- id: 560
+  title: Cypherpunk Cogitations
+  xml_url: https://blog.lopp.net/rss/
+  html_url: https://blog.lopp.net/
+  category_id: 5
+  enabled: true
+- id: 561
+  title: Dan Finlay
+  xml_url: https://mirror.xyz/0x55e2780588aa5000F464f700D2676fD0a22Ee160/feed/atom
+  html_url: https://mirror.xyz/0x55e2780588aa5000F464f700D2676fD0a22Ee160/
+  category_id: 5
+  enabled: true
+- id: 562
+  title: Dankrad Feist
+  xml_url: https://dankradfeist.de/feed.xml
+  html_url: https://dankradfeist.de/
+  category_id: 5
+  enabled: true
+- id: 563
+  title: Dragonfly Research - Medium
+  xml_url: https://medium.com/feed/dragonfly-research
+  html_url: https://medium.com/dragonfly-research?source=rss----7fa41fcb856f---4
+  category_id: 5
+  enabled: true
+- id: 564
+  title: Electric Capital - Medium
+  xml_url: https://medium.com/feed/electric-capital
+  html_url: https://medium.com/electric-capital?source=rss----34ad76bae5f7---4
+  category_id: 5
+  enabled: true
+- id: 565
+  title: Elliptic Blog
+  xml_url: https://www.elliptic.co/blog/rss.xml
+  html_url: https://www.elliptic.co/blog
+  category_id: 5
+  enabled: true
+- id: 566
+  title: Fabric Ventures - Medium
+  xml_url: https://medium.com/feed/fabric-ventures
+  html_url: https://medium.com/fabric-ventures?source=rss----bf736dc2a705---4
+  category_id: 5
+  enabled: true
+- id: 567
+  title: freeyao (Chinese)
+  xml_url: https://mirror.xyz/0xbeC73ba0817403cd11C11bE891D671EA30443562/feed/atom
+  html_url: https://mirror.xyz/0xbeC73ba0817403cd11C11bE891D671EA30443562/
+  category_id: 5
+  enabled: true
+- id: 568
+  title: Fundamental Labs
+  xml_url: https://mirror.xyz/fundamentalabs.eth/feed/atom
+  html_url: https://mirror.xyz/fundamentalabs.eth/
+  category_id: 5
+  enabled: true
+- id: 569
+  title: Gauntlet - Medium
+  xml_url: https://medium.com/feed/gauntlet-networks
+  html_url: https://medium.com/gauntlet-networks?source=rss----dad5234dee29---4
+  category_id: 5
+  enabled: true
+- id: 570
+  title: GCR
+  xml_url: https://globalcoinresearch.com/feed/
+  html_url: https://globalcoinresearch.com/
+  category_id: 5
+  enabled: true
+- id: 571
+  title: Guoyu (Chinese)
+  xml_url: http://guoyu.mirror.xyz/feed/atom
+  html_url: https://guoyu.mirror.xyz/
+  category_id: 5
+  enabled: true
+- id: 572
+  title: Konrad S. Graf
+  xml_url: http://feeds.feedburner.com/Blog-KonradSGraf
+  html_url: https://www.konradsgraf.com/blog1/
+  category_id: 5
+  enabled: true
+- id: 573
+  title: Linda Xie
+  xml_url: https://linda.mirror.xyz/feed/atom
+  html_url: https://linda.mirror.xyz/
+  category_id: 5
+  enabled: true
+- id: 574
+  title: Luyao Zhang (Chinese)
+  xml_url: https://zhangluyao.com/index.xml
+  html_url: https://zhangluyao.com/
+  category_id: 5
+  enabled: true
+- id: 575
+  title: Lyn Alden
+  xml_url: https://www.lynalden.com/feed/
+  html_url: https://www.lynalden.com/
+  category_id: 5
+  enabled: true
+- id: 576
+  title: Maven11 Research
+  xml_url: https://maven11.substack.com/feed
+  html_url: https://maven11.substack.com/
+  category_id: 5
+  enabled: true
+- id: 577
+  title: Multicoin Capital
+  xml_url: https://multicoin.capital/rss.xml
+  html_url: https://multicoin.capital/
+  category_id: 5
+  enabled: true
+- id: 578
+  title: NAKAMOTO
+  xml_url: https://nakamoto.com/rss/
+  html_url: https://nakamoto.com/
+  category_id: 5
+  enabled: true
+- id: 579
+  title: Newcomer
+  xml_url: https://www.newcomer.co/feed
+  html_url: https://www.newcomer.co/
+  category_id: 5
+  enabled: true
+- id: 580
+  title: Outlier Ventures
+  xml_url: https://outlierventures.io/feed/
+  html_url: https://outlierventures.io/
+  category_id: 5
+  enabled: true
+- id: 581
+  title: palkeo
+  xml_url: https://www.palkeo.com/blog/atom.xml
+  html_url: null
+  category_id: 5
+  enabled: true
+- id: 582
+  title: Paradigm
+  xml_url: https://www.paradigm.xyz/rss/feed.xml
+  html_url: https://paradigm.xyz/
+  category_id: 5
+  enabled: true
+- id: 583
+  title: Placeholder Blog - Placeholder
+  xml_url: https://www.placeholder.vc/blog?format=RSS
+  html_url: https://www.placeholder.vc/blog/
+  category_id: 5
+  enabled: true
+- id: 584
+  title: polynya
+  xml_url: https://polynya.mirror.xyz/feed/atom
+  html_url: https://polynya.mirror.xyz/
+  category_id: 5
+  enabled: true
+- id: 585
+  title: Research | Outlier Ventures
+  xml_url: https://outlierventures.io/research/feed/
+  html_url: https://outlierventures.io/
+  category_id: 5
+  enabled: true
+- id: 586
+  title: samczsun
+  xml_url: https://samczsun.com/rss/
+  html_url: https://samczsun.com/
+  category_id: 5
+  enabled: true
+- id: 587
+  title: Stories by Bixin Ventures on Medium
+  xml_url: https://bixinventures.medium.com/feed
+  html_url: https://medium.com/@bixinventures?source=rss-5a7345f94930------2
+  category_id: 5
+  enabled: true
+- id: 588
+  title: Stories by Foresight Ventures 中文 on Medium
+  xml_url: https://medium.com/feed/@foresightventures-zh
+  html_url: https://medium.com/@foresightventures-zh?source=rss-6b0851e9d818------2
+  category_id: 5
+  enabled: true
+- id: 589
+  title: Stories by Pantera Capital on Medium
+  xml_url: https://medium.com/feed/@PanteraCapital
+  html_url: https://medium.com/@panteracapital?source=rss-d25fb22875fb------2
+  category_id: 5
+  enabled: true
+- id: 590
+  title: Stories by Polynya on Medium
+  xml_url: https://medium.com/feed/@polynya
+  html_url: https://medium.com/@polynya?source=rss-923c922a6d67------2
+  category_id: 5
+  enabled: true
+- id: 591
+  title: Taipei Ethereum Meetup - Medium
+  xml_url: https://medium.com/feed/taipei-ethereum-meetup
+  html_url: https://medium.com/taipei-ethereum-meetup?source=rss----756327875b4f---4
+  category_id: 5
+  enabled: true
+- id: 592
+  title: The TIE Research
+  xml_url: https://research.thetie.io/feed/
+  html_url: https://research.thetie.io/
+  category_id: 5
+  enabled: true
+- id: 593
+  title: TradeBlock
+  xml_url: http://feeds.feedburner.com/tradeblockfeed
+  html_url: https://blog.tradeblock.com/
+  category_id: 5
+  enabled: true
+- id: 594
+  title: Trail of Bits Blog
+  xml_url: https://blog.trailofbits.com/feed/
+  html_url: https://blog.trailofbits.com/
+  category_id: 5
+  enabled: true
+- id: 595
+  title: Unenumerated
+  xml_url: https://unenumerated.blogspot.com/feeds/posts/default
+  html_url: https://unenumerated.blogspot.com/
+  category_id: 5
+  enabled: true
+- id: 596
+  title: VeradiVerdict
+  xml_url: https://veradiverdict.substack.com/feed/
+  html_url: https://www.veradiverdict.com/
+  category_id: 5
+  enabled: true
+- id: 597
+  title: Vitalik Buterin
+  xml_url: https://vitalik.ca//./feed.xml
+  html_url: https://vitalik.ca/
+  category_id: 5
+  enabled: true
+- id: 598
+  title: Woobull
+  xml_url: https://woobull.com/rss/
+  html_url: https://woobull.com/
+  category_id: 5
+  enabled: true
+- id: 599
+  title: Wrong A Lot (Zee Prime Capital)
+  xml_url: https://wrongalot.substack.com/feed
+  html_url: https://wrongalot.substack.com/
+  category_id: 5
+  enabled: true
+- id: 600
+  title: a16z Podcast
+  xml_url: https://feeds.simplecast.com/JGE3yC0V
+  html_url: https://a16z.simplecast.com/
+  category_id: 6
+  enabled: true
+- id: 601
+  title: Bankless
+  xml_url: http://feeds.libsyn.com/247424/rss
+  html_url: http://podcast.banklesshq.com/
+  category_id: 6
+  enabled: true
+- id: 602
+  title: Bitcoin Magazine Podcast - Bitcoin Magazine
+  xml_url: https://bitcoinmagazine.com/.rss/full/tags/bitcoin-magazine-podcast
+  html_url: https://bitcoinmagazine.com/
+  category_id: 6
+  enabled: true
+- id: 603
+  title: HODLong 后浪
+  xml_url: https://feeds.simplecast.com/lnmJvIXR
+  html_url: https://hodlong-hou-lang.simplecast.com/
+  category_id: 6
+  enabled: true
+- id: 604
+  title: Trail of Bits
+  xml_url: https://feeds.simplecast.com/oM_1xVen
+  html_url: https://trailofbits.audio/
+  category_id: 6
+  enabled: true
+- id: 605
+  title: Unchained Podcast
+  xml_url: https://unchainedpodcast.com/feed/
+  html_url: https://unchainedpodcast.com/
+  category_id: 6
+  enabled: true
+- id: 606
+  title: Uncommon Core by Su Zhu and Hasu
+  xml_url: https://uncommoncore.co/feed/
+  html_url: https://uncommoncore.co/
+  category_id: 6
+  enabled: true
+- id: 607
+  title: Up Only
+  xml_url: https://uponly.tv/feed/
+  html_url: https://uponly.tv/
+  category_id: 6
+  enabled: true
+- id: 608
+  title: Web3无名说
+  xml_url: https://anchor.fm/s/8dd87bb4/podcast/rss
+  html_url: https://jackxiong.cheers.bio/
+  category_id: 6
+  enabled: true
+- id: 609
+  title: ZK Podcast
+  xml_url: https://zeroknowledge.fm/feed/
+  html_url: https://zeroknowledge.fm/
+  category_id: 6
+  enabled: true
+- id: 610
+  title: Ethereum Research - Latest posts
+  xml_url: https://ethresear.ch/posts.rss
+  html_url: https://ethresear.ch/
+  category_id: 7
+  enabled: true
+- id: 611
+  title: Ethereum Research - Latest topics
+  xml_url: https://ethresear.ch/latest.rss
+  html_url: https://ethresear.ch/latest
+  category_id: 7
+  enabled: true

@@ -1,0 +1,20 @@
+# Test categories configuration for Phase 16 testing
+categories:
+  1:
+    name: "Blockchain News"
+    enabled: true
+  2:
+    name: "DeFi Updates"
+    enabled: true
+  3:
+    name: "Protocol News"
+    enabled: true
+  4:
+    name: "Empty Category"
+    enabled: true
+  5:
+    name: "Special Characters & Tests"
+    enabled: true
+  6:
+    name: "Disabled Category"
+    enabled: false

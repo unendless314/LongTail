@@ -106,7 +106,7 @@ LLM 生成的內容分析報告，基於 `config/prompts/evaluation.txt` 模板�
 ```yaml
 # LLM API 設定
 llm:
-  model: "gpt-4o-mini"              # OpenAI 模型名稱
+  model: "gpt-5-mini"              # OpenAI 模型名稱
   temperature: 1                   # 創造性參數 (0-2)
   max_completion_tokens: 8000      # 最大回應 token 數
   timeout: 120                     # API 超時秒數

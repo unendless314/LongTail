@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="1.0">
+    <head>
+        <title>Phase 16 Test RSS Sources</title>
+        <docs>https://dev.opml.org/spec2.html</docs>
+        <ownerName>Phase 16 Test Suite</ownerName>
+        <ownerEmail>test@phase16.example</ownerEmail>
+        <dateCreated>Mon, 01 Jan 2024 00:00:00 GMT</dateCreated>
+        <dateModified>Mon, 01 Jan 2024 00:00:00 GMT</dateModified>
+    </head>
+    <body>
+        <outline text="Blockchain News" title="Blockchain News">
+            <outline text="CoinDesk" title="CoinDesk"
+                     type="rss" xmlUrl="https://www.coindesk.com/arc/outboundfeeds/rss/"
+                     htmlUrl="https://www.coindesk.com" />
+            <outline text="Cointelegraph" title="Cointelegraph"
+                     type="rss" xmlUrl="https://cointelegraph.com/rss"
+                     htmlUrl="https://cointelegraph.com" />
+        </outline>
+
+        <outline text="DeFi Updates" title="DeFi Updates">
+            <outline text="DeFi Pulse" title="DeFi Pulse"
+                     type="rss" xmlUrl="https://defipulse.com/blog/feed/"
+                     htmlUrl="https://defipulse.com" />
+            <outline text="DeFiLlama Blog" title="DeFiLlama Blog"
+                     type="rss" xmlUrl="https://blog.defillama.com/rss.xml"
+                     htmlUrl="https://blog.defillama.com" />
+        </outline>
+
+        <outline text="Protocol News" title="Protocol News">
+            <outline text="Ethereum Blog" title="Ethereum Blog"
+                     type="rss" xmlUrl="https://blog.ethereum.org/feed.xml"
+                     htmlUrl="https://blog.ethereum.org" />
+        </outline>
+
+        <!-- Test edge cases -->
+        <outline text="Empty Category" title="Empty Category">
+            <!-- No sources in this category -->
+        </outline>
+
+        <outline text="Special Characters &amp; Tests" title="Special Characters &amp; Tests">
+            <outline text="Test Source with &quot;quotes&quot;" title="Test Source with &quot;quotes&quot;"
+                     type="rss" xmlUrl="https://example.com/test-feed.xml"
+                     htmlUrl="https://example.com" />
+        </outline>
+    </body>
+</opml>

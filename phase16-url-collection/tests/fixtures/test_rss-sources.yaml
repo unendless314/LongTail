@@ -1,0 +1,57 @@
+# Test RSS sources configuration for Phase 16 testing
+sources:
+  - id: 1
+    title: "CoinDesk"
+    xml_url: "https://www.coindesk.com/arc/outboundfeeds/rss/"
+    html_url: "https://www.coindesk.com"
+    category_id: 1
+    enabled: true
+
+  - id: 2
+    title: "Cointelegraph"
+    xml_url: "https://cointelegraph.com/rss"
+    html_url: "https://cointelegraph.com"
+    category_id: 1
+    enabled: true
+
+  - id: 3
+    title: "DeFi Pulse"
+    xml_url: "https://defipulse.com/blog/feed/"
+    html_url: "https://defipulse.com"
+    category_id: 2
+    enabled: true
+
+  - id: 4
+    title: "DeFiLlama Blog"
+    xml_url: "https://blog.defillama.com/rss.xml"
+    html_url: "https://blog.defillama.com"
+    category_id: 2
+    enabled: true
+
+  - id: 5
+    title: "Ethereum Blog"
+    xml_url: "https://blog.ethereum.org/feed.xml"
+    html_url: "https://blog.ethereum.org"
+    category_id: 3
+    enabled: true
+
+  - id: 6
+    title: "Test Source with \"quotes\""
+    xml_url: "https://example.com/test-feed.xml"
+    html_url: "https://example.com"
+    category_id: 5
+    enabled: true
+
+  - id: 7
+    title: "Disabled Source"
+    xml_url: "https://disabled.example.com/feed.xml"
+    html_url: "https://disabled.example.com"
+    category_id: 1
+    enabled: false
+
+  - id: 8
+    title: "Source in Disabled Category"
+    xml_url: "https://example.com/disabled-cat-feed.xml"
+    html_url: "https://example.com"
+    category_id: 6
+    enabled: true

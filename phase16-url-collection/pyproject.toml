@@ -1,0 +1,7 @@
+[project]
+name = "phase16-url-collection"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+addopts = "-v --tb=short"
+testpaths = ["tests"]

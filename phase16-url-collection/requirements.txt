@@ -1,0 +1,11 @@
+# Phase 16 URL Collection Dependencies
+# 注意：不包含 python_requires，該約束放在 pyproject.toml
+
+# Core dependencies - 嚴格版本控制避免破壞性更新
+aiohttp>=3.9,<4.0
+feedparser>=6.0.10,<7.0
+pyyaml>=6.0,<7.0
+python-dotenv>=1.0.0,<2.0
+
+# 標準庫 sqlite3 + asyncio.to_thread（無需 aiosqlite）
+# 採用單執行緒 SQLite 連線配合 asyncio 包裝

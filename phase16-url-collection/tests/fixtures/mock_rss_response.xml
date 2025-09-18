@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>Test RSS Feed</title>
+        <link>https://example.com</link>
+        <description>A test RSS feed for Phase 16 testing</description>
+        <lastBuildDate>Mon, 01 Jan 2024 12:00:00 GMT</lastBuildDate>
+        <atom:link href="https://example.com/feed.xml" rel="self" type="application/rss+xml" />
+
+        <item>
+            <title>Test Article 1: Blockchain Innovation</title>
+            <link>https://example.com/article1</link>
+            <description>This is a test article about blockchain innovation. It contains multiple sentences to test content extraction and processing.</description>
+            <author>test@example.com (Test Author)</author>
+            <pubDate>Mon, 01 Jan 2024 10:00:00 GMT</pubDate>
+            <guid isPermaLink="true">https://example.com/article1</guid>
+        </item>
+
+        <item>
+            <title>Test Article 2: DeFi Developments</title>
+            <link>https://example.com/article2</link>
+            <description><![CDATA[This is a test article with <strong>HTML content</strong> about DeFi developments. It includes <em>markup</em> that should be cleaned.]]></description>
+            <author>test@example.com (Test Author)</author>
+            <pubDate>Mon, 01 Jan 2024 11:00:00 GMT</pubDate>
+            <guid isPermaLink="true">https://example.com/article2</guid>
+        </item>
+
+        <item>
+            <title>Test Article 3: Special Characters &amp; Unicode 🚀</title>
+            <link>https://example.com/article3</link>
+            <description>This article tests special characters: &quot;quotes&quot;, &amp;, &lt;, &gt;, and Unicode emoji 🔥 💰</description>
+            <author>test@example.com (Test Author)</author>
+            <pubDate>Mon, 01 Jan 2024 12:00:00 GMT</pubDate>
+            <guid isPermaLink="true">https://example.com/article3</guid>
+        </item>
+
+        <item>
+            <title>Test Article 4: Long Content</title>
+            <link>https://example.com/article4</link>
+            <description>This is a very long description that exceeds normal limits to test content truncation and processing. Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</description>
+            <author>test@example.com (Test Author)</author>
+            <pubDate>Mon, 01 Jan 2024 09:00:00 GMT</pubDate>
+            <guid isPermaLink="true">https://example.com/article4</guid>
+        </item>
+
+        <!-- Test edge case: item without description -->
+        <item>
+            <title>Test Article 5: No Description</title>
+            <link>https://example.com/article5</link>
+            <author>test@example.com (Test Author)</author>
+            <pubDate>Mon, 01 Jan 2024 08:00:00 GMT</pubDate>
+            <guid isPermaLink="true">https://example.com/article5</guid>
+        </item>
+    </channel>
+</rss>
