@@ -1,0 +1,23 @@
+# Phase 17 LLM篩選模塊主配置 - MVP版本
+
+# 核心 MVP 配置
+chatgpt:
+  model: "gpt-5-mini"  # 使用最新的 gpt-5-mini 模型
+  max_completion_tokens: 15000
+  temperature: 1.0
+  max_retries: 3
+
+processing:
+  batch_size: 150
+  # max_concurrent_requests: 1      # MVP不實作並發，順序處理
+  enable_progress_callback: true
+
+database:
+  connection_timeout: 30
+  max_retries: 3
+
+# 可選功能 (MVP暫不實作)
+output:
+  enable_detailed_logging: false     # MVP使用基本logging
+  # save_raw_responses: false       # MVP不保存原始響應
+  # export_results_csv: true        # MVP不匯出CSV

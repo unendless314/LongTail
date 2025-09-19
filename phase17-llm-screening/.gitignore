@@ -1,0 +1,46 @@
+# Phase 17 LLM篩選模塊 - Git 忽略檔案
+
+# Python 執行產物
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# 日誌檔案
+logs/
+*.log
+
+# 環境變數檔案 (包含敏感資訊)
+.env
+
+# IDE 和編輯器檔案
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# macOS 系統檔案
+.DS_Store
+
+# 暫存檔案
+*.tmp
+*.bak
+*.orig

@@ -1,0 +1,12 @@
+# Phase 17 LLM篩選模塊依賴
+# 復用 Phase15 成熟架構
+
+# OpenAI API 客戶端
+openai>=1.0.0
+
+# 配置管理
+pyyaml>=6.0
+python-dotenv>=1.0.0
+
+# 資料處理
+# sqlite3 - Python 內建模組，無需安裝
