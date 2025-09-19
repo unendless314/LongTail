@@ -8,9 +8,9 @@ chatgpt:
   prompt_file: "config/prompts/default.txt"  # Path to system prompt template
   # api_key: loaded from OPENAI_API_KEY environment variable
 
-# Database Configuration (Phase 8 SQLite database)
+# Database Configuration (Phase 16 SQLite database)
 database:
-  path: "../phase8-smart-screening/data/index.db"  # Path to Phase 8 database
+  path: "../phase16-url-collection/db/rss.db"  # Path to Phase 16 database
 
 # Query Configuration (URL filtering from database)
 query:

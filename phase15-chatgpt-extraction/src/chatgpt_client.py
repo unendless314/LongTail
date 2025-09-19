@@ -116,8 +116,21 @@ class ChatGPTClient:
 
             if response:
                 content = self._extract_content_from_response(response)
+
+                # 提取 debug 信息（如果在 DEBUG 模式下）
+                import logging
+                root_logger = logging.getLogger()
+                debug_info = self._extract_debug_info(response, url_record.url) if root_logger.level <= logging.DEBUG else None
+
+                # 如果有 debug 信息，添加到內容末尾
+                if debug_info and content:
+                    content += f"\n\n---\n## Debug Information\n{debug_info}"
+
                 if content and len(content.strip()) > 100:  # 基本內容長度檢查
-                    logger.info(f"Successfully extracted content for URL {url_record.id} ({processing_time:.2f}s)")
+                    if debug_info:
+                        logger.info(f"Successfully extracted content for URL {url_record.id} ({processing_time:.2f}s) with debug info")
+                    else:
+                        logger.info(f"Successfully extracted content for URL {url_record.id} ({processing_time:.2f}s)")
                     return ContentResult(
                         url_id=url_record.id,
                         success=True,
@@ -169,16 +182,27 @@ class ChatGPTClient:
             try:
                 logger.debug(f"API call attempt {attempt + 1} for URL: {url}")
 
-                # 使用 Responses API + Web Search Tool
-                response = self.client.responses.create(
-                    model=self.model,
-                    tools=[{"type": "web_search"}],
-                    input=[
+                # 使用 Responses API + Web Search Tool with optimization
+                api_config = {
+                    "model": self.model,
+                    "tools": [{"type": "web_search"}],
+                    "input": [
                         {"role": "system", "content": self.system_prompt},
                         {"role": "user", "content": f"Extract and clean the content from the provided URL using web search. Return clean markdown with YAML frontmatter: {url}"}
                     ],
-                    timeout=self.timeout
-                )
+                    "timeout": self.timeout,
+                    "reasoning": {"effort": "low"},  # 降低推理深度以減少 token 使用
+                }
+
+                # Debug 模式下包含詳細搜索信息
+                import logging
+                root_logger = logging.getLogger()
+                if root_logger.level <= logging.DEBUG:
+                    api_config["include"] = [
+                        "web_search_call.results"
+                    ]
+
+                response = self.client.responses.create(**api_config)
 
                 logger.debug(f"API call successful for URL: {url}")
                 return response
@@ -264,6 +288,96 @@ class ChatGPTClient:
         except Exception as e:
             logger.error(f"Error extracting content from response: {e}")
             return ""
+
+    def _extract_debug_info(self, response: Any, url: str) -> str:
+        """
+        從 API 回應中提取 debug 信息
+
+        Args:
+            response: OpenAI API 回應物件
+            url: 原始 URL
+
+        Returns:
+            格式化的 debug 信息字串
+        """
+        try:
+            debug_sections = []
+            debug_sections.append(f"**Original URL**: {url}")
+
+            # 提取 web search calls 信息
+            web_searches = []
+            citations = []
+            sources = []
+
+            if hasattr(response, 'output') and response.output:
+                for output_item in response.output:
+                    # Web search call 信息
+                    if hasattr(output_item, 'type') and output_item.type == 'web_search_call':
+                        search_info = {
+                            'id': getattr(output_item, 'id', 'unknown'),
+                            'status': getattr(output_item, 'status', 'unknown')
+                        }
+
+                        # 提取搜索結果
+                        if hasattr(output_item, 'results'):
+                            results = output_item.results
+                            if hasattr(results, 'query'):
+                                search_info['query'] = results.query
+                            if hasattr(results, 'sources') and results.sources:
+                                search_info['sources'] = [str(source) for source in results.sources]
+                                sources.extend(results.sources)
+
+                        web_searches.append(search_info)
+
+                    # 提取 message 中的 citations
+                    elif hasattr(output_item, 'type') and output_item.type == 'message':
+                        if hasattr(output_item, 'content') and output_item.content:
+                            for content_item in output_item.content:
+                                if hasattr(content_item, 'annotations'):
+                                    for annotation in content_item.annotations:
+                                        if getattr(annotation, 'type', None) == 'url_citation':
+                                            citations.append({
+                                                'url': getattr(annotation, 'url', 'unknown'),
+                                                'title': getattr(annotation, 'title', 'unknown'),
+                                                'start_index': getattr(annotation, 'start_index', 0),
+                                                'end_index': getattr(annotation, 'end_index', 0)
+                                            })
+
+            # 格式化 debug 信息
+            if web_searches:
+                debug_sections.append("### Web Search Calls")
+                for i, search in enumerate(web_searches, 1):
+                    debug_sections.append(f"**Search {i}:**")
+                    debug_sections.append(f"- ID: `{search['id']}`")
+                    debug_sections.append(f"- Status: `{search['status']}`")
+                    debug_sections.append(f"- Query: `{search.get('query', 'N/A')}`")
+                    if search.get('sources'):
+                        debug_sections.append(f"- Sources Count: {len(search['sources'])}")
+
+            if sources:
+                debug_sections.append("### Sources Consulted")
+                for i, source in enumerate(sources, 1):
+                    debug_sections.append(f"{i}. {source}")
+
+            if citations:
+                debug_sections.append("### URL Citations")
+                for i, citation in enumerate(citations, 1):
+                    debug_sections.append(f"**Citation {i}:**")
+                    debug_sections.append(f"- URL: {citation['url']}")
+                    debug_sections.append(f"- Title: {citation['title']}")
+                    debug_sections.append(f"- Position: {citation['start_index']}-{citation['end_index']}")
+
+            # 統計信息
+            debug_sections.append("### Statistics")
+            debug_sections.append(f"- Web searches performed: {len(web_searches)}")
+            debug_sections.append(f"- Sources consulted: {len(sources)}")
+            debug_sections.append(f"- Citations included: {len(citations)}")
+
+            return "\n".join(debug_sections)
+
+        except Exception as e:
+            logger.error(f"Error extracting debug info: {e}")
+            return f"Debug info extraction failed: {str(e)}"
 
     def get_usage_stats(self) -> Dict[str, Any]:
         """

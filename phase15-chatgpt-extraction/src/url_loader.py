@@ -1,6 +1,6 @@
 """
-Phase 14 URL Loader
-从 Phase 8 数据库加载 URL 记录，包含 URLRecord 数据结构定义
+Phase 15 URL Loader
+从 Phase 16 数据库加载 URL 记录，包含 URLRecord 数据结构定义
 统一的 SQLite 数据访问层，支持多种查询模式和性能优化
 """
 
@@ -16,7 +16,7 @@ from dataclasses import dataclass
 @dataclass
 class URLRecord:
     """
-    Phase 8 数据库中的 URL 记录
+    Phase 16 数据库中的 URL 记录
     直接对应 SQLite 表结构字段
     """
     id: int                         # 数据库主键 ID
@@ -128,8 +128,8 @@ sqlite3.register_converter("TIMESTAMP", _convert_timestamp)
 
 class URLLoader:
     """
-    URL 加载器 - Phase 14 版本
-    专用于从 Phase 8 数据库读取和筛选 URL 记录
+    URL 加载器 - Phase 15 版本
+    专用于从 Phase 16 数据库读取和筛选 URL 记录
     """
 
     def __init__(self, db_path: Optional[str] = None, *, read_only: bool = True):
@@ -140,9 +140,9 @@ class URLLoader:
             db_path: 数据库路径，None 时使用环境变量
             read_only: 是否以只读模式打开数据库
         """
-        self.db_path = db_path or os.getenv('PHASE8_DB_PATH') or os.getenv('DB_PATH')
+        self.db_path = db_path or os.getenv('DB_PATH')
         if not self.db_path:
-            raise ValueError("Database path not provided. Set PHASE8_DB_PATH environment variable or pass db_path parameter.")
+            raise ValueError("Database path not provided. Set DB_PATH environment variable or pass db_path parameter.")
 
         self.read_only = read_only
         self._connection = None
@@ -205,22 +205,22 @@ class URLLoader:
         try:
             cursor = self._connection.cursor()
 
-            # 检查 articles_index 表是否存在
+            # 检查 urls 表是否存在
             cursor.execute(
-                "SELECT name FROM sqlite_master WHERE type='table' AND name='articles_index'"
+                "SELECT name FROM sqlite_master WHERE type='table' AND name='urls'"
             )
             if not cursor.fetchone():
-                raise ValueError("Required table 'articles_index' not found")
+                raise ValueError("Required table 'urls' not found")
 
             # 检查必需字段
-            cursor.execute("PRAGMA table_info(articles_index)")
+            cursor.execute("PRAGMA table_info(urls)")
             columns = [row[1] for row in cursor.fetchall()]
 
-            required_columns = {'id', 'title', 'url', 'published', 'stage1_result', 'stage1_confidence'}
+            required_columns = {'id', 'title', 'url', 'published', 'result', 'confidence'}
             missing_columns = required_columns - set(columns)
 
             if missing_columns:
-                raise ValueError(f"Missing required columns in articles_index: {missing_columns}")
+                raise ValueError(f"Missing required columns in urls: {missing_columns}")
 
         except sqlite3.Error as e:
             self.logger.error(f"Schema validation failed: {e}")
@@ -367,9 +367,9 @@ class URLLoader:
         # 基础查询
         base_sql = """
             SELECT id, title, url, published,
-                   stage1_result as result,
-                   stage1_confidence as confidence
-            FROM articles_index
+                   result,
+                   confidence
+            FROM urls
         """
 
         conditions = []
@@ -381,7 +381,7 @@ class URLLoader:
                 result_types = [result_types]
 
             placeholders = ','.join('?' * len(result_types))
-            conditions.append(f"stage1_result IN ({placeholders})")
+            conditions.append(f"result IN ({placeholders})")
             params.extend(result_types)
 
         # 置信度筛选
@@ -390,7 +390,7 @@ class URLLoader:
                 confidence_levels = [confidence_levels]
 
             placeholders = ','.join('?' * len(confidence_levels))
-            conditions.append(f"stage1_confidence IN ({placeholders})")
+            conditions.append(f"confidence IN ({placeholders})")
             params.extend(confidence_levels)
 
         # 发布时间筛选
@@ -454,10 +454,10 @@ class URLLoader:
             # 随机抽样查询
             query_sql = """
                 SELECT id, title, url, published,
-                       stage1_result as result,
-                       stage1_confidence as confidence
-                FROM articles_index
-                WHERE stage1_result = ?
+                       result,
+                       confidence
+                FROM urls
+                WHERE result = ?
                 ORDER BY RANDOM()
                 LIMIT ?
             """
@@ -514,9 +514,9 @@ class URLLoader:
             # 依 ID 查询
             query_sql = """
                 SELECT id, title, url, published,
-                       stage1_result as result,
-                       stage1_confidence as confidence
-                FROM articles_index
+                       result,
+                       confidence
+                FROM urls
                 WHERE id = ?
             """
 
@@ -563,29 +563,29 @@ class URLLoader:
             stats = {}
 
             # 总记录数
-            cursor.execute("SELECT COUNT(*) FROM articles_index")
+            cursor.execute("SELECT COUNT(*) FROM urls")
             stats['total_records'] = cursor.fetchone()[0]
 
             # 按结果类型分组统计
             cursor.execute("""
-                SELECT stage1_result, COUNT(*)
-                FROM articles_index
-                GROUP BY stage1_result
+                SELECT result, COUNT(*)
+                FROM urls
+                GROUP BY result
             """)
             stats['by_result'] = dict(cursor.fetchall())
 
             # 按信心度分组统计
             cursor.execute("""
-                SELECT stage1_confidence, COUNT(*)
-                FROM articles_index
-                GROUP BY stage1_confidence
+                SELECT confidence, COUNT(*)
+                FROM urls
+                GROUP BY confidence
             """)
             stats['by_confidence'] = dict(cursor.fetchall())
 
             # 最新和最旧的记录
             cursor.execute("""
                 SELECT MIN(published), MAX(published)
-                FROM articles_index
+                FROM urls
                 WHERE published IS NOT NULL
             """)
             date_range = cursor.fetchone()
@@ -619,11 +619,11 @@ class URLLoader:
             cursor = self._connection.cursor()
 
             # 测试基本查询
-            cursor.execute("SELECT COUNT(*) FROM articles_index LIMIT 1")
+            cursor.execute("SELECT COUNT(*) FROM urls LIMIT 1")
             count = cursor.fetchone()[0]
 
             # 测试表结构
-            cursor.execute("PRAGMA table_info(articles_index)")
+            cursor.execute("PRAGMA table_info(urls)")
             columns = cursor.fetchall()
 
             self.logger.info(f"Connection test passed: {count} records, {len(columns)} columns")

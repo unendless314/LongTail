@@ -49,7 +49,7 @@ python3 main.py --log-level DEBUG            # Enable debug logging
 
 **Environment Variables** (`.env` file):
 - `OPENAI_API_KEY` - ChatGPT API key (required)
-- `DB_PATH` - Path to Phase 8 SQLite database
+- `DB_PATH` - Path to Phase 16 SQLite database
 
 **YAML Configuration** (`config/settings.yaml`):
 ```yaml
@@ -117,7 +117,7 @@ Example structure (varies based on prompt configuration):
 
 - **Implementation Status**: ✅ Complete - All Phase 15 components implemented and tested
 - **API Integration**: OpenAI Responses API with Web Search Tool (not Chat Completions)
-- **Data Source**: Reads from Phase 8 SQLite database (`../phase8-smart-screening/data/index.db`)
+- **Data Source**: Reads from Phase 16 SQLite database (`../phase16-url-collection/db/rss.db`)
 - **Content Policy**: ChatGPT API has more permissive policies for crypto content vs Gemini
 - **Cost Optimization**: Uses GPT-5-mini model for cost efficiency
 - **Error Handling**: Monthly error logs with automatic retry classification
@@ -132,4 +132,4 @@ Example structure (varies based on prompt configuration):
 
 ## Project Context
 
-This is part of a larger cryptocurrency early-discovery system. Phase 15 replaces Phase 14's Gemini implementation due to Google's content policy restrictions. The goal is maintaining identical functionality while using ChatGPT API + Web Search Tool for improved success rates on crypto-related content.
+This is part of a larger cryptocurrency early-discovery system. Phase 15 integrates with Phase 16 (URL Collection) and Phase 17 (LLM Screening) to form a complete content discovery pipeline. The system uses ChatGPT API + Web Search Tool for improved success rates on crypto-related content.

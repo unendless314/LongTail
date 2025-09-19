@@ -87,7 +87,7 @@ logging:
 ```bash
 # .env 檔案
 OPENAI_API_KEY=your_openai_api_key
-DB_PATH=../phase8-smart-screening/data/index.db
+DB_PATH=../phase16-url-collection/db/rss.db
 ```
 
 ## 4. 資料流程

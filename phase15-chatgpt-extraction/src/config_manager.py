@@ -142,9 +142,7 @@ class ConfigManager:
         env_config = {}
 
         # 数据库配置
-        if db_path := os.getenv('PHASE8_DB_PATH'):
-            env_config.setdefault('database', {})['path'] = db_path
-        elif db_path := os.getenv('DB_PATH'):  # 兼容旧版本
+        if db_path := os.getenv('DB_PATH'):
             env_config.setdefault('database', {})['path'] = db_path
 
         # Gemini API 配置
