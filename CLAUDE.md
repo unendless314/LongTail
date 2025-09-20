@@ -32,6 +32,7 @@
 - `/phase15-chatgpt-extraction/` ✅ - AI 內容抓取與清洗（ChatGPT API + WebFetch），已完成
 - `/phase16-url-collection/` ✅ - URL收集與存儲模塊，重構完成
 - `/phase17-llm-screening/` ✅ - LLM初步篩選模塊，開發完畢確定封版
+- `/phase18-gemini-search/` 📋 - Gemini API 搭配網路搜尋功能，準備啟動
 
 ### 協作模式
 - **用戶：** 在各 phase 子目錄進行技術實作
@@ -70,6 +71,7 @@
 ### 當前狀態
 **Phase 16** ✅ - URL收集與存儲模塊重構完成
 **Phase 17** ✅ - LLM初步篩選模塊，開發完畢確定封版
+**Phase 18** 📋 - Gemini API 搭配網路搜尋功能，準備啟動
 
 ### 下一步規劃
 **當前階段完成情況**：

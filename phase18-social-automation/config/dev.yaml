@@ -1,0 +1,37 @@
+# 開發環境配置 - 單平台測試，降低 API 成本
+
+apis:
+  gemini:
+    enabled: true
+    model: "gemini-2.5-flash"
+    timeout: 120
+    max_retries: 3
+  chatgpt:
+    enabled: false         # 開發時關閉以節省成本
+    model: "gpt-5-mini"
+    timeout: 120
+    max_retries: 3
+    web_search_enabled: true
+
+platforms:
+  Twitter:
+    system_prompt_file: "prompts/twitter_master.txt"
+    enabled: true          # 開發時只測試 Twitter
+  LinkedIn:
+    system_prompt_file: "prompts/linkedin_master.txt"
+    enabled: false         # 關閉以專注單一平台
+  IG:
+    system_prompt_file: "prompts/ig_master.txt"
+    enabled: false         # 關閉以專注單一平台
+
+input:
+  folder_path: "data/input"  # 使用真實文章進行開發測試
+
+output:
+  base_path: "data/output"
+  file_format: "{article_id}_{platform}.md"
+
+logging:
+  level: "DEBUG"           # 開發時使用詳細日誌
+  file_enabled: true
+  file_path: "logs/phase18-dev.log"

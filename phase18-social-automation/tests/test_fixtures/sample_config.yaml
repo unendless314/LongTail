@@ -1,0 +1,34 @@
+# 測試用的樣本配置檔案
+
+apis:
+  gemini:
+    enabled: true
+    model: "gemini-2.5-flash"
+    timeout: 120
+    max_retries: 3
+  chatgpt:
+    enabled: false  # 測試時關閉以節省成本
+    model: "gpt-5-mini"
+    timeout: 120
+    max_retries: 3
+    web_search_enabled: true
+
+platforms:
+  Twitter:
+    system_prompt_file: "sample_prompt.txt"
+    enabled: true
+  LinkedIn:
+    system_prompt_file: "sample_prompt.txt"
+    enabled: false
+
+input:
+  folder_path: "tests/test_fixtures/input"
+
+output:
+  base_path: "tests/test_fixtures/output"
+  file_format: "{article_id}_{platform}.md"
+
+logging:
+  level: "DEBUG"
+  file_enabled: true
+  file_path: "tests/test_fixtures/test.log"

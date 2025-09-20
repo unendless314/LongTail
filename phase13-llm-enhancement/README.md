@@ -35,28 +35,28 @@ cp .env.example .env
 
 ### 基本使用
 ```bash
-python main.py
+python3 main.py
 ```
 
 ### 命令行選項
 ```bash
 # 指定輸入目錄
-python main.py data/input
+python3 main.py data/input
 
 # 指定配置文件
-python main.py --config custom_settings.yaml
+python3 main.py --config custom_settings.yaml
 
 # 只進行結構提取，不調用 LLM
-python main.py --extract-only
+python3 main.py --extract-only
 
 # 生成 CSV 總覽文件
-python main.py --generate-csv
+python3 main.py --generate-csv
 
 # 詳細日誌輸出
-python main.py --verbose
+python3 main.py --verbose
 
 # 組合使用
-python main.py test_data/ --extract-only --generate-csv --verbose
+python3 main.py test_data/ --extract-only --generate-csv --verbose
 ```
 
 ## 工作流程
@@ -184,13 +184,13 @@ phase13-llm-enhancement/
 
 ```bash
 # 運行所有測試
-python -m pytest tests/ -v
+python3 -m pytest tests/ -v
 
 # 測試特定模組
-python -m pytest tests/test_structure_extractor.py -v
+python3 -m pytest tests/test_structure_extractor.py -v
 
 # 測試系統整合
-python main.py test_data/ --extract-only --generate-csv --verbose
+python3 main.py test_data/ --extract-only --generate-csv --verbose
 ```
 
 ## 技術棧
@@ -212,7 +212,7 @@ python main.py test_data/ --extract-only --generate-csv --verbose
 ### 除錯模式
 
 ```bash
-python main.py --verbose
+python3 main.py --verbose
 ```
 
 ## 貢獻指南

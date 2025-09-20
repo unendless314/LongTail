@@ -1,0 +1,39 @@
+# Phase 18 社群自動化系統主要配置
+
+apis:
+  gemini:
+    enabled: true
+    model: "gemini-2.5-flash"
+    timeout: 120
+    max_retries: 3
+    # API key 從環境變數 GEMINI_API_KEY 讀取
+  chatgpt:
+    enabled: true
+    model: "gpt-5-mini"
+    timeout: 120
+    max_retries: 3
+    web_search_enabled: true  # 啟用 Web Search tool
+    # API key 從環境變數 OPENAI_API_KEY 讀取
+
+platforms:
+  Twitter:
+    system_prompt_file: "prompts/twitter_master.txt"
+    enabled: true          # 可單獨開關
+  LinkedIn:
+    system_prompt_file: "prompts/linkedin_master.txt"
+    enabled: true          # 可單獨開關
+  IG:
+    system_prompt_file: "prompts/ig_master.txt"
+    enabled: true          # 可單獨開關
+
+input:
+  folder_path: "data/input"  # 輸入資料夾路徑
+
+output:
+  base_path: "data/output"
+  file_format: "{article_id}_{platform}.md"
+
+logging:
+  level: "INFO"
+  file_enabled: true
+  file_path: "logs/phase18.log"

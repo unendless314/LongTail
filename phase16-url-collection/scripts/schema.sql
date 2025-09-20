@@ -44,7 +44,7 @@ CREATE TABLE sources (
 CREATE TABLE urls (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     source_id INTEGER NOT NULL,
-    title TEXT NOT NULL,
+    title TEXT NOT NULL CHECK(LENGTH(title) <= 200),
     url TEXT NOT NULL UNIQUE,
     summary TEXT,
     description_raw TEXT CHECK(LENGTH(description_raw) <= 200),

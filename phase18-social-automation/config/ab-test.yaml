@@ -1,0 +1,37 @@
+# A/B 測試配置 - 雙 API 對比測試
+
+apis:
+  gemini:
+    enabled: true          # A/B 測試時兩個都啟用
+    model: "gemini-2.5-flash"
+    timeout: 120
+    max_retries: 3
+  chatgpt:
+    enabled: true          # A/B 測試時兩個都啟用
+    model: "gpt-5-mini"
+    timeout: 120
+    max_retries: 3
+    web_search_enabled: true
+
+platforms:
+  Twitter:
+    system_prompt_file: "prompts/twitter_master.txt"
+    enabled: false
+  LinkedIn:
+    system_prompt_file: "prompts/linkedin_master.txt"
+    enabled: true          # A/B 測試時只測試單一平台
+  IG:
+    system_prompt_file: "prompts/ig_master.txt"
+    enabled: false
+
+input:
+  folder_path: "data/test-input"  # 使用專門的測試資料
+
+output:
+  base_path: "data/output"
+  file_format: "{article_id}_{platform}.md"
+
+logging:
+  level: "INFO"
+  file_enabled: true
+  file_path: "logs/phase18-ab-test.log"
