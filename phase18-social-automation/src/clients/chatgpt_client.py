@@ -16,9 +16,9 @@ from typing import Dict, Any, Optional, List
 import logging
 
 try:
-    from openai import AsyncOpenAI
+    from openai import OpenAI  # 使用同步客戶端，與 Phase 15 保持一致
 except ImportError:
-    AsyncOpenAI = None
+    OpenAI = None
 
 from ..data_models import APIResponse, TokenUsage
 from ..exceptions import APIError, ConfigError
@@ -46,11 +46,11 @@ class ChatGPTClient:
 
     def _init_client(self) -> None:
         """初始化 ChatGPT 客戶端"""
-        if AsyncOpenAI is None:
+        if OpenAI is None:
             raise ConfigError("openai library not installed. Run: pip install openai")
 
         try:
-            self.client = AsyncOpenAI(
+            self.client = OpenAI(
                 api_key=self.api_key,
                 timeout=self.timeout
             )
@@ -150,23 +150,30 @@ class ChatGPTClient:
         )
 
     async def _call_with_timeout(self, messages: List[Dict[str, str]], tools: Optional[List[Dict[str, Any]]]):
-        """帶超時的 API 調用"""
+        """帶超時的 API 調用 - 使用 Responses API 支援真正連網功能"""
         try:
-            kwargs = {
+            # 直接參考 Phase 15 的成功實作
+            api_config = {
                 "model": self.model_name,
-                "messages": messages,
-                "max_tokens": 4000,  # 適當的輸出長度限制
-                "temperature": 0.7,  # 平衡創造性和一致性
+                "input": messages,
+                "timeout": self.timeout,
+                "reasoning": {"effort": "low"},  # 降低推理深度以減少 token 使用
             }
 
-            # 如果有 tools，添加到參數中
-            if tools:
-                kwargs["tools"] = tools
-                kwargs["tool_choice"] = "auto"
+            # 如果啟用 web search，使用 Phase 15 的確切語法
+            if self.web_search_enabled:
+                api_config["tools"] = [{"type": "web_search"}]
 
-            response = await self.client.chat.completions.create(**kwargs)
+            # 使用 Responses API（Phase 15 驗證成功的方法）
+            # 使用同步客戶端，但包裝為異步以適應現有架構
+            response = await asyncio.wait_for(
+                asyncio.to_thread(self.client.responses.create, **api_config),
+                timeout=self.timeout
+            )
             return response
 
+        except asyncio.TimeoutError:
+            raise APIError("chatgpt", f"Request timeout after {self.timeout} seconds", retryable=True)
         except Exception as e:
             # 包裝原始異常
             raise APIError("chatgpt", str(e), retryable=self._is_retryable_error(e))
@@ -186,38 +193,47 @@ class ChatGPTClient:
         ]
 
     def _extract_content(self, response) -> str:
-        """從 ChatGPT response 提取內容"""
+        """從 ChatGPT Responses API 回應提取內容 - 參考 Phase 15 成功實作"""
         try:
-            if response.choices and len(response.choices) > 0:
-                message = response.choices[0].message
+            # 從 Responses API 回應中提取內容（Phase 15 驗證成功的方法）
+            # 正確的結構: response.output[] 包含多個項目，我們需要找到 message 類型
+            if hasattr(response, 'output') and response.output:
+                for output_item in response.output:
+                    # 尋找 message 類型的輸出
+                    if hasattr(output_item, 'type') and output_item.type == 'message':
+                        if hasattr(output_item, 'content') and output_item.content:
+                            # content 是列表，包含 text 項目
+                            for content_item in output_item.content:
+                                if hasattr(content_item, 'type') and content_item.type == 'output_text':
+                                    if hasattr(content_item, 'text'):
+                                        logger.debug("Successfully extracted content from response.output")
+                                        return content_item.text
 
-                # 檢查是否有 tool calls
-                if hasattr(message, 'tool_calls') and message.tool_calls:
-                    # 處理 tool calls 的情況（Web Search）
-                    content_parts = []
+                # 如果沒找到 message，記錄所有 output 類型用於 debug
+                output_types = [getattr(item, 'type', 'unknown') for item in response.output]
+                logger.debug(f"Output types found: {output_types}")
 
-                    if message.content:
-                        content_parts.append(message.content)
+            # 備用：嘗試舊版 API 格式（Chat Completions API）
+            if hasattr(response, 'choices') and response.choices:
+                choice = response.choices[0]
+                if hasattr(choice, 'message') and hasattr(choice.message, 'content'):
+                    logger.debug("Extracted content from choices format")
+                    return choice.message.content
 
-                    # 添加 tool call 資訊（用於調試）
-                    for tool_call in message.tool_calls:
-                        if tool_call.type == "web_search":
-                            content_parts.append(f"\n[Web Search performed]")
-
-                    return "\n".join(content_parts)
-                else:
-                    # 一般回應
-                    return message.content or ""
-
-            return ""
+            # 最後備用：轉換整個回應為字串（用於 debug）
+            logger.warning("Unable to extract content from response, attempting string conversion")
+            response_str = str(response)
+            logger.debug(f"Response structure (first 500 chars): {response_str[:500]}")
+            return response_str
 
         except Exception as e:
-            logger.error(f"Failed to extract content from ChatGPT response: {e}")
+            logger.error(f"Error extracting content from ChatGPT response: {e}")
             return ""
 
     def _extract_token_usage(self, response) -> TokenUsage:
-        """從 ChatGPT response 提取 token 統計"""
+        """從 ChatGPT response 提取 token 統計 - 支援 Responses API 和 Chat Completions API"""
         try:
+            # 嘗試 Responses API 格式 (可能在 response.usage 或其他位置)
             if hasattr(response, 'usage') and response.usage:
                 usage = response.usage
                 return TokenUsage(
@@ -225,6 +241,16 @@ class ChatGPTClient:
                     output_tokens=getattr(usage, 'completion_tokens', 0),
                     total_tokens=getattr(usage, 'total_tokens', 0)
                 )
+
+            # 備用：檢查是否在 response 的其他屬性中
+            elif hasattr(response, 'token_usage'):
+                usage = response.token_usage
+                return TokenUsage(
+                    input_tokens=getattr(usage, 'input_tokens', 0),
+                    output_tokens=getattr(usage, 'output_tokens', 0),
+                    total_tokens=getattr(usage, 'total_tokens', 0)
+                )
+
             else:
                 logger.warning("No usage found in ChatGPT response")
                 return TokenUsage(0, 0, 0)

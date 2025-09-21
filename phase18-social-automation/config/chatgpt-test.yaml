@@ -1,0 +1,37 @@
+# ChatGPT 連網功能測試配置
+
+apis:
+  gemini:
+    enabled: false         # 關閉 Gemini，專注測試 ChatGPT
+    model: "gemini-2.5-flash"
+    timeout: 120
+    max_retries: 3
+  chatgpt:
+    enabled: true          # 啟用 ChatGPT
+    model: "gpt-5-mini"
+    timeout: 120
+    max_retries: 3
+    web_search_enabled: true  # 啟用連網搜尋功能
+
+platforms:
+  Twitter:
+    system_prompt_file: "prompts/twitter_master.txt"
+    enabled: true          # 只測試 Twitter 平台
+  LinkedIn:
+    system_prompt_file: "prompts/linkedin_master.txt"
+    enabled: false
+  IG:
+    system_prompt_file: "prompts/ig_master.txt"
+    enabled: false
+
+input:
+  folder_path: "data/input"
+
+output:
+  base_path: "data/output"
+  file_format: "{article_id}_{platform}.md"
+
+logging:
+  level: "DEBUG"           # 詳細日誌觀察連網過程
+  file_enabled: true
+  file_path: "logs/chatgpt-test.log"
