@@ -17,13 +17,13 @@ cp .env.example .env
 ### 基本使用
 ```bash
 # 處理 data/input/ 中的所有 Markdown 文章
-python main.py
+python3 main.py
 
 # 使用開發配置（單平台測試）
-python main.py --config config/dev.yaml
+python3 main.py --config config/dev.yaml
 
 # 使用 A/B 測試配置（雙 API 對比）
-python main.py --config config/ab-test.yaml
+python3 main.py --config config/ab-test.yaml
 ```
 
 ## 核心功能

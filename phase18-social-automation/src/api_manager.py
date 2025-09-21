@@ -67,13 +67,14 @@ class APIManager:
                 logger.error(f"Failed to initialize ChatGPT client: {e}")
                 # 不拋出異常，允許其他 API 正常工作
 
-    async def call_api(self, provider: str, prompt: str) -> APIResponse:
+    async def call_api(self, provider: str, system_prompt: str, user_message: str) -> APIResponse:
         """
         調用指定的 API 提供者
 
         Args:
             provider: API 提供者名稱 ("gemini" 或 "chatgpt")
-            prompt: 輸入提示詞
+            system_prompt: 系統提示詞
+            user_message: 用戶訊息
 
         Returns:
             APIResponse: API 回應
@@ -87,7 +88,7 @@ class APIManager:
 
         try:
             client = self.clients[provider]
-            response = await client.generate_content(prompt)
+            response = await client.generate_content(system_prompt, user_message)
 
             if response.success:
                 logger.debug(f"API call to {provider} successful")

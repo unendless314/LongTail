@@ -112,13 +112,14 @@ class PlatformRouter:
             logger.info(f"Processing platform: {platform_name}")
 
             try:
-                # 準備平台特定的 prompt
-                prompt = await self._prepare_platform_prompt(platform_master, article_content)
+                # 準備平台特定的分離式 prompt
+                system_prompt, user_message = await self._prepare_platform_prompt(platform_master, article_content)
 
                 # 並行調用所有啟用的 API 提供者
                 platform_results = await self._process_platform_with_apis(
                     platform_name,
-                    prompt,
+                    system_prompt,
+                    user_message,
                     article_id,
                     enabled_providers
                 )
@@ -140,33 +141,33 @@ class PlatformRouter:
         return all_results
 
     async def _prepare_platform_prompt(self, platform_master: UniversalPlatformMaster,
-                                      article_content: str) -> str:
-        """準備平台特定的 prompt"""
+                                      article_content: str) -> tuple[str, str]:
+        """準備平台特定的分離式 prompt"""
         try:
             # 驗證文章內容
             platform_master.validate_content(article_content)
 
-            # 準備 prompt
-            prompt = platform_master.prepare_prompt(article_content)
+            # 準備分離的 system prompt 和 user message
+            system_prompt, user_message = platform_master.prepare_messages(article_content)
 
-            logger.debug(f"Prompt prepared for platform '{platform_master.platform_name}', "
-                        f"length: {len(prompt)}")
+            logger.debug(f"Messages prepared for platform '{platform_master.platform_name}', "
+                        f"system prompt length: {len(system_prompt)}, user message length: {len(user_message)}")
 
-            return prompt
+            return system_prompt, user_message
 
         except Exception as e:
             error_msg = f"Failed to prepare prompt for platform '{platform_master.platform_name}': {e}"
             logger.error(error_msg)
             raise PlatformError(platform_master.platform_name, error_msg)
 
-    async def _process_platform_with_apis(self, platform_name: str, prompt: str,
+    async def _process_platform_with_apis(self, platform_name: str, system_prompt: str, user_message: str,
                                          article_id: str, enabled_providers: List[str]) -> List[ProcessResult]:
         """使用所有啟用的 API 處理單一平台"""
 
         # 創建並行任務
         tasks = []
         for provider in enabled_providers:
-            task = self._call_api_for_platform(provider, prompt, platform_name, article_id)
+            task = self._call_api_for_platform(provider, system_prompt, user_message, platform_name, article_id)
             tasks.append((provider, task))
 
         # 並行執行所有 API 調用
@@ -190,14 +191,14 @@ class PlatformRouter:
             logger.error(f"Failed to process platform {platform_name} with APIs: {e}")
             raise PlatformError(platform_name, f"API processing failed: {e}")
 
-    async def _call_api_for_platform(self, provider: str, prompt: str,
+    async def _call_api_for_platform(self, provider: str, system_prompt: str, user_message: str,
                                     platform_name: str, article_id: str) -> ProcessResult:
         """調用單一 API 處理單一平台"""
         try:
             logger.debug(f"Calling {provider} API for platform {platform_name}")
 
             # 調用 API
-            response = await self.api_manager.call_api(provider, prompt)
+            response = await self.api_manager.call_api(provider, system_prompt, user_message)
 
             if response.success:
                 # 創建處理結果

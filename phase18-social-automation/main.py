@@ -16,6 +16,10 @@ import logging
 from pathlib import Path
 from typing import List
 import time
+from dotenv import load_dotenv
+
+# 載入 .env 檔案
+load_dotenv()
 
 # 添加 src 目錄到 Python 路徑（用於開發環境）
 sys.path.insert(0, str(Path(__file__).parent / 'src'))

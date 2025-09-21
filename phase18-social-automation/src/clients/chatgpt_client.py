@@ -66,12 +66,13 @@ class ChatGPTClient:
             raise ConfigError(f"Environment variable {env_name} not set")
         return api_key
 
-    async def generate_content(self, prompt: str) -> APIResponse:
+    async def generate_content(self, system_prompt: str, user_message: str) -> APIResponse:
         """
         生成內容並返回統一格式
 
         Args:
-            prompt: 輸入提示詞
+            system_prompt: 系統提示詞 (system role)
+            user_message: 用戶訊息 (user role)
 
         Returns:
             APIResponse: 統一格式的 API 回應
@@ -82,8 +83,11 @@ class ChatGPTClient:
             try:
                 logger.debug(f"ChatGPT API call attempt {attempt + 1}/{self.max_retries + 1}")
 
-                # 準備 API 調用參數
-                messages = [{"role": "user", "content": prompt}]
+                # 準備 API 調用參數 - 使用 system/user 角色分離
+                messages = [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_message}
+                ]
 
                 # 配置 tools（如果啟用 Web Search）
                 tools = self._get_tools() if self.web_search_enabled else None

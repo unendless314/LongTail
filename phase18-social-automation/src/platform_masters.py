@@ -80,6 +80,59 @@ class UniversalPlatformMaster:
             logger.error(error_msg)
             raise PlatformError(self.platform_name, error_msg)
 
+    def prepare_messages(self, article_content: str) -> tuple[str, str]:
+        """
+        準備分離的 system prompt 和 user content
+
+        Args:
+            article_content: 文章內容（Markdown 格式）
+
+        Returns:
+            tuple[str, str]: (system_prompt, user_message)
+
+        Raises:
+            PlatformError: Prompt 處理失敗
+        """
+        try:
+            # 檢查 prompt 模板中是否包含 {article_content} 佔位符
+            if "{article_content}" not in self.prompt_template:
+                # 如果沒有佔位符，整個模板作為 system prompt
+                system_prompt = self.prompt_template
+                user_message = article_content
+            else:
+                # 分離 system prompt 和 user content
+                # 找到 {article_content} 佔位符的位置
+                parts = self.prompt_template.split("{article_content}")
+
+                if len(parts) == 2:
+                    # 正常情況：只有一個 {article_content} 佔位符
+                    system_prompt = parts[0].strip()
+                    suffix = parts[1].strip()
+
+                    # user_message 就是文章內容
+                    # 如果模板中 {article_content} 後面還有內容，將其作為 user_message 的前綴
+                    if suffix:
+                        user_message = f"{article_content}\n\n{suffix}"
+                    else:
+                        user_message = article_content
+                else:
+                    # 異常情況：多個 {article_content} 佔位符，回退到舊方法
+                    logger.warning(f"Platform '{self.platform_name}' has multiple {{article_content}} placeholders, "
+                                 f"falling back to combined prompt")
+                    system_prompt = self.prompt_template.replace("{article_content}", "").strip()
+                    user_message = article_content
+
+            logger.debug(f"Messages prepared for platform '{self.platform_name}', "
+                        f"system prompt length: {len(system_prompt)}, "
+                        f"user message length: {len(user_message)}")
+
+            return system_prompt, user_message
+
+        except Exception as e:
+            error_msg = f"Failed to prepare messages for platform '{self.platform_name}': {e}"
+            logger.error(error_msg)
+            raise PlatformError(self.platform_name, error_msg)
+
     def get_output_filename(self, article_id: str) -> str:
         """
         生成輸出檔名

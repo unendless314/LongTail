@@ -61,12 +61,13 @@ class GeminiClient:
             raise ConfigError(f"Environment variable {env_name} not set")
         return api_key
 
-    async def generate_content(self, prompt: str) -> APIResponse:
+    async def generate_content(self, system_prompt: str, user_message: str) -> APIResponse:
         """
         生成內容並返回統一格式
 
         Args:
-            prompt: 輸入提示詞
+            system_prompt: 系統提示詞 (system instruction)
+            user_message: 用戶訊息 (user content)
 
         Returns:
             APIResponse: 統一格式的 API 回應
@@ -78,7 +79,7 @@ class GeminiClient:
                 logger.debug(f"Gemini API call attempt {attempt + 1}/{self.max_retries + 1}")
 
                 # 調用 Gemini API
-                response = await self._call_with_timeout(prompt)
+                response = await self._call_with_timeout(system_prompt, user_message)
 
                 # 提取 token 使用統計
                 token_usage = self._extract_token_usage(response)
@@ -140,12 +141,21 @@ class GeminiClient:
             processing_time=time.time() - start_time
         )
 
-    async def _call_with_timeout(self, prompt: str):
-        """帶超時的 API 調用"""
+    async def _call_with_timeout(self, system_prompt: str, user_message: str):
+        """帶超時的 API 調用，支援 system instruction 和 user content"""
         try:
-            # Gemini API 目前是同步的，使用 asyncio.to_thread 轉為異步
+            # 為了支援 system instruction，需要動態創建配置了 system instruction 的模型
+            import google.generativeai as genai
+
+            # 創建帶有 system instruction 的模型
+            model_with_system = genai.GenerativeModel(
+                model_name=self.model_name,
+                system_instruction=system_prompt
+            )
+
+            # 使用 user message 調用 API
             response = await asyncio.wait_for(
-                asyncio.to_thread(self.model.generate_content, prompt),
+                asyncio.to_thread(model_with_system.generate_content, user_message),
                 timeout=self.timeout
             )
             return response
