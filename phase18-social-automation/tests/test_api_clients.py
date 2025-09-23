@@ -33,7 +33,8 @@ def api_config():
             'enabled': True,
             'model': 'gemini-2.5-flash',
             'timeout': 120,
-            'max_retries': 3
+            'max_retries': 3,
+            'web_search_enabled': True
         },
         'chatgpt': {
             'enabled': True,
@@ -93,15 +94,17 @@ class TestGeminiClient:
     @patch('src.clients.gemini_client.genai')
     def test_init_success(self, mock_genai, api_config, mock_environment_vars):
         """測試 GeminiClient 初始化成功"""
-        mock_genai.GenerativeModel.return_value = Mock()
+        mock_client = Mock()
+        mock_genai.Client.return_value = mock_client
 
         client = GeminiClient(api_config['gemini'])
 
         assert client.model_name == 'gemini-2.5-flash'
         assert client.timeout == 120
         assert client.max_retries == 3
+        assert client.web_search_enabled is True
         assert client.api_key == 'test_gemini_key'
-        mock_genai.configure.assert_called_once_with(api_key='test_gemini_key')
+        mock_genai.Client.assert_called_once_with(api_key='test_gemini_key')
 
     def test_init_missing_api_key(self, api_config):
         """測試缺少 API key 的情況"""
@@ -111,15 +114,17 @@ class TestGeminiClient:
             assert "GEMINI_API_KEY" in str(exc_info.value)
 
     @patch('src.clients.gemini_client.genai', None)
+    @patch('src.clients.gemini_client.types', None)
     def test_init_missing_library(self, api_config, mock_environment_vars):
-        """測試缺少 google-generativeai 函式庫"""
+        """測試缺少 google-genai 函式庫"""
         with pytest.raises(ConfigError) as exc_info:
             GeminiClient(api_config['gemini'])
-        assert "google-generativeai library not installed" in str(exc_info.value)
+        assert "google-genai library not installed" in str(exc_info.value)
 
     @patch('src.clients.gemini_client.genai')
+    @patch('src.clients.gemini_client.types')
     @pytest.mark.asyncio
-    async def test_generate_content_success(self, mock_genai, api_config, mock_environment_vars):
+    async def test_generate_content_success(self, mock_types, mock_genai, api_config, mock_environment_vars):
         """測試成功生成內容"""
         # Mock Gemini API response
         mock_response = Mock()
@@ -129,12 +134,17 @@ class TestGeminiClient:
         mock_response.usage_metadata.candidates_token_count = 200
         mock_response.usage_metadata.total_token_count = 300
 
-        mock_model = Mock()
-        mock_model.generate_content = Mock(return_value=mock_response)
-        mock_genai.GenerativeModel.return_value = mock_model
+        # Mock client.models.generate_content
+        mock_client = Mock()
+        mock_client.models.generate_content = Mock(return_value=mock_response)
+        mock_genai.Client.return_value = mock_client
+
+        # Mock types for configuration
+        mock_config = Mock()
+        mock_types.GenerateContentConfig.return_value = mock_config
 
         client = GeminiClient(api_config['gemini'])
-        response = await client.generate_content("Test prompt")
+        response = await client.generate_content("Test system prompt", "Test user message")
 
         assert response.success is True
         assert response.provider == "gemini"
@@ -145,11 +155,12 @@ class TestGeminiClient:
         assert response.processing_time > 0
 
     @patch('src.clients.gemini_client.genai')
+    @patch('src.clients.gemini_client.types')
     @pytest.mark.asyncio
-    async def test_generate_content_retry_mechanism(self, mock_genai, api_config, mock_environment_vars):
+    async def test_generate_content_retry_mechanism(self, mock_types, mock_genai, api_config, mock_environment_vars):
         """測試重試機制"""
         # Mock 前兩次失敗，第三次成功
-        mock_model = Mock()
+        mock_client = Mock()
         side_effects = [
             Exception("Rate limit exceeded"),
             Exception("Temporary error"),
@@ -157,19 +168,24 @@ class TestGeminiClient:
                 prompt_token_count=50, candidates_token_count=100, total_token_count=150
             ))
         ]
-        mock_model.generate_content.side_effect = side_effects
-        mock_genai.GenerativeModel.return_value = mock_model
+        mock_client.models.generate_content.side_effect = side_effects
+        mock_genai.Client.return_value = mock_client
+
+        # Mock types for configuration
+        mock_config = Mock()
+        mock_types.GenerateContentConfig.return_value = mock_config
 
         client = GeminiClient(api_config['gemini'])
-        response = await client.generate_content("Test prompt")
+        response = await client.generate_content("Test system prompt", "Test user message")
 
         assert response.success is True
         assert response.content == "Success after retry"
-        assert mock_model.generate_content.call_count == 3
+        assert mock_client.models.generate_content.call_count == 3
 
     def test_is_retryable_error(self, api_config, mock_environment_vars):
         """測試錯誤重試判斷"""
-        with patch('src.clients.gemini_client.genai'):
+        with patch('src.clients.gemini_client.genai'), \
+             patch('src.clients.gemini_client.types'):
             client = GeminiClient(api_config['gemini'])
 
         # 可重試的錯誤
@@ -181,6 +197,42 @@ class TestGeminiClient:
         assert client._is_retryable_error(Exception("Invalid API key")) is False
         assert client._is_retryable_error(Exception("Authentication failed")) is False
         assert client._is_retryable_error(Exception("Bad request 400")) is False
+
+    @patch('src.clients.gemini_client.genai')
+    @patch('src.clients.gemini_client.types')
+    def test_web_search_tool_creation(self, mock_types, mock_genai, api_config, mock_environment_vars):
+        """測試網頁搜尋工具創建"""
+        mock_client = Mock()
+        mock_genai.Client.return_value = mock_client
+
+        # Mock Google Search tool
+        mock_google_search = Mock()
+        mock_types.GoogleSearch.return_value = mock_google_search
+        mock_tool = Mock()
+        mock_types.Tool.return_value = mock_tool
+
+        client = GeminiClient(api_config['gemini'])
+        tools = client._build_tools()
+
+        assert len(tools) == 1
+        mock_types.GoogleSearch.assert_called_once()
+        mock_types.Tool.assert_called_once_with(google_search=mock_google_search)
+
+    @patch('src.clients.gemini_client.genai')
+    @patch('src.clients.gemini_client.types')
+    def test_web_search_disabled(self, mock_types, mock_genai, api_config, mock_environment_vars):
+        """測試網頁搜尋功能關閉"""
+        api_config['gemini']['web_search_enabled'] = False
+
+        mock_client = Mock()
+        mock_genai.Client.return_value = mock_client
+
+        client = GeminiClient(api_config['gemini'])
+        tools = client._build_tools()
+
+        assert len(tools) == 0
+        mock_types.GoogleSearch.assert_not_called()
+        mock_types.Tool.assert_not_called()
 
 
 class TestChatGPTClient:

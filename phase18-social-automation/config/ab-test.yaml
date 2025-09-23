@@ -6,6 +6,7 @@ apis:
     model: "gemini-2.5-flash"
     timeout: 120
     max_retries: 3
+    web_search_enabled: true  # A/B 測試時啟用網頁搜尋進行對比
   chatgpt:
     enabled: true          # A/B 測試時兩個都啟用
     model: "gpt-5-mini"

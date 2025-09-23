@@ -6,6 +6,7 @@ apis:
     model: "gemini-2.5-flash"
     timeout: 120
     max_retries: 3
+    web_search_enabled: true  # 配置齊全，雖然此處被禁用
   chatgpt:
     enabled: true          # 啟用 ChatGPT
     model: "gpt-5-mini"

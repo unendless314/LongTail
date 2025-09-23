@@ -6,6 +6,7 @@ apis:
     model: "gemini-2.5-flash"
     timeout: 120
     max_retries: 3
+    web_search_enabled: true  # 測試環境中啟用網頁搜尋
   chatgpt:
     enabled: false  # 測試時關閉以節省成本
     model: "gpt-5-mini"

@@ -1,0 +1,17 @@
+# X API v2 客戶端
+tweepy>=4.14.0
+
+# HTTP 請求處理
+requests>=2.31.0
+
+# 環境變數管理
+python-dotenv>=1.0.0
+
+# CSV 處理
+pandas>=2.0.0
+
+# 配置檔案處理
+PyYAML>=6.0.0
+
+# 時區處理
+pytz>=2023.3

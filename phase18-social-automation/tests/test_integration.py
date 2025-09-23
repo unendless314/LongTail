@@ -59,6 +59,7 @@ apis:
     model: "gemini-2.5-flash"
     timeout: 60
     max_retries: 2
+    web_search_enabled: true
   chatgpt:
     enabled: false
     model: "gpt-5-mini"

@@ -1,0 +1,34 @@
+# Twitter 自動排程發文系統配置檔案
+
+# 輸入格式設定
+input_format: csv  # csv, json, 或 both
+
+# 目錄路徑
+paths:
+  posts_csv: "posts/csv"
+  posts_json: "posts/json"
+  images: "images"
+  logs: "logs"
+
+# 發文設定 (按需執行模式)
+posting:
+  post_interval: 60      # Thread 內推文間隔 (秒)
+  timezone: "Asia/Taipei"
+
+# API 設定
+api:
+  retry_attempts: 3      # 失敗重試次數
+  retry_delay: 60        # 重試間隔 (秒)
+  timeout: 30            # 請求超時 (秒)
+
+# 日誌設定
+logging:
+  level: INFO            # DEBUG, INFO, WARNING, ERROR
+  retention_days: 7      # 保留天數
+  auto_cleanup: true     # 啟動時自動清理舊日誌
+
+# 檔案處理
+file_processing:
+  delete_after_post: false    # 發文後是否刪除檔案
+  backup_processed: true      # 是否備份已處理檔案
+  backup_folder: "processed"  # 備份目錄

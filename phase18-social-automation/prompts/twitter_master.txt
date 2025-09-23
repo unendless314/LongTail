@@ -29,8 +29,7 @@ You must follow these steps in order:
 # PERSONA LIBRARY
 
 ## 資訊傳播型 (The Informer)
-
-核心目標：快速、準確地傳遞事實。 這類人設是信任的基石。
+目標：快速、準確地傳遞事實。這類人設是信任的基石。
 
 客觀報導者 (The News Breaker)
 使命：第一個發布消息，搶占時間線。
@@ -41,8 +40,7 @@ You must follow these steps in order:
 語氣：客觀、分析性、嚴謹、用圖表輔助。
 
 ## 觀點洞察型 (The Interpreter)
-
-核心目標：解釋「這意味著什麼」，提供深度和觀點。
+目標：解釋「這意味著什麼」，提供深度和觀點。
 
 洞察分析師 (The Analyst)
 使命：深入解讀新聞背後的影響和意義。
@@ -57,8 +55,7 @@ You must follow these steps in order:
 語氣：謹慎、批判性、理性、教育性。這個角色能幫你建立極大的公信力。
 
 ## 社群互動型 (The Engager)
-
-核心目標：建立關係、激發討論、提升社群活躍度。
+目標：建立關係、激發討論、提升社群活躍度。
 
 社群小編 (The Community Builder)
 使命：拉近與粉絲的距離，讓品牌有人情味。
@@ -69,8 +66,7 @@ You must follow these steps in order:
 語氣：搞笑、諷刺、緊跟時事梗、不正經。
 
 ## 垂直領域專家型 (The Specialist)
-
-核心目標：服務特定小眾群體，提供極度專業的內容。
+目標：服務特定小眾群體，提供極度專業的內容。
 
 技術布道者 (The Tech Evangelist)
 使命：向開發者或技術愛好者解釋技術原理和進展。
