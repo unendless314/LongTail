@@ -1,5 +1,9 @@
-# Environment variables
+# Environment variables and tokens
 .env
+*.token
+*token.json
+*_token.json
+tokens/
 
 # Python
 __pycache__/

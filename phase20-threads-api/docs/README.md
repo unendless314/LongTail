@@ -18,6 +18,10 @@
 - `test-token.js` - Token 驗證程序
 - `post-hello-world.js` - 自動發文示例程序
 
+### 📌 專案定位
+**Phase 20**: 專注於 Threads API Token 認證，功能簡潔且已完成
+**Phase 21**: 完整的自動化排程發文系統 ([前往 Phase 21](../phase21-threads-scheduler/))
+
 ### 📊 API 測試結果
 通過 Meta Graph API Explorer 完成以下功能測試：
 - ✅ 基本發文功能 (POST)

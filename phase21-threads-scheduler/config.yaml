@@ -1,0 +1,51 @@
+# Threads 自動排程發文系統配置檔案
+# 基於 Phase 19 架構 + Phase 20 Threads API 整合
+
+# 輸入格式設定
+input_format: both  # csv, json, 或 both
+
+# 目錄路徑
+paths:
+  posts_csv: "posts/csv"
+  posts_json: "posts/json"
+  images: "images"
+  logs: "logs"
+  processed: "processed"
+
+# 發文設定 (按需執行模式)
+posting:
+  post_interval: 3       # Thread 內推文間隔 (秒) - 測試較短間隔
+  timezone: "Asia/Taipei"
+
+# Threads API 設定 (兩步驟流程)
+threads_api:
+  base_url: "https://graph.threads.net/v1.0"
+  endpoints:
+    create_container: "me/threads"
+    publish_container: "me/threads_publish"
+  retry_attempts: 3      # 失敗重試次數
+  retry_delay: 60        # 重試間隔 (秒)
+  timeout: 30            # 請求超時 (秒)
+
+# Token 管理
+token:
+  warn_days_before_expire: 7
+
+# 日誌設定
+logging:
+  level: info            # error, warn, info, debug
+  retention_days: 7      # 保留天數
+  auto_cleanup: true     # 啟動時自動清理舊日誌
+
+# 檔案處理
+file_processing:
+  delete_after_post: false    # 發文後是否刪除檔案
+  backup_processed: true      # 是否備份已處理檔案
+  backup_folder: "processed"  # 備份目錄
+
+# 內容限制 (Threads 平台特定)
+limits:
+  max_image_size: 10485760    # 圖片最大大小 (10MB，官方限制)
+  supported_image_formats: ["jpg", "jpeg", "png", "gif", "webp"]  # 官方支援格式
+  max_content_length: 500     # 貼文內容最大長度 (字符，官方限制)
+  daily_posting_limit: 250    # 每日發文限制 (官方限制)

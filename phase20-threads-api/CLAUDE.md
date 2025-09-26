@@ -84,9 +84,6 @@ The app requests extensive Threads API permissions:
 - **`docs/`** - Complete project documentation and design discussions
   - `討論紀錄-自動排程系統設計.md` - Full requirements analysis and technical architecture
   - `README.md` - Documentation index and navigation
-- **`references/`** - Meta's official Threads API sample code (reference only)
-  - Contains original OAuth implementation and API calling patterns
-  - Used as reference for our custom scheduler implementation
 
 ## Development Notes
 
@@ -95,13 +92,13 @@ The app requests extensive Threads API permissions:
 - Session persistence allows bypassing auth during development via `INITIAL_ACCESS_TOKEN`/`INITIAL_USER_ID`
 - Graph API version can be configured via `GRAPH_API_VERSION` environment variable
 
-## Our Implementation
+## Phase 20 功能定位
 
-This project develops a **CLI-based automated scheduling system** that differs significantly from the official web-based sample:
+本專案專注於 **Threads API Token 認證功能**：
 
-- **Architecture**: Mixed approach - web auth (one-time) + CLI scheduler (automated)
-- **Content Management**: CSV/JSON files instead of web forms
-- **Execution**: Automated timing-based publishing vs. manual user-triggered posts
-- **Use Case**: Content marketing automation vs. real-time social interaction
+- **單一職責**: OAuth 2.0 流程和 Token 獲取
+- **簡潔實作**: 僅包含認證相關的核心功能
+- **Phase 21 支援**: 產出的 `token.json` 供後續自動化系統使用
+- **開發完成**: 功能已穩定，不需要持續開發
 
-See `docs/討論紀錄-自動排程系統設計.md` for complete technical discussion and requirements analysis.
+完整的自動化排程功能請參考 [Phase 21](../phase21-threads-scheduler/) 專案。

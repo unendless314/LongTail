@@ -32,3 +32,10 @@ file_processing:
   delete_after_post: false    # 發文後是否刪除檔案
   backup_processed: true      # 是否備份已處理檔案
   backup_folder: "processed"  # 備份目錄
+
+# 內容限制 (Twitter/X 平台特定) - 待實作
+# TODO: 程式邏輯尚未實作這些限制檢查，僅供參考
+limits:
+  max_image_size: 5242880   # 圖片最大大小 (5MB，官方限制)
+  supported_image_formats: ["jpg", "jpeg", "png", "gif"]  # 支援格式
+  max_content_length: 280   # 推文內容最大長度 (字符，一般用戶)

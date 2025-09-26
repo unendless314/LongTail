@@ -10,5 +10,9 @@ local/
 .DS_Store
 
 .env
+*.token
+token.json
+*_token.json
+tokens/
 
 package-lock.json

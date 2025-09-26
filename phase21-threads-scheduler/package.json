@@ -1,0 +1,47 @@
+{
+  "name": "phase21-threads-scheduler",
+  "version": "1.0.0",
+  "description": "Phase 21 - Threads 自動排程發文系統",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js",
+    "dev": "nodemon main.js",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "keywords": [
+    "threads",
+    "api",
+    "scheduler",
+    "automation",
+    "social-media",
+    "meta"
+  ],
+  "author": "LongTail Project",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.6.0",
+    "csv-parser": "^3.0.0",
+    "js-yaml": "^4.1.0",
+    "moment-timezone": "^0.5.0",
+    "dotenv": "^16.0.0",
+    "winston": "^3.10.0",
+    "fs-extra": "^11.1.0",
+    "form-data": "^4.0.0",
+    "mime-types": "^2.1.0"
+  },
+  "devDependencies": {
+    "jest": "^29.0.0",
+    "nodemon": "^3.0.0",
+    "prettier": "^3.0.0"
+  },
+  "engines": {
+    "node": ">=16.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "file:../"
+  }
+}
