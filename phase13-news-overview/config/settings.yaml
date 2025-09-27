@@ -4,7 +4,7 @@
 llm:
   model: "gpt-5-mini"              # OpenAI 模型名稱
   temperature: 1                   # 創造性參數 (0-2)
-  max_completion_tokens: 8000      # 最大回應 token 數
+  max_completion_tokens: 15000      # 最大回應 token 數
   timeout: 120                     # API 超時秒數
   # API Key 從環境變數讀取：OPENAI_API_KEY
 

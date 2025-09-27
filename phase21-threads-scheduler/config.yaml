@@ -14,7 +14,7 @@ paths:
 
 # 發文設定 (按需執行模式)
 posting:
-  post_interval: 3       # Thread 內推文間隔 (秒) - 測試較短間隔
+  post_interval: 30       # Thread 內推文間隔 (秒) - 測試較短間隔
   timezone: "Asia/Taipei"
 
 # Threads API 設定 (兩步驟流程)
