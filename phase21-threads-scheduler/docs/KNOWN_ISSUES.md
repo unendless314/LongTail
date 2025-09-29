@@ -45,6 +45,20 @@
   - 增加 `post_interval` 設定（建議 60 秒以上）
   - 重要順序內容建議分檔案處理
 - **預期修復**: 未來版本考慮增加順序驗證機制
+- **最新調查 (2025-09-29)**:
+  - 嘗試改為「逐則回覆上一則 threadId」後，Threads API 仍在第三則貼文開始回傳 `HTTP 400: The requested resource does not exist`，顯示 reply 目標在 API 層尚未可用。
+  - 依 Meta 範例加入 threadId availability polling（`GET /{threadId}`）仍會觸發 `HTTP 500 code=1`，研判 Threads 需要額外時間將新貼文佈署到 reply graph，或需改查詢 `/conversation` 取得最新可回覆的節點。
+  - 建議後續調整方向：改查詢 `/container/status` 或 `/conversation`，並在不可用時延遲下一則貼文，而非立即失敗。
+  - 若必須立即排程多則內容，仍建議拆分為多個檔案，避免依賴 API 內部串接順序。
+  - **後續可研究路線**:
+    1. **容器狀態輪詢**：對有 `creation_id` 的貼文，使用官方樣板的 `/container/status/:containerId`（fields=`status,error_message`）等到 `FINISHED` 再進下一步，排除尚未可引用的父貼文。
+    2. **conversation 驗證**：在自動發佈（auto_publish_text）拿不到 containerId 的情況，改查 `/threads/{root}/conversation` 是否已出現上一則 reply，若未出現則延遲再試。
+    3. **錯誤分類**：將 `HTTP 400` / `HTTP 500 code=1` 視為暫時性失敗，落在 retry/backoff 流程，不要立即標記貼文失敗。
+    4. **節奏調整**：若 API 鎖定在併發/節奏問題，嘗試延長 `post_interval`、改用指數退避或手動拆檔，蒐集錯誤時間差以供後續提交 Meta 支援。
+  - **新增觀察 (2025-09-30)**:
+    - 實作 `/container/status` 再加上 `/conversation` 輪詢後，Threads API 仍多次回覆 `HTTP 500 code=1`，即使容器狀態顯示 FINISHED，conversation 裡也在 60 秒輪詢後依舊查不到上一則回覆。
+    - 系統已改成將此類錯誤視為暫時性（不重試），但在實測檔案 `18379_LinkedIn.json` 案例中，第 2-4 則仍因 API 500 無法串接成功，最終改為獨立貼文。
+    - 下一輪建議：延長 conversation 輪詢時間（或增加退避間隔）、改查詢 `/{threadId}?fields=id,reply_control` 等欄位，或蒐集完整 API 回應（含 request-id）提交給 Meta 支援尋求協助。
 
 ### 2. 大檔案處理效能
 - **問題描述**: 處理含大量圖片的檔案時記憶體使用量較高

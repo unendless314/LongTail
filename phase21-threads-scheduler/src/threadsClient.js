@@ -16,7 +16,8 @@ class ThreadsClient {
         this.config = config;
     }
 
-    async postSingleThread(content, imagePath = null, replyToId = null) {
+    async postSingleThread(content, imagePath = null, replyToId = null, options = {}) {
+        const { rootThreadId = null, label = 'Thread' } = options;
         try {
             // Step 1: 建立貼文容器 (createContainer)
             const containerResult = await this.createContainer(content, imagePath, replyToId);
@@ -24,30 +25,49 @@ class ThreadsClient {
                 return containerResult;
             }
 
-            // 如果使用 auto_publish_text，直接返回結果，跳過發布步驟
-            if (containerResult.isAutoPublished) {
-                this.sessionApiCalls += 1;
+            let threadId = null;
+            let containerId = null;
+            const isAutoPublished = containerResult.isAutoPublished;
 
+            // 如果使用 auto_publish_text，直接返回結果，跳過發布步驟
+            if (isAutoPublished) {
+                threadId = containerResult.threadId;
+                this.sessionApiCalls += 1;
+            } else {
+                // Step 2: 發布貼文 (publishContainer) - 僅適用於圖片貼文
+                const publishResult = await this.publishContainer(containerResult.containerId);
+                if (!publishResult.success) {
+                    return publishResult;
+                }
+
+                threadId = publishResult.threadId;
+                containerId = containerResult.containerId;
+                this.sessionApiCalls += 2;
+            }
+
+            const readiness = await this.waitForThreadReady(threadId, {
+                containerId,
+                rootThreadId,
+                isAutoPublished,
+                replyToId,
+                label
+            });
+
+            if (!readiness.success) {
                 return {
-                    success: true,
-                    threadId: containerResult.threadId,
-                    containerId: null,
-                    message: 'Thread posted successfully (auto-published)'
+                    success: false,
+                    error: readiness.error || 'Thread readiness check failed',
+                    containerId,
+                    threadId,
+                    transient: readiness.transient !== false
                 };
             }
 
-            // Step 2: 發布貼文 (publishContainer) - 僅適用於圖片貼文
-            const publishResult = await this.publishContainer(containerResult.containerId);
-            if (!publishResult.success) {
-                return publishResult;
-            }
-
-            this.sessionApiCalls += 2;
-
             return {
                 success: true,
-                threadId: publishResult.threadId,
-                containerId: containerResult.containerId,
+                threadId,
+                containerId,
+                isAutoPublished,
                 message: 'Thread posted successfully'
             };
 
@@ -61,6 +81,121 @@ class ThreadsClient {
         }
     }
 
+    async waitForThreadReady(threadId, options = {}) {
+        const {
+            containerId = null,
+            rootThreadId = null,
+            isAutoPublished = false,
+            replyToId = null,
+            label = 'Thread',
+            maxAttempts = 12,
+            delaySeconds = 5
+        } = options;
+
+        if (!threadId) {
+            return {
+                success: false,
+                error: 'Missing threadId for readiness check',
+                transient: false
+            };
+        }
+
+        if (containerId) {
+            const containerResult = await this.pollContainerStatus(containerId, maxAttempts, delaySeconds, label);
+            if (!containerResult.success) {
+                return containerResult;
+            }
+        }
+
+        const resolvedRootId = rootThreadId || (replyToId ? replyToId : threadId);
+
+        // 對 root 貼文或無法取得 root 時，不需要檢查 conversation
+        if (!resolvedRootId || resolvedRootId === threadId) {
+            return { success: true };
+        }
+
+        const conversationResult = await this.pollConversation(resolvedRootId, threadId, maxAttempts, delaySeconds, label);
+        if (!conversationResult.success) {
+            return conversationResult;
+        }
+
+        return { success: true };
+    }
+
+    async pollContainerStatus(containerId, maxAttempts, delaySeconds, label) {
+        let lastError = null;
+
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+                const url = this.buildGraphAPIURL(containerId, {
+                    fields: 'status,error_message'
+                });
+                const response = await this.makeRequest('GET', url);
+
+                const status = (response.data?.status || '').toString().toUpperCase();
+                const errorMessage = response.data?.error_message;
+
+                if (['FINISHED', 'READY', 'PUBLISHED', 'SUCCESS'].includes(status)) {
+                    return { success: true };
+                }
+
+                if (['ERROR', 'FAILED', 'CANCELED', 'CANCELLED'].includes(status)) {
+                    return {
+                        success: false,
+                        error: `${label} container failed: ${errorMessage || status}`,
+                        transient: false
+                    };
+                }
+
+                lastError = `${label} container in ${status || 'UNKNOWN'} state`;
+
+            } catch (error) {
+                lastError = error.message;
+            }
+
+            await this.sleep(delaySeconds * 1000);
+        }
+
+        return {
+            success: false,
+            error: lastError || `${label} container not ready after waiting`,
+            transient: true
+        };
+    }
+
+    async pollConversation(rootThreadId, targetThreadId, maxAttempts, delaySeconds, label) {
+        let lastError = null;
+
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+                const url = this.buildGraphAPIURL(`${rootThreadId}/conversation`, {
+                    fields: 'id',
+                    limit: 100
+                });
+
+                const response = await this.makeRequest('GET', url);
+                const replies = Array.isArray(response.data?.data) ? response.data.data : [];
+
+                if (replies.some(reply => reply.id === targetThreadId)) {
+                    return { success: true };
+                }
+
+                lastError = `${label} not yet visible under conversation`;
+
+            } catch (error) {
+                lastError = error.message;
+            }
+
+            await this.sleep(delaySeconds * 1000);
+        }
+
+        return {
+            success: false,
+            error: lastError || `${label} reply not visible after waiting`,
+            transient: true
+        };
+    }
+
     async createContainer(content, imagePath = null, replyToId = null) {
         try {
             const params = {
@@ -70,7 +205,8 @@ class ThreadsClient {
             };
 
             // 對純文字發文使用 auto_publish_text，一步完成創建和發布
-            if (!imagePath) {
+            const shouldAutoPublish = !imagePath && !replyToId;
+            if (shouldAutoPublish) {
                 params.auto_publish_text = true;
             }
 
@@ -103,7 +239,7 @@ class ThreadsClient {
 
             if (response.data && response.data.id) {
                 // 當使用 auto_publish_text 時，返回的是已發布的 Thread ID
-                const isAutoPublished = params.auto_publish_text && params.media_type === 'TEXT';
+                const isAutoPublished = Boolean(params.auto_publish_text) && params.media_type === 'TEXT';
 
                 return {
                     success: true,
@@ -297,7 +433,17 @@ class ThreadsClient {
 
                 let errorMessage = `HTTP ${status}`;
                 if (responseData && responseData.error) {
-                    errorMessage += `: ${responseData.error.message || responseData.error}`;
+                    const { message, code, error_subcode, type } = responseData.error;
+                    const details = [
+                        message,
+                        code ? `code=${code}` : null,
+                        error_subcode ? `subcode=${error_subcode}` : null,
+                        type ? `type=${type}` : null
+                    ].filter(Boolean).join(' ');
+
+                    if (details.length > 0) {
+                        errorMessage += `: ${details}`;
+                    }
                 }
 
                 throw new Error(errorMessage);

@@ -7,14 +7,16 @@ class MockThreadsClient {
         this.sessionApiCalls = 0;
         this.shouldSucceed = true;
         this.mockResults = [];
+        this.calls = [];
     }
 
     setMockResults(results) {
         this.mockResults = results;
     }
 
-    async postSingleThread(content, imagePath = null, replyToId = null) {
+    async postSingleThread(content, imagePath = null, replyToId = null, options = {}) {
         this.sessionApiCalls++;
+        this.calls.push({ content, imagePath, replyToId, options });
 
         if (this.mockResults.length > 0) {
             return this.mockResults.shift();
@@ -25,6 +27,7 @@ class MockThreadsClient {
                 success: true,
                 threadId: `thread_${Date.now()}_${Math.random()}`,
                 containerId: `container_${Date.now()}_${Math.random()}`,
+                isAutoPublished: false,
                 message: 'Thread posted successfully'
             };
         } else {
@@ -32,7 +35,8 @@ class MockThreadsClient {
                 success: false,
                 error: 'Mock API Error',
                 threadId: null,
-                containerId: null
+                containerId: null,
+                transient: false
             };
         }
     }
@@ -78,6 +82,30 @@ describe('PostExecutor 排程邏輯測試', () => {
 
     afterEach(() => {
         jest.restoreAllMocks();
+    });
+
+    describe('Thread reply chaining', () => {
+        test('後續貼文串接到上一則發佈的 Thread', async () => {
+            const posts = [
+                { content: '第一則', time: '' },
+                { content: '第二則', time: '' },
+                { content: '第三則', time: '' }
+            ];
+
+            mockClient.setMockResults([
+                { success: true, threadId: 'thread-1', containerId: null },
+                { success: true, threadId: 'thread-2', containerId: null },
+                { success: true, threadId: 'thread-3', containerId: null }
+            ]);
+
+            jest.spyOn(executor, 'waitForInterval').mockResolvedValue();
+
+            const result = await executor.executeSingleFilePlan('posts.json', posts);
+
+            expect(result.success).toBe(true);
+            const replyTargets = mockClient.calls.map(call => call.replyToId);
+            expect(replyTargets).toEqual([null, 'thread-1', 'thread-2']);
+        });
     });
 
     describe('檔案排序邏輯', () => {
@@ -238,9 +266,9 @@ describe('PostExecutor 排程邏輯測試', () => {
             // Mock postSingleThread 來驗證 replyToId 參數
             const originalMethod = mockClient.postSingleThread;
             const callHistory = [];
-            mockClient.postSingleThread = async (content, imagePath, replyToId) => {
-                callHistory.push({ content, imagePath, replyToId });
-                return await originalMethod.call(mockClient, content, imagePath, replyToId);
+            mockClient.postSingleThread = async (content, imagePath, replyToId, options) => {
+                callHistory.push({ content, imagePath, replyToId, options });
+                return await originalMethod.call(mockClient, content, imagePath, replyToId, options);
             };
 
             const result = await executor.executeSingleFilePlan('thread.csv', posts);
@@ -250,7 +278,7 @@ describe('PostExecutor 排程邏輯測試', () => {
             expect(callHistory).toHaveLength(3);
             expect(callHistory[0].replyToId).toBeNull(); // 第一則沒有 replyToId
             expect(callHistory[1].replyToId).toBe('thread_1'); // 第二則回覆第一則（主貼文）
-            expect(callHistory[2].replyToId).toBe('thread_1'); // 第三則也回覆第一則（扁平化結構）
+            expect(callHistory[2].replyToId).toBe('thread_2'); // 第三則回覆第二則，維持順序
         }, 10000); // 10秒超時
 
         test('處理 API 失敗和重試', async () => {
@@ -260,7 +288,7 @@ describe('PostExecutor 排程邏輯測試', () => {
 
             // Mock 失敗的 API 回應
             mockClient.setMockResults([
-                { success: false, error: 'API Error', threadId: null }
+                { success: false, error: 'API Error', threadId: null, containerId: null, transient: false }
             ]);
 
             // Mock retryFailedPost 方法
@@ -271,8 +299,32 @@ describe('PostExecutor 排程邏輯測試', () => {
             expect(result.success).toBe(false);
             expect(result.failedPosts).toBe(1);
             expect(executor.retryFailedPost).toHaveBeenCalledWith(
-                posts[0], 1
+                posts[0], 1, null
             );
+        });
+
+        test('暫時性失敗不觸發重試', async () => {
+            const posts = [
+                { content: '暫時失敗貼文', image: '', time: '' }
+            ];
+
+            mockClient.setMockResults([
+                {
+                    success: false,
+                    error: 'Thread readiness check failed',
+                    threadId: 'thread_tmp',
+                    containerId: 'container_tmp',
+                    transient: true
+                }
+            ]);
+
+            executor.retryFailedPost = jest.fn();
+
+            const result = await executor.executeSingleFilePlan('transient.csv', posts);
+
+            expect(result.success).toBe(false);
+            expect(result.failedPosts).toBe(1);
+            expect(executor.retryFailedPost).not.toHaveBeenCalled();
         });
     });
 

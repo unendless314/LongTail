@@ -34,8 +34,9 @@ describe('ThreadsClient API 客戶端測試', () => {
     let client;
 
     beforeEach(() => {
+        jest.resetAllMocks();
         client = new ThreadsClient(mockConfig);
-        jest.clearAllMocks();
+        jest.spyOn(client, 'waitForThreadReady').mockResolvedValue({ success: true });
     });
 
     describe('URL 建構', () => {
@@ -64,7 +65,10 @@ describe('ThreadsClient API 客戶端測試', () => {
             const result = await client.createContainer('測試內容');
 
             expect(result.success).toBe(true);
-            expect(result.containerId).toBe('container_123');
+            expect(result.isAutoPublished).toBe(true);
+            expect(result.threadId).toBe('container_123');
+            expect(result.containerId).toBeNull();
+            expect(client.waitForThreadReady).not.toHaveBeenCalled();
             expect(mockedAxios).toHaveBeenCalledWith(
                 expect.objectContaining({
                     method: 'POST',
@@ -83,6 +87,9 @@ describe('ThreadsClient API 客戶端測試', () => {
             const result = await client.createContainer('回覆內容', null, 'parent_thread_123');
 
             expect(result.success).toBe(true);
+            expect(result.isAutoPublished).toBe(false);
+            expect(result.threadId).toBeNull();
+            expect(result.containerId).toBe('container_456');
             expect(mockedAxios).toHaveBeenCalledWith(
                 expect.objectContaining({
                     url: expect.stringContaining('reply_to_id=parent_thread_123'),
@@ -148,16 +155,48 @@ describe('ThreadsClient API 客戶端測試', () => {
             // Mock publishContainer 回應
             const publishResponse = { data: { id: 'thread_789' } };
 
+            jest.spyOn(client, 'uploadMedia').mockResolvedValue({ success: true, imageUrl: 'https://example.com/image.jpg' });
+
             mockedAxios
                 .mockResolvedValueOnce(createResponse)
                 .mockResolvedValueOnce(publishResponse);
 
-            const result = await client.postSingleThread('完整測試貼文');
+            const result = await client.postSingleThread('完整測試貼文', 'image.jpg');
 
             expect(result.success).toBe(true);
             expect(result.threadId).toBe('thread_789');
             expect(result.containerId).toBe('container_123');
             expect(client.sessionApiCalls).toBe(2);
+            expect(client.waitForThreadReady).toHaveBeenCalledWith(
+                'thread_789',
+                expect.objectContaining({
+                    containerId: 'container_123',
+                    rootThreadId: null
+                })
+            );
+        });
+
+        test('回覆貼文仍執行兩步驟流程', async () => {
+            const createResponse = { data: { id: 'container_reply' } };
+            const publishResponse = { data: { id: 'thread_reply' } };
+
+            mockedAxios
+                .mockResolvedValueOnce(createResponse)
+                .mockResolvedValueOnce(publishResponse);
+
+            const result = await client.postSingleThread('回覆內容', null, 'parent_thread', { rootThreadId: 'root_thread_1' });
+
+            expect(result.success).toBe(true);
+            expect(result.threadId).toBe('thread_reply');
+            expect(result.containerId).toBe('container_reply');
+            expect(client.sessionApiCalls).toBe(2);
+            expect(client.waitForThreadReady).toHaveBeenCalledWith(
+                'thread_reply',
+                expect.objectContaining({
+                    containerId: 'container_reply',
+                    rootThreadId: 'root_thread_1'
+                })
+            );
         });
 
         test('createContainer 失敗時停止流程', async () => {
@@ -232,6 +271,54 @@ describe('ThreadsClient API 客戶端測試', () => {
             expect(result.isValid).toBe(false);
             expect(result.error).toContain('Invalid token');
         }, 10000);
+    });
+
+    describe('等待機制', () => {
+        beforeEach(() => {
+            // 還原真實實作以測試輪詢邏輯
+            client.waitForThreadReady.mockRestore();
+        });
+
+        test('輪詢容器與 conversation 直到貼文就緒', async () => {
+            const containerInProgress = { data: { status: 'IN_PROGRESS' } };
+            const containerFinished = { data: { status: 'FINISHED' } };
+            const conversationEmpty = { data: { data: [] } };
+            const conversationWithReply = { data: { data: [{ id: 'thread_child' }] } };
+
+            mockedAxios
+                .mockResolvedValueOnce(containerInProgress)
+                .mockResolvedValueOnce(containerFinished)
+                .mockResolvedValueOnce(conversationEmpty)
+                .mockResolvedValueOnce(conversationWithReply);
+
+            const result = await client.waitForThreadReady('thread_child', {
+                containerId: 'container_child',
+                rootThreadId: 'root_thread',
+                maxAttempts: 2,
+                delaySeconds: 0.001,
+                label: '測試貼文'
+            });
+
+            expect(result.success).toBe(true);
+            expect(mockedAxios).toHaveBeenCalledTimes(4);
+        });
+
+        test('容器狀態為 ERROR 時回傳失敗', async () => {
+            mockedAxios
+                .mockResolvedValueOnce({ data: { status: 'ERROR', error_message: 'processing failed' } });
+
+            const result = await client.waitForThreadReady('thread_child', {
+                containerId: 'container_child',
+                rootThreadId: 'root_thread',
+                maxAttempts: 1,
+                delaySeconds: 0.001,
+                label: '測試貼文'
+            });
+
+            expect(result.success).toBe(false);
+            expect(result.transient).toBe(false);
+            expect(result.error).toContain('processing failed');
+        });
     });
 
     describe('錯誤處理和重試', () => {

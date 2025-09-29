@@ -122,9 +122,16 @@ class PostExecutor {
 
                 // 決定 replyToId 參數
                 let replyToId = null;
-                if (!isFirstPost && mainThreadId && !threadBroken) {
-                    replyToId = mainThreadId;
-                    this.logger.info(`貼文 ${postNumber} 將回覆到主 Thread: ${replyToId}`);
+                if (!isFirstPost && !threadBroken) {
+                    if (previousThreadId) {
+                        replyToId = previousThreadId;
+                    } else if (mainThreadId) {
+                        replyToId = mainThreadId;
+                    }
+
+                    if (replyToId) {
+                        this.logger.info(`貼文 ${postNumber} 將回覆到上一則 Thread: ${replyToId}`);
+                    }
                 }
 
                 // 執行發文
@@ -133,13 +140,18 @@ class PostExecutor {
                 const result = await this.client.postSingleThread(
                     post.content,
                     post.image || null,
-                    replyToId
+                    replyToId,
+                    {
+                        rootThreadId: isFirstPost ? null : mainThreadId,
+                        label: `貼文 ${postNumber}`
+                    }
                 );
 
                 if (result.success) {
                     this.logger.info(`貼文 ${postNumber} 發布成功 - Thread ID: ${result.threadId}`);
                     previousThreadId = result.threadId;
                     postSucceeded = true;
+                    threadBroken = false;
 
                     // 如果是第一則貼文，設定為主 Thread ID
                     if (isFirstPost) {
@@ -149,7 +161,14 @@ class PostExecutor {
                         }
                     }
                 } else {
-                    this.logger.error(`貼文 ${postNumber} 發布失敗: ${result.error}`);
+                    const errorMessage = result.error || 'Unknown error';
+                    const isTransient = result.transient === true;
+
+                    if (isTransient) {
+                        this.logger.warn(`貼文 ${postNumber} 暫時無法完成串接: ${errorMessage}`);
+                    } else {
+                        this.logger.error(`貼文 ${postNumber} 發布失敗: ${errorMessage}`);
+                    }
 
                     // 如果不是第一則，標記 Thread 中斷
                     if (!isFirstPost) {
@@ -157,20 +176,23 @@ class PostExecutor {
                         this.logger.warn('Thread 串接中斷，後續貼文將以獨立發文方式處理');
                     }
 
-                    // 重試機制
-                    const retryResult = await this.retryFailedPost(post, postNumber);
-                    if (retryResult && retryResult.success) {
-                        previousThreadId = retryResult.threadId;
-                        postSucceeded = true;
+                    if (!isTransient) {
+                        // 重試機制
+                        const retryTarget = previousThreadId || mainThreadId || null;
+                        const retryResult = await this.retryFailedPost(post, postNumber, retryTarget);
+                        if (retryResult && retryResult.success) {
+                            previousThreadId = retryResult.threadId;
+                            postSucceeded = true;
 
-                        // 如果是第一則貼文重試成功，設定為主 Thread ID
-                        if (isFirstPost) {
-                            mainThreadId = retryResult.threadId;
-                            if (postsList.length > 1) {
-                                this.logger.info(`重試成功，開始連續發文序列，主 Thread ID: ${retryResult.threadId}`);
+                            // 如果是第一則貼文重試成功，設定為主 Thread ID
+                            if (isFirstPost) {
+                                mainThreadId = retryResult.threadId;
+                                if (postsList.length > 1) {
+                                    this.logger.info(`重試成功，開始連續發文序列，主 Thread ID: ${retryResult.threadId}`);
+                                }
+                            } else {
+                                threadBroken = false; // 非第一則重試成功，重新嘗試串接
                             }
-                        } else {
-                            threadBroken = false; // 非第一則重試成功，重新嘗試串接
                         }
                     }
                 }
@@ -365,7 +387,7 @@ class PostExecutor {
         }
     }
 
-    async retryFailedPost(post, postNumber, maxRetries = 2) {
+    async retryFailedPost(post, postNumber, replyToId = null, maxRetries = 2) {
         for (let attempt = 1; attempt <= maxRetries; attempt++) {
             this.logger.warn(`重試貼文 ${postNumber} (第 ${attempt}/${maxRetries} 次)`);
 
@@ -376,7 +398,7 @@ class PostExecutor {
                 const result = await this.client.postSingleThread(
                     post.content,
                     post.image || null,
-                    null // 重試時不串接 Thread
+                    replyToId // 盡量維持原串接結構
                 );
 
                 if (result.success) {
