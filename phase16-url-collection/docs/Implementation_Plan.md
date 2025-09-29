@@ -57,7 +57,7 @@ phase16-url-collection/
 ├── db/                      # SQLite 存儲（gitignored）
 ├── logs/                    # 日誌存儲（gitignored）
 │   └── raw/                 # DEBUG 原始回應
-└── test_pipeline.py         # 整合測試腳本
+└── tests/test_pipeline.py   # 整合測試腳本
 ```
 
 ### 配置管理設計

@@ -39,7 +39,7 @@ pip install -r requirements.txt
 python -m pytest
 
 # Test pipeline with mock data (when implemented)
-python test_pipeline.py
+python tests/test_pipeline.py
 ```
 
 ## Architecture Overview

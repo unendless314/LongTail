@@ -19,6 +19,9 @@ cp .env.example .env
 # 處理 data/input/ 中的所有 Markdown 文章
 python3 main.py
 
+# 抽取 JSON 格式內容（用於 API 串接）
+python3 extract_json.py
+
 # 使用開發配置（單平台測試）
 python3 main.py --config config/dev.yaml
 
@@ -38,15 +41,25 @@ python3 main.py --config config/ab-test.yaml
 系統會為每篇文章生成多平台內容：
 
 ```
-data/output/
-├── gemini/
-│   ├── 2370_Twitter.md     # Twitter Thread 串文
-│   ├── 2370_LinkedIn.md    # LinkedIn 專業文章
-│   └── 2370_IG.md         # Instagram Carousel 字卡
-└── chatgpt/
-    ├── 2370_Twitter.md
-    ├── 2370_LinkedIn.md
-    └── 2370_IG.md
+data/
+├── output/                 # Markdown 格式輸出
+│   ├── gemini/
+│   │   ├── 2370_Twitter.md     # Twitter Thread 串文
+│   │   ├── 2370_LinkedIn.md    # LinkedIn 專業文章
+│   │   └── 2370_IG.md         # Instagram Carousel 字卡
+│   └── chatgpt/
+│       ├── 2370_Twitter.md
+│       ├── 2370_LinkedIn.md
+│       └── 2370_IG.md
+└── json/                   # JSON 格式輸出（用於 API 串接）
+    ├── gemini/
+    │   ├── 2370_Twitter.json   # 推文陣列格式
+    │   ├── 2370_LinkedIn.json  # 段落陣列格式
+    │   └── 2370_IG.json       # Carousel 卡片格式
+    └── chatgpt/
+        ├── 2370_Twitter.json
+        ├── 2370_LinkedIn.json
+        └── 2370_IG.json
 ```
 
 ## 平台特色

@@ -15,10 +15,9 @@ import sqlite3
 import sys
 from pathlib import Path
 
-# Add lib directory to path for imports
-sys.path.insert(0, str(Path(__file__).parent / 'lib'))
+# Add parent directory to path for imports
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from lib.config import load_config
 from lib.db import DatabaseManager
 from lib.fetcher import RSSFetcher, CategoryFetcher
 from lib.models import Source, Category, RSSEntry, FetchResult
@@ -37,7 +36,7 @@ async def test_database_operations():
         conn = sqlite3.connect(test_db_path)
 
         # Read and execute schema
-        schema_file = Path('scripts/schema.sql')
+        schema_file = Path(__file__).parent.parent / 'scripts/schema.sql'
         if schema_file.exists():
             with open(schema_file, 'r', encoding='utf-8') as f:
                 conn.executescript(f.read())

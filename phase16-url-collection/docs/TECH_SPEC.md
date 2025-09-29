@@ -12,7 +12,7 @@
 - **System Architecture**  
   - Scripts: `scripts/opml_to_yaml.py`, `scripts/init_db.py`.  
   - Core runner: `main.py` orchestrating config load, fetch execution, persistence.  
-  - Optional tests: `test_pipeline.py` for regression.  
+  - Optional tests: `tests/test_pipeline.py` for regression.  
   - Support packages: `lib/config.py`, `lib/db.py`, `lib/fetcher.py`, `lib/models.py`（建議結構以利維護）。
 
 - **Data Flow**  

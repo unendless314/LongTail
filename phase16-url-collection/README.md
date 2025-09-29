@@ -55,10 +55,13 @@ python scripts/opml_to_yaml.py --input raw-base/RAW.opml --outdir .
 # 2. 初始化資料庫
 python scripts/init_db.py --db db/rss.db --config-dir .
 
-# 3. 執行 URL 收集
+# 3. 同步配置到資料庫 (修改 YAML 後需要執行)
+python scripts/sync_config.py
+
+# 4. 執行 URL 收集
 python main.py
 
-# 4. 乾跑模式 (測試用)
+# 5. 乾跑模式 (測試用)
 python main.py --dry-run
 ```
 
@@ -84,6 +87,28 @@ python scripts/init_db.py [OPTIONS]
   --db PATH           SQLite 資料庫路徑 (預設: db/rss.db)
   --config-dir PATH   配置檔目錄 (預設: .)
   --help             顯示說明
+```
+
+#### 配置同步
+```bash
+python scripts/sync_config.py [OPTIONS]
+
+選項:
+  --db PATH               SQLite 資料庫路徑 (預設: db/rss.db)
+  --config-dir PATH       配置檔目錄 (預設: config)
+  --dry-run              預覽變更而不套用
+  --validate-only        僅驗證同步狀態
+  --help                 顯示說明
+
+使用方式:
+  # 驗證 YAML 與資料庫是否同步
+  python scripts/sync_config.py --validate-only
+
+  # 預覽將會進行的變更
+  python scripts/sync_config.py --dry-run
+
+  # 同步 YAML 配置到資料庫
+  python scripts/sync_config.py
 ```
 
 #### 主要收集程序
@@ -223,7 +248,7 @@ python -m pytest --cov=lib --cov-report=html
 
 ```bash
 # 快速整合測試
-python test_pipeline.py
+python tests/test_pipeline.py
 ```
 
 ## 📊 監控和日誌
@@ -330,6 +355,11 @@ find logs/ -name "*.log.*" -mtime +30 -delete
 # 重新載入配置
 python scripts/opml_to_yaml.py --input raw-base/RAW.opml --outdir .
 python scripts/init_db.py --db db/rss.db --config-dir .
+
+# 同步 YAML 配置變更到資料庫
+python scripts/sync_config.py --validate-only  # 檢查是否需要同步
+python scripts/sync_config.py --dry-run        # 預覽變更
+python scripts/sync_config.py                  # 執行同步
 
 # 驗證配置
 python -c "from lib.config import load_config; print('配置有效')"

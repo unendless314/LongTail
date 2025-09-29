@@ -31,7 +31,7 @@
   - `python scripts/opml_to_yaml.py`：輸出/更新 YAML。  
   - `python scripts/init_db.py`：建表、匯入 YAML 中的來源與分類。  
   - `python main.py`：讀 YAML，抓取 RSS，寫入 SQLite，輸出統計。  
-  - `python test_pipeline.py`（可選）：針對解析與寫庫做單元測試。
+  - `python tests/test_pipeline.py`（可選）：針對解析與寫庫做單元測試。
 
 - **開發里程碑**  
   1. OPML 解析 & YAML 生成（1 天）：完成腳本與樣本輸出。  
