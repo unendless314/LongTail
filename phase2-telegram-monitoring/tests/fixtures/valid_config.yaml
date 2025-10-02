@@ -1,0 +1,13 @@
+# Test configuration file
+channels:
+  - username: "@test_channel1"
+    limit: 50
+  - username: "@test_channel2"
+    limit: 150
+  - username: "@test_channel3"
+    # No limit, uses default
+
+settings:
+  default_fetch_limit: 100
+  log_level: DEBUG
+  db_path: data/test_telegram.db

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block content %}
+<!-- Filter Form -->
+<form method="GET" action="/" class="filter-form">
+    <div class="filter-row">
+        <div class="filter-group">
+            <label for="range">📅 Time Range</label>
+            <select name="range" id="range">
+                <option value="7" {% if selected_range == '7' %}selected{% endif %}>Last 7 Days</option>
+                <option value="30" {% if selected_range == '30' %}selected{% endif %}>Last 30 Days</option>
+                <option value="90" {% if selected_range == '90' %}selected{% endif %}>Last 90 Days</option>
+                <option value="all" {% if selected_range == 'all' %}selected{% endif %}>All Time</option>
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="channel">📡 Channel</label>
+            <select name="channel" id="channel">
+                <option value="">All Channels</option>
+                {% for ch in channels %}
+                <option value="{{ ch }}" {% if selected_channel == ch %}selected{% endif %}>{{ ch }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="filter-group">
+            <label for="keyword">🔍 Keywords (comma-separated)</label>
+            <input type="text" name="keyword" id="keyword"
+                   placeholder="e.g., Frontend, Remote, Web3"
+                   value="{{ keyword_input }}">
+        </div>
+
+        <div class="filter-group">
+            <button type="submit">Apply Filters</button>
+        </div>
+    </div>
+</form>
+
+<!-- Stats -->
+<div class="stats">
+    Showing <strong>{{ messages|length }}</strong> of <strong>{{ total_count }}</strong> messages
+    {% if current_page > 1 or total_pages > 1 %}
+    | Page <strong>{{ current_page }}</strong> of <strong>{{ total_pages }}</strong>
+    {% endif %}
+</div>
+
+<!-- Messages List -->
+{% if messages %}
+    {% for msg in messages %}
+    <div class="message-card">
+        <div class="message-header">
+            <span class="channel-name">{{ msg.channel }}</span>
+            <span class="message-date">{{ msg.date[:10] }} {{ msg.date[11:16] }}</span>
+        </div>
+
+        <div class="message-text">
+            {{ msg.text[:500] }}{% if msg.text|length > 500 %}...{% endif %}
+        </div>
+
+        <div class="message-meta">
+            <span>👁 {{ msg.views }} views</span>
+            {% if msg.urls_list %}
+            <span>🔗 {{ msg.urls_list|length }} link(s)</span>
+            {% endif %}
+        </div>
+
+        {% if msg.urls_list %}
+        <div class="urls">
+            {% for url in msg.urls_list %}
+            <a href="{{ url }}" target="_blank">{{ url[:50] }}{% if url|length > 50 %}...{% endif %}</a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+    <div class="pagination">
+        {% if current_page > 1 %}
+        <a href="?page={{ current_page - 1 }}&range={{ selected_range }}&channel={{ selected_channel }}&keyword={{ keyword_input }}">← Previous</a>
+        {% else %}
+        <a class="disabled">← Previous</a>
+        {% endif %}
+
+        {% for p in range(1, total_pages + 1) %}
+            {% if p == current_page %}
+            <span class="current">{{ p }}</span>
+            {% elif p <= 3 or p > total_pages - 3 or (p >= current_page - 1 and p <= current_page + 1) %}
+            <a href="?page={{ p }}&range={{ selected_range }}&channel={{ selected_channel }}&keyword={{ keyword_input }}">{{ p }}</a>
+            {% elif p == 4 or p == total_pages - 3 %}
+            <span>...</span>
+            {% endif %}
+        {% endfor %}
+
+        {% if current_page < total_pages %}
+        <a href="?page={{ current_page + 1 }}&range={{ selected_range }}&channel={{ selected_channel }}&keyword={{ keyword_input }}">Next →</a>
+        {% else %}
+        <a class="disabled">Next →</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+{% else %}
+    <!-- Empty State -->
+    <div class="empty-state">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+        </svg>
+        <h2>No messages found</h2>
+        <p>Try adjusting your filters or run <code>python main.py</code> to fetch new messages.</p>
+    </div>
+{% endif %}
+{% endblock %}

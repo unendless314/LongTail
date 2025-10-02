@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Message Detail - {{ message.channel }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px;">
+    <a href="/" style="color: #667eea; text-decoration: none;">← Back to list</a>
+</div>
+
+<div class="message-card">
+    <div class="message-header">
+        <span class="channel-name">{{ message.channel }}</span>
+        <span class="message-date">{{ message.date[:10] }} {{ message.date[11:19] }}</span>
+    </div>
+
+    <div style="margin: 20px 0;">
+        <h2 style="font-size: 18px; margin-bottom: 10px;">Message #{{ message.message_id }}</h2>
+    </div>
+
+    <div class="message-text" style="white-space: pre-wrap; line-height: 1.8;">
+        {{ message.text }}
+    </div>
+
+    <div class="message-meta" style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+        <span>👁 {{ message.views }} views</span>
+        <span>📅 Collected: {{ message.collected_at[:10] if message.collected_at else 'N/A' }}</span>
+        {% if message.urls_list %}
+        <span>🔗 {{ message.urls_list|length }} link(s)</span>
+        {% endif %}
+    </div>
+
+    {% if message.urls_list %}
+    <div style="margin-top: 20px;">
+        <h3 style="font-size: 16px; margin-bottom: 10px;">Links:</h3>
+        <div class="urls">
+            {% for url in message.urls_list %}
+            <a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ url }}</a><br>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if message.relevancy or message.job_category or message.location or message.salary %}
+    <div style="margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 4px;">
+        <h3 style="font-size: 16px; margin-bottom: 10px;">LLM Analysis (Phase 2.5+)</h3>
+        {% if message.relevancy %}
+        <p><strong>Relevancy:</strong>
+            <span style="padding: 3px 8px; border-radius: 3px; background:
+                {% if message.relevancy == 'high' %}#d4edda; color: #155724;
+                {% elif message.relevancy == 'medium' %}#fff3cd; color: #856404;
+                {% elif message.relevancy == 'low' %}#f8d7da; color: #721c24;
+                {% else %}#e2e3e5; color: #383d41;{% endif %}">
+                {{ message.relevancy }}
+            </span>
+        </p>
+        {% endif %}
+        {% if message.job_category %}<p><strong>Category:</strong> {{ message.job_category }}</p>{% endif %}
+        {% if message.location %}<p><strong>Location:</strong> {{ message.location }}</p>{% endif %}
+        {% if message.salary %}<p><strong>Salary:</strong> {{ message.salary }}</p>{% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

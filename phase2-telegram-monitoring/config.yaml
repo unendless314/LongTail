@@ -1,15 +1,22 @@
 # Telegram Channel Monitoring Configuration
 
 channels:
-  - "@abetterweb3_cn"
-  - "@DeJob_official_group"
-  - "@DeJob_official"
-  - "@DeJob_Global"
-  - "@Web3jobs_rep"
-  - "@CryptoJobsListBot"
-  - "@unicastjobs"
+  - username: "@abetterweb3_cn"
+    limit: 100                      # Optional: per-channel limit
+  - username: "@DeJob_official_group"
+    limit: 100
+  - username: "@DeJob_official"
+    # No limit specified, uses default_fetch_limit    
+  - username: "@DeJob_Global"
+    limit: 100
+  - username: "@Web3jobs_rep"
+    limit: 100
+  - username: "@CryptoJobsListBot"
+    limit: 100
+  - username: "@unicastjobs"
+    limit: 100
 
 settings:
-  fetch_limit: 100        # Messages per channel per run
-  log_level: INFO         # DEBUG, INFO, WARNING, ERROR
+  default_fetch_limit: 100  # Default messages per channel if not specified
+  log_level: INFO           # DEBUG, INFO, WARNING, ERROR
   db_path: data/telegram.db
