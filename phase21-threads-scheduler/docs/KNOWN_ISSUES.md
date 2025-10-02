@@ -55,10 +55,16 @@
     2. **conversation 驗證**：在自動發佈（auto_publish_text）拿不到 containerId 的情況，改查 `/threads/{root}/conversation` 是否已出現上一則 reply，若未出現則延遲再試。
     3. **錯誤分類**：將 `HTTP 400` / `HTTP 500 code=1` 視為暫時性失敗，落在 retry/backoff 流程，不要立即標記貼文失敗。
     4. **節奏調整**：若 API 鎖定在併發/節奏問題，嘗試延長 `post_interval`、改用指數退避或手動拆檔，蒐集錯誤時間差以供後續提交 Meta 支援。
-  - **新增觀察 (2025-09-30)**:
-    - 實作 `/container/status` 再加上 `/conversation` 輪詢後，Threads API 仍多次回覆 `HTTP 500 code=1`，即使容器狀態顯示 FINISHED，conversation 裡也在 60 秒輪詢後依舊查不到上一則回覆。
-    - 系統已改成將此類錯誤視為暫時性（不重試），但在實測檔案 `18379_LinkedIn.json` 案例中，第 2-4 則仍因 API 500 無法串接成功，最終改為獨立貼文。
-    - 下一輪建議：延長 conversation 輪詢時間（或增加退避間隔）、改查詢 `/{threadId}?fields=id,reply_control` 等欄位，或蒐集完整 API 回應（含 request-id）提交給 Meta 支援尋求協助。
+  - **科學診斷結果 (2025-09-30)**:
+    - **根本問題確認**: 通過完整錯誤日誌分析，確定兩個 Meta API 端點不可用：
+      1. `Container Status API` - 持續返回 `HTTP 500 code=1 "An unknown error occurred"`
+      2. `Conversation API` - 同樣返回 `HTTP 500 code=1`，即使查詢已成功發布的 thread
+    - **Container 生命週期問題**: 第二則貼文失敗的真正原因是 `HTTP 400 code=24 subcode=4279009 "The requested resource does not exist"`，表示 `createContainer` 創建的 container 在 `publishContainer` 時已不存在
+    - **已實施修復**:
+      1. 移除所有不穩定的 API 輪詢 (`waitForThreadReady` 簡化)
+      2. 更新錯誤分類邏輯，將 `code=24` 和 `code=1` 標記為不可重試
+      3. 保留完整診斷日誌於 `logs/diagnostic_analysis_20250930.md`
+    - **結論**: 問題不在我們的實作邏輯，而是 Meta API 的特定端點在我們的權限等級下不可用或不穩定
 
 ### 2. 大檔案處理效能
 - **問題描述**: 處理含大量圖片的檔案時記憶體使用量較高

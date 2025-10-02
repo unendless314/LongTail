@@ -1,0 +1,37 @@
+[
+  {
+    "content": "Sui's partnership with Ethena isn't just about launching another stablecoin. It's a masterclass in ecosystem design, aiming to turn a chain's core liability (network fees) into a self-funding growth engine.\n\nA thread on the new L1 playbook. 🧵",
+    "image": "",
+    "time": "2025-10-02 21:00:00"
+  },
+  {
+    "content": "1/ The Old Playbook: Rely on USDC.\n\nMost chains fight to attract liquidity from centralized stablecoins like USDC. This works, but creates systemic risk:\n\n▪️ Centralized failure points (SVB depeg reminded us).\n▪️ Value accrual happens off-chain (Circle earns the yield on reserves).\n▪️ No native incentive loop for the ecosystem.",
+    "image": "",
+    "time": ""
+  },
+  {
+    "content": "2/ The New Model: Integrate a Yield Engine.\n\nSui is integrating Ethena's USDe, a synthetic dollar. It's not backed by fiat in a bank, but by crypto assets + a delta-neutral hedge on derivatives markets. This structure generates a variable yield from staking rewards & funding rates.",
+    "image": "",
+    "time": ""
+  },
+  {
+    "content": "3/ The Strategic Pivot: The Yield Flywheel.\n\nThe genius isn't just adding a yield-bearing asset. It's using that yield to *subsidize network transaction fees*.\n\nThis transforms the economic equation: higher USDe adoption on Sui directly funds lower costs for ALL users, creating a powerful growth loop.",
+    "image": "",
+    "time": ""
+  },
+  {
+    "content": "Think of it this way:\n\n▪️ Old Model: Users pay fees to validators to secure the network. It's a pure cost for the user.\n\n▪️ Sui's New Model: An on-chain asset (USDe) generates revenue that covers network costs. This aligns incentives and effectively lowers the Customer Acquisition Cost (CAC).",
+    "image": "",
+    "time": ""
+  },
+  {
+    "content": "4/ The Risks & Tradeoffs.\n\nThis isn't a free lunch. The model imports Ethena's risks:\n\n▪️ Funding Rate Risk: Yield can go negative.\n▪️ Counterparty Risk: Relies on CEXs for hedging.\n▪️ Complexity Risk: The stability mechanism is far more complex than a fiat-backed stablecoin.\n\nSui is trading known centralization risk (USDC) for a different, more crypto-native set of risks.",
+    "image": "",
+    "time": ""
+  },
+  {
+    "content": "For L1/L2 founders & strategists, this is a critical development. The competitive axis is shifting from just TPS and fees to the sophistication of your ecosystem's economic engine.\n\nSui just made a bold move to create a self-sustaining economy. Your move?",
+    "image": "",
+    "time": ""
+  }
+]

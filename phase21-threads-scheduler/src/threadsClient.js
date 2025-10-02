@@ -34,7 +34,7 @@ class ThreadsClient {
                 threadId = containerResult.threadId;
                 this.sessionApiCalls += 1;
             } else {
-                // Step 2: 發布貼文 (publishContainer) - 僅適用於圖片貼文
+                // Step 2: 發布容器 - 當 Step 1 未自動發布時執行（第一則貼文或圖片貼文）
                 const publishResult = await this.publishContainer(containerResult.containerId);
                 if (!publishResult.success) {
                     return publishResult;
@@ -45,23 +45,8 @@ class ThreadsClient {
                 this.sessionApiCalls += 2;
             }
 
-            const readiness = await this.waitForThreadReady(threadId, {
-                containerId,
-                rootThreadId,
-                isAutoPublished,
-                replyToId,
-                label
-            });
-
-            if (!readiness.success) {
-                return {
-                    success: false,
-                    error: readiness.error || 'Thread readiness check failed',
-                    containerId,
-                    threadId,
-                    transient: readiness.transient !== false
-                };
-            }
+            // 簡化驗證：移除不穩定的 API 輪詢，直接返回成功
+            // 原因：Container Status 和 Conversation API 都返回 HTTP 500，不可用
 
             return {
                 success: true,
@@ -204,8 +189,9 @@ class ThreadsClient {
                 access_token: this.accessToken
             };
 
-            // 對純文字發文使用 auto_publish_text，一步完成創建和發布
-            const shouldAutoPublish = !imagePath && !replyToId;
+            // 強制使用 auto_publish_text 避免 Container 過期問題
+            // 原因：兩步驟流程中 Container 在間隔期間會被系統清理
+            const shouldAutoPublish = !imagePath; // 只要沒有圖片就用一步驟
             if (shouldAutoPublish) {
                 params.auto_publish_text = true;
             }
@@ -426,10 +412,30 @@ class ThreadsClient {
                 return this.makeRequest(method, url, data, attempt + 1);
             }
 
+            // === 完整錯誤資訊記錄（用於診斷）===
+            console.log('\n=== Meta Threads API 錯誤診斷資訊 ===');
+            console.log(`請求詳情: ${method} ${url}`);
+            console.log(`重試次數: ${attempt}/${this.retryAttempts}`);
+
             // 處理不同類型的 API 錯誤
             if (error.response) {
                 const status = error.response.status;
                 const responseData = error.response.data;
+
+                console.log(`HTTP 狀態碼: ${status}`);
+                console.log('完整錯誤回應:', JSON.stringify(responseData, null, 2));
+
+                // 提取關鍵診斷字段
+                if (responseData && responseData.error) {
+                    const errorObj = responseData.error;
+                    console.log('錯誤字段分析:');
+                    console.log(`  - message: ${errorObj.message || 'N/A'}`);
+                    console.log(`  - type: ${errorObj.type || 'N/A'}`);
+                    console.log(`  - code: ${errorObj.code || 'N/A'}`);
+                    console.log(`  - error_subcode: ${errorObj.error_subcode || 'N/A'}`);
+                    console.log(`  - is_transient: ${errorObj.is_transient || 'N/A'}`);
+                    console.log(`  - fbtrace_id: ${errorObj.fbtrace_id || 'N/A'}`);
+                }
 
                 let errorMessage = `HTTP ${status}`;
                 if (responseData && responseData.error) {
@@ -446,10 +452,20 @@ class ThreadsClient {
                     }
                 }
 
+                console.log('==========================================\n');
                 throw new Error(errorMessage);
             } else if (error.request) {
+                console.log('網路錯誤: 沒有收到回應');
+                console.log('請求設定:', JSON.stringify({
+                    timeout: this.timeout,
+                    method: method,
+                    url: url
+                }, null, 2));
+                console.log('==========================================\n');
                 throw new Error('Network error: No response received');
             } else {
+                console.log(`請求錯誤: ${error.message}`);
+                console.log('==========================================\n');
                 throw new Error(`Request error: ${error.message}`);
             }
         }
@@ -459,6 +475,23 @@ class ThreadsClient {
         if (!error.response) return true; // 網路錯誤，重試
 
         const status = error.response.status;
+        const responseData = error.response.data;
+
+        // 檢查 Meta API 特定錯誤碼（基於診斷分析）
+        if (responseData && responseData.error) {
+            const { code, error_subcode } = responseData.error;
+
+            // HTTP 400 code=24 subcode=4279009: Container 不存在（不可重試）
+            if (status === 400 && code === 24 && error_subcode === 4279009) {
+                return false;
+            }
+
+            // HTTP 500 code=1: API 端點不可用（不可重試）
+            if (status === 500 && code === 1) {
+                return false;
+            }
+        }
+
         // 429 (Rate Limit), 502, 503, 504 - 重試
         return [429, 502, 503, 504].includes(status);
     }

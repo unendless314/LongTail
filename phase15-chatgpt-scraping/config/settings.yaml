@@ -17,7 +17,7 @@ query:
   result: ["relevant"]                  # 筛选条件：relevant, irrelevant, uncertain, error
   confidence: ["high"]                  # 信心度：high, medium, low, unknown
   limit: 30                           # 处理数量 (null = 不限制，建议设置避免崩溃)
-  published_after: "2025-09-26"        # 时间范围 (YYYY-MM-DD)，null 表示不限制
+  published_after: "2025-09-28"        # 时间范围 (YYYY-MM-DD)，null 表示不限制
   published_before: null               # 截止时间 (YYYY-MM-DD)，null 表示不限制
   order_by: "published"                # 排序字段：published, id, title
   order_direction: "DESC"              # 排序方向：DESC, ASC（大小写不敏感）

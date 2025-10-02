@@ -1,0 +1,27 @@
+[
+  {
+    "content": "Forget tokenizing stocks. The next frontier for RWAs is private markets. Injective just fired the starting gun by launching pre-IPO perpetuals for giants like OpenAI. This isn't just another trading product; it's a new business model for Web3. Let's break down the architecture. 🧵",
+    "image": "",
+    "time": "2025-10-02 17:00:00"
+  },
+  {
+    "content": "The Stack: How do you bring a private company's valuation on-chain? \n\n1. Data Sourcing: Caplight aggregates pricing data for venture-backed companies—the 'source of truth'.\n2. Data Delivery: Seda Protocol acts as the decentralized oracle, securely feeding this off-chain data on-chain.\n3. Trading Venue: Helix DEX provides the platform for leveraged (up to 5x) trading.\n\nThis creates a transparent, on-chain value chain, unlike centralized black boxes.",
+    "image": "",
+    "time": ""
+  },
+  {
+    "content": "The Strategic Edge vs. TradFi 2.0: Robinhood tried offering synthetic private equity exposure and faced regulatory heat. Injective's key differentiator is its architecture.\n\nBeing fully on-chain means the asset is programmable and composable. Anyone can build new DeFi products on top of these pre-IPO perps—think structured notes, indices, or yield vaults. This is Web3's native advantage: building open, interconnected financial ecosystems, not just walled-garden products.",
+    "image": "",
+    "time": ""
+  },
+  {
+    "content": "The GTM (Go-to-Market) Playbook: By starting with a high-demand name like #OpenAI, Injective captures immediate attention. This isn't just about trading; it's about establishing a new market standard. The real product-market fit will be found when other protocols start integrating these pre-IPO perps as a core building block (money lego).\n\nThis move firmly plants Injective in the RWA narrative, a sector BCG predicts could hit $16 TRILLION by 2030.",
+    "image": "",
+    "time": ""
+  },
+  {
+    "content": "Key questions for founders & PMs:\n\n- What other illiquid, high-value assets can be brought on-chain using this model (e.g., VC fund interests, fine art)?\n- What second-layer products can you build on this new primitive?\n- How do you navigate the regulatory minefield (note: INJ excludes US/UK/Canada) while leveraging decentralization?\n\nThe race to tokenize the world is on. Who's building next?",
+    "image": "",
+    "time": ""
+  }
+]

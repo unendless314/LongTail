@@ -76,21 +76,34 @@ class FileParser:
 
             # 轉換為字典列表
             posts = []
-            for _, row in df.iterrows():
+            validation_errors = []
+
+            for idx, row in df.iterrows():
                 post = {
                     'content': str(row['content']).strip(),
                     'image': str(row['image']).strip() if pd.notna(row['image']) else '',
                     'time': str(row['time']).strip() if pd.notna(row['time']) else ''
                 }
 
-                # 驗證資料
-                if self.validate_post_data(post, file_path):
+                # 驗證資料，收集所有錯誤
+                is_valid, error_msg = self.validate_post_data(post, file_path, idx + 1)
+                if not is_valid:
+                    validation_errors.append(error_msg)
+                else:
                     posts.append(post)
+
+            # 如果有任何驗證錯誤，拋出異常拒絕整個檔案
+            if validation_errors:
+                error_summary = "\n  - ".join(validation_errors)
+                raise FileParseError(
+                    f"CSV 檔案包含不符合標準的推文，整個檔案被跳過: {file_path}\n"
+                    f"  - {error_summary}"
+                )
 
             if not posts:
                 raise FileParseError(f"CSV 檔案沒有有效的推文資料: {file_path}")
 
-            self.logger.info(f"CSV 檔案解析完成: {file_path} ({len(posts)} 則推文)")
+            self.logger.info(f"✅ CSV 檔案解析完成: {file_path} ({len(posts)} 則推文)")
             return posts
 
         except pd.errors.EmptyDataError:
@@ -126,9 +139,11 @@ class FileParser:
 
             # 處理每個推文資料
             posts = []
+            validation_errors = []
+
             for i, item in enumerate(data):
                 if not isinstance(item, dict):
-                    self.logger.warning(f"JSON 第 {i+1} 個項目不是物件，跳過: {file_path}")
+                    validation_errors.append(f"第 {i+1} 個項目不是物件")
                     continue
 
                 post = {
@@ -137,14 +152,25 @@ class FileParser:
                     'time': str(item.get('time', '')).strip()
                 }
 
-                # 驗證資料
-                if self.validate_post_data(post, file_path, i+1):
+                # 驗證資料，收集所有錯誤
+                is_valid, error_msg = self.validate_post_data(post, file_path, i + 1)
+                if not is_valid:
+                    validation_errors.append(error_msg)
+                else:
                     posts.append(post)
+
+            # 如果有任何驗證錯誤，拋出異常拒絕整個檔案
+            if validation_errors:
+                error_summary = "\n  - ".join(validation_errors)
+                raise FileParseError(
+                    f"JSON 檔案包含不符合標準的推文，整個檔案被跳過: {file_path}\n"
+                    f"  - {error_summary}"
+                )
 
             if not posts:
                 raise FileParseError(f"JSON 檔案沒有有效的推文資料: {file_path}")
 
-            self.logger.info(f"JSON 檔案解析完成: {file_path} ({len(posts)} 則推文)")
+            self.logger.info(f"✅ JSON 檔案解析完成: {file_path} ({len(posts)} 則推文)")
             return posts
 
         except json.JSONDecodeError as e:
@@ -152,7 +178,7 @@ class FileParser:
         except Exception as e:
             raise FileParseError(f"解析 JSON 檔案時發生錯誤: {file_path} - {e}")
 
-    def validate_post_data(self, post: Dict[str, str], file_path: str, item_index: Optional[int] = None) -> bool:
+    def validate_post_data(self, post: Dict[str, str], file_path: str, item_index: Optional[int] = None) -> tuple[bool, str]:
         """
         驗證單則推文資料
 
@@ -162,45 +188,40 @@ class FileParser:
             item_index: 項目索引（用於錯誤訊息）
 
         Returns:
-            bool: 驗證是否通過
+            tuple[bool, str]: (驗證是否通過, 錯誤訊息)
         """
         try:
+            error_location = f"第 {item_index} 個項目" if item_index else "某個項目"
+
             # 檢查必要欄位
             if not post.get('content'):
-                error_location = f"第 {item_index} 個項目" if item_index else "某個項目"
-                self.logger.warning(f"推文內容為空，跳過 {error_location}: {file_path}")
-                return False
+                return False, f"{error_location}: 推文內容為空"
 
             # 檢查推文長度（Twitter 限制）
             content_length = len(post['content'])
             if content_length > 280:
-                error_location = f"第 {item_index} 個項目" if item_index else "某個項目"
-                self.logger.warning(f"推文內容超過 280 字元 ({content_length}字)，跳過 {error_location}: {file_path}")
-                return False
+                return False, f"{error_location}: 推文內容超過 280 字元 ({content_length} 字)"
 
             # 檢查圖片檔案存在性（如果有指定）
             if post.get('image'):
                 image_path = os.path.join(self.images_path, post['image'])
                 if not os.path.exists(image_path):
-                    error_location = f"第 {item_index} 個項目" if item_index else "某個項目"
-                    self.logger.warning(f"圖片檔案不存在 ({post['image']})，將以純文字發文: {error_location} in {file_path}")
+                    self.logger.warning(f"⚠️  圖片檔案不存在 ({post['image']})，將以純文字發文: {error_location}")
                     # 不阻止發文，只是將圖片設為空
                     post['image'] = ''
 
             # 檢查時間格式（如果有指定）
             if post.get('time'):
                 if not self.validate_time_format(post['time']):
-                    error_location = f"第 {item_index} 個項目" if item_index else "某個項目"
-                    self.logger.warning(f"時間格式錯誤 ({post['time']})，將立即發文: {error_location} in {file_path}")
+                    self.logger.warning(f"⚠️  時間格式錯誤 ({post['time']})，將立即發文: {error_location}")
                     # 不阻止發文，只是清空時間
                     post['time'] = ''
 
-            return True
+            return True, ""
 
         except Exception as e:
             error_location = f"第 {item_index} 個項目" if item_index else "某個項目"
-            self.logger.error(f"驗證推文資料時發生錯誤 {error_location}: {file_path} - {e}")
-            return False
+            return False, f"{error_location}: 驗證時發生錯誤 - {e}"
 
     def validate_time_format(self, time_str: str) -> bool:
         """

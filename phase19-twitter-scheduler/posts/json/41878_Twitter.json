@@ -1,0 +1,32 @@
+[
+  {
+    "content": "The 9-to-5 stock market is officially on notice.\n\nA US-regulated broker just launched the infrastructure to tokenize, trade, and settle US stocks 24/7. This isn't about longer hours; it's a fundamental rebuild of market plumbing.\n\nA thread on the business opportunities being unlocked. 🧵",
+    "image": "",
+    "time": "2025-10-02 16:00:00"
+  },
+  {
+    "content": "Meet Alpaca's Instant Tokenization Network (ITN).\n\nIt's a set of APIs allowing institutions to mint/redeem tokenized stocks. The secret sauce? **In-kind settlement**.\n\nThis means swapping tokens directly for the underlying shares—no cash conversion needed. It's the same efficient & tax-friendly mechanism that made spot Bitcoin ETFs a massive success.",
+    "image": "",
+    "time": ""
+  },
+  {
+    "content": "Why is 'in-kind' a game-changer for business models?\n\nIt solves the #1 problem for tokenized assets: liquidity & trust.\n\nDirect 1:1 redemption with the real-world asset guarantees the token's value is tightly pegged. This creates a reliable, foundational layer for a truly global market for US equities, accessible anytime.",
+    "image": "",
+    "time": ""
+  },
+  {
+    "content": "Alpaca isn't just selling a product; they're offering a new platform for innovation. This is a greenfield moment for Web3 founders & PMs.\n\nNew ventures you can build on this plumbing:\n\n- Global 24/7 retail brokerages\n- DeFi lending protocols using tokenized $AAPL as collateral\n- Automated treasury solutions for DAOs holding real-world assets",
+    "image": "",
+    "time": ""
+  },
+  {
+    "content": "The key insight: This is the 'Stripe for Stocks'. It abstracts away the complexity of brokerage operations and settlement, turning stock ownership into a simple API call.\n\nThis unlocks composability—the superpower of crypto—for the world's largest asset class.",
+    "image": "",
+    "time": ""
+  },
+  {
+    "content": "Of course, challenges remain. Institutions still want control over their execution environment (think permissioned chains), and regulatory frameworks are still evolving.\n\nBut the core infrastructure is now live.\n\nThe question for builders is no longer *if* TradFi assets will come on-chain, but *what* you will build with them.",
+    "image": "",
+    "time": ""
+  }
+]

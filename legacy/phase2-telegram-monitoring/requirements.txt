@@ -1,9 +1,0 @@
-# Phase 2 Telegram 監控系統依賴包
-telethon==1.31.0
-
-# 復用 Phase 1 驗證版本 (與 phase1-rss-monitoring/requirements.txt 保持一致)
-beautifulsoup4==4.12.2
-flask==3.0.0
-
-# Telegram 專用配置管理
-python-dotenv==1.0.0

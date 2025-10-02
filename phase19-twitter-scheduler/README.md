@@ -24,6 +24,13 @@ cp .env.example .env
 - CSV 檔案: `posts/csv/`
 - JSON 檔案: `posts/json/`
 
+**💡 提示**: 可以使用輔助工具自動添加發布時間：
+```bash
+# 自動為 JSON 檔案添加時間戳記（下一個整點開始，每小時一個檔案）
+python3 scripts/add-timestamps.py --dry-run  # 先預覽
+python3 scripts/add-timestamps.py             # 實際執行
+```
+
 ### 4. 執行發文
 ```bash
 python3 main.py
@@ -85,6 +92,9 @@ phase19-twitter-scheduler/
 ├── config.yaml            # 系統配置
 ├── .env                   # API 憑證 (需自建)
 ├── src/                   # 核心模組
+├── scripts/               # 輔助工具腳本
+│   ├── add-timestamps.py  # 批次添加時間戳記
+│   └── README.md         # 工具說明文檔
 ├── posts/                 # 發文內容
 │   ├── csv/              # CSV 格式檔案
 │   └── json/             # JSON 格式檔案
@@ -107,12 +117,30 @@ phase19-twitter-scheduler/
 tail -f logs/$(date +%Y-%m-%d).log
 ```
 
+## 🛠️ 輔助工具
+
+### 批次添加時間戳記
+
+自動為 JSON 檔案添加發布時間，支援：
+- 自動計算下一個整點開始
+- 檔案間隔時間自訂（預設 60 分鐘）
+- 模擬執行預覽結果
+
+```bash
+# 查看完整說明
+python3 scripts/add-timestamps.py --help
+
+# 更多使用範例請參閱
+cat scripts/README.md
+```
+
 ## 📄 相關文檔
 
 - [技術規格](docs/TECH_SPEC.md)
 - [產品需求](docs/PRD.md)
 - [已知問題](KNOWN_ISSUES.md)
 - [實作計劃](docs/IMPLEMENTATION_PLAN.md)
+- [工具腳本說明](scripts/README.md)
 
 ## 🎯 版本狀態
 

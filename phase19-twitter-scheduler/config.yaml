@@ -1,7 +1,7 @@
 # Twitter 自動排程發文系統配置檔案
 
 # 輸入格式設定
-input_format: csv  # csv, json, 或 both
+input_format: json  # csv, json, 或 both
 
 # 目錄路徑
 paths:

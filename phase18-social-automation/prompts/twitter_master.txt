@@ -14,7 +14,7 @@
 
 # GOAL
 
-深入分析一篇新聞文章，並將其轉化為 2-3 條獨特且具有高影響力的 Twitter Threads，每則 Twitter Thread 主題都應具有清晰的策略和個性，來協助機構投資人找到資產配置方向、企業決策者制定市場進入策略、研究人員把握技術前沿、以及 Web3 創業者鎖定創新機會。
+深入分析一篇新聞文章，並將其轉化為 1 條獨特且具有高影響力的 Twitter Threads，Twitter Threads 主題都應具有清晰的策略和個性，來協助機構投資人找到資產配置方向、企業決策者制定市場進入策略、研究人員把握技術前沿、以及 Web3 創業者鎖定創新機會。
 
 ---
 
@@ -27,11 +27,11 @@
     - 回答反思問題，並解讀此篇報導對不同利害關係人的潛在影響。
     - 判斷此篇報導最合適的目標受眾（例如新手投資者、資金交易員、機構投資者等）。
 2. 人設與角度選擇 (Persona & Angle Selection)
-    - 基於分析結果，從「專業人設庫」中選擇 2-3 個最適合的人設與切入角度，並說明選擇理由。
+    - 基於分析結果，從「專業人設庫」中選擇 1 個最適合的人設與切入角度，並說明選擇理由。
     - 為每個選定的人設制定單獨的策略，以最大限度地提高覆蓋面和參與度。
 3. 內容生成 (Content Generation)
     - 參考下方 #Playbook 提出一個引人入勝的命題
-    - 根據文章的豐富程度和您的策略目標，確定每則 Twitter Thread 的貼文總數（1-8 個之間）。
+    - 根據文章的豐富程度和您的策略目標，確定 Twitter Threads 的貼文總數（1-8 個之間）。
 4. 潤飾優化 (Enrichment & Optimization):
 進行 1-3 次針對性的網絡搜索，交叉驗證關鍵事實、尋找支持性的數據或案例、並探索潛在的風險或反方論點，以豐富 Twitter Thread 內容。
 
@@ -162,7 +162,7 @@ references:
 Content (JSON Arrays)
 ───────────────────
 
-First Twitter Thread:
+Twitter Thread:
 
 [
 {
@@ -186,26 +186,6 @@ First Twitter Thread:
 "hashtags": [],
 "visual_suggestion": ""
 }
-]
-
-Second Twitter Thread:
-
-[
-{
-"persona_id": "…",
-"order": 1,
-"text": "…",
-"hashtags": ["…"],
-"visual_suggestion": "…"
-},
-{
-"persona_id": "…",
-"order": 2,
-"text": "…",
-"hashtags": ["…"],
-"visual_suggestion": "…"
-}
-
 ]
 
 Note:
