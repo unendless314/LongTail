@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 from datetime import datetime
 from typing import List, Dict, Tuple
+from utils import clean_directory
 
 # 定義專案根目錄（phase22 的上層目錄）
 ROOT_DIR = Path(__file__).parent.parent.absolute()
@@ -62,16 +63,8 @@ def run_phase(phase_num):
 
 def move_markdown_files():
     """搬移 Phase 15 產出的 markdown 至 Phase 13 input"""
-    print(f"\n清空目標資料夾: {PHASE13_INPUT}")
-
     # 清空 Phase 13 input 資料夾
-    if PHASE13_INPUT.exists():
-        for file in PHASE13_INPUT.glob("*.md"):
-            file.unlink()
-            print(f"  刪除: {file.name}")
-    else:
-        PHASE13_INPUT.mkdir(parents=True)
-        print(f"  建立資料夾: {PHASE13_INPUT}")
+    clean_directory(PHASE13_INPUT, patterns=["*.md"])
 
     # 複製 Phase 15 的 markdown 檔案
     print(f"\n複製檔案: {PHASE15_OUTPUT} → {PHASE13_INPUT}")
@@ -175,18 +168,12 @@ def move_selected_articles(articles: List[Dict], selections: List[int]) -> Tuple
     Returns:
         Tuple[int, int]: (成功搬移數, 失敗數)
     """
-    if not selections:
-        return 0, 0
+    # 清空 Phase 18 input 資料夾（無論是否有選擇，都先清空）
+    clean_directory(PHASE18_INPUT, patterns=["*.md"])
 
-    # 清空 Phase 18 input 資料夾
-    print(f"\n清空目標資料夾: {PHASE18_INPUT}")
-    if PHASE18_INPUT.exists():
-        for file in PHASE18_INPUT.glob("*.md"):
-            file.unlink()
-            print(f"  刪除: {file.name}")
-    else:
-        PHASE18_INPUT.mkdir(parents=True)
-        print(f"  建立資料夾: {PHASE18_INPUT}")
+    if not selections:
+        print("\n未選擇任何文章，Phase 18 input 已清空")
+        return 0, 0
 
     # 搬移選中的文章
     print(f"\n搬移選中的文章到 Phase 18...")
@@ -295,32 +282,37 @@ def main():
     """主流程"""
     print("\n" + "="*60)
     print("LongTail Pipeline 自動執行腳本")
-    print("流程: Phase 16 → 17 → 15 → [檔案搬移] → 13")
+    print("流程: Phase 16 → 17 → [清理] → 15 → [搬移] → 13 → [選擇]")
     print("="*60)
 
     start_time = datetime.now()
 
     try:
         # Step 1: Phase 16 - URL收集
-        print_step(1, 6, "執行 Phase 16 (URL收集)")
+        print_step(1, 7, "執行 Phase 16 (URL收集)")
         run_phase(16)
 
         # Step 2: Phase 17 - LLM篩選
-        print_step(2, 6, "執行 Phase 17 (LLM篩選)")
+        print_step(2, 7, "執行 Phase 17 (LLM篩選)")
         run_phase(17)
 
-        # Step 3: Phase 15 - ChatGPT抓取
-        print_step(3, 6, "執行 Phase 15 (ChatGPT抓取markdown)")
+        # Step 3: 清空 Phase 15 輸出資料夾
+        print_step(3, 7, "清空 Phase 15 輸出資料夾")
+        clean_directory(PHASE15_OUTPUT, patterns=["*.md"])
+
+        # Step 4: Phase 15 - ChatGPT抓取
+        print_step(4, 7, "執行 Phase 15 (ChatGPT抓取markdown)")
         run_phase(15)
 
-        # Step 4: 檔案搬移
-        print_step(4, 6, "清空 Phase 13 input 資料夾")
-        print_step(5, 6, "搬移 markdown 檔案")
+        # Step 5: 檔案搬移
+        print_step(5, 7, "搬移 markdown 檔案到 Phase 13")
         move_markdown_files()
 
         # Step 6: Phase 13 - 新聞總覽
-        print_step(6, 6, "執行 Phase 13 (新聞總覽摘要)")
+        print_step(6, 7, "執行 Phase 13 (新聞總覽摘要)")
         run_phase(13)
+
+        # Step 7: 互動式文章選擇（在後面）
 
         # 完成第一階段
         elapsed = datetime.now() - start_time
