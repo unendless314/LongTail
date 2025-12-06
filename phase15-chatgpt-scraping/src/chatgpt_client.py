@@ -122,6 +122,17 @@ class ChatGPTClient:
                 root_logger = logging.getLogger()
                 debug_info = self._extract_debug_info(response, url_record.url) if root_logger.level <= logging.DEBUG else None
 
+                # 檢查是否為 ChatGPT 返回的錯誤訊息
+                if content and content.strip().startswith('ERROR:'):
+                    error_msg = content.strip()
+                    logger.warning(f"ChatGPT returned extraction error for URL {url_record.id}: {error_msg[:200]}")
+                    return ContentResult(
+                        url_id=url_record.id,
+                        success=False,
+                        content="",
+                        error_message=error_msg
+                    )
+
                 # 如果有 debug 信息，添加到內容末尾
                 if debug_info and content:
                     content += f"\n\n---\n## Debug Information\n{debug_info}"

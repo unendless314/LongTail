@@ -4,7 +4,8 @@
 通過聊天的方式，逐步設計出滿足需求的產品規劃設計
 
 ## 當前狀態
-- **Phase 21** ✅ - Threads 自動化排程發文系統，開發完成
+- **Phase 22** ✅ - Pipeline Orchestrator 整合流程，開發完成
+- **Phase 23** 📋 - Web Dashboard 視覺化管理介面，文檔完成，等待開發
 - 核心需求：**建立加密項目早期發現系統，提供未知項目枚舉清單**
 - 開發策略：**迭代實驗** - MVP → 測試邊界 → 學習 → 新 phase，複雜度過高時總結經驗，轉換至下一 phase 開發
 
@@ -36,6 +37,8 @@
 - `/phase19-twitter-scheduler/` ✅ - 推特自動化排程發文 API 串接，開發完成
 - `/phase20-threads-api/` ✅ - Meta Threads API Token 認證系統，專注 OAuth 流程
 - `/phase21-threads-scheduler/` ✅ - Threads 自動化排程發文系統，完整 CSV/JSON 檔案處理
+- `/phase22-pipeline-orchestrator/` ✅ - Pipeline 整合流程，完整執行 Phase 16→17→15→13→18→21
+- `/phase23-web-dashboard/` 📋 - Web Dashboard 視覺化管理介面，文檔已完成等待開發
 
 ### 協作模式
 - **用戶：** 在各 phase 子目錄進行技術實作
@@ -79,28 +82,36 @@
 **Phase 19** ✅ - 推特自動化排程發文 API 串接，開發完成
 **Phase 20** ✅ - Meta Threads API Token 認證系統，專注 OAuth 流程
 **Phase 21** ✅ - Threads 自動化排程發文系統，完整實作完成
+**Phase 22** ✅ - Pipeline Orchestrator 整合流程，開發完成
+**Phase 23** 📋 - Web Dashboard，文檔已完成等待開發
 
 ### 下一步規劃
 **當前階段完成情況**：
-- **Phase 16** ✅ - URL收集與存儲模塊重構完成
-- **Phase 17** ✅ - LLM初步篩選模塊開發完畢確定封版
-- **Phase 18** ✅ - Gemini API 搭配網路搜尋與社交平台自動化開發完畢
-- **Phase 19** ✅ - 推特自動化排程發文 API 串接開發完成
-- **Phase 20** ✅ - Meta Threads API Token 認證系統開發完成
-- **Phase 21** ✅ - Threads 自動化排程發文系統開發完成
+- **Phase 16-21** ✅ - 內容處理與社交平台發布完整管道已建立
+- **Phase 22** ✅ - Pipeline Orchestrator 整合流程完成
 
-**社交平台自動化完成階段**：
-- 已建立完整的 Twitter 和 Threads 自動化發文系統
-- Phase 20/21 採用分離架構：認證系統 + 排程系統
-- 基於 Phase 16-19 成功模式的成熟架構實作
-- 支援 CSV/JSON 檔案處理、圖片上傳、排程發文
+**Phase 22 - Pipeline Orchestrator**：
+- 整合完整流程：Phase 16 → 17 → 15 → 13 → 18 → 21
+- 提供互動式文章選擇與自動搬移功能
+- 支援 AI 加工潤飾、JSON 抽取、時間戳設定
+- 實際使用中發現：Terminal 工作流程穩定但缺乏視覺化
 
-**系統整合準備階段**：
-- 核心內容處理管道已建立 (Phase 15-17)
-- 社交平台發文功能已完成 (Phase 18-21)
-- 準備開始新階段：整合內容發現與自動化發文的完整工作流程
+**Phase 23 - Web Dashboard（籌備中）**：
+- 目標：提供網頁視覺化管理介面，改善文章審核體驗
+- 核心功能：
+  - 文章列表視覺化（標題、摘要、關鍵字）
+  - 勾選框直觀選擇文章
+  - 一鍵送出 AI 加工處理
+  - 即時顯示執行進度
+  - 添加時間戳記功能
+  - 開啟 markdown 文章與 Overview 報告
+- 設計重點：
+  - 保留 Terminal 發布流程（彈性、可控）
+  - AI 加工結果展示成功/失敗統計
+  - 人工編輯 JSON 的彈性保留
+- 狀態：文檔已完成（README.md、REQUIREMENTS.md），等待實作
 
-當前專注於**準備下一階段的系統整合實驗**
+當前專注於**視覺化管理工具開發，提升工作流程效率**
 
 ### 長期願景
 **最終整合階段** - 當累積足夠的成功實驗後，設計全新的高複雜度系統。不調用舊 phase，而是將成功模式融入統一架構中，實現低技術債的複雜功能整合。

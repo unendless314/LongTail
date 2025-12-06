@@ -1,32 +1,32 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-- Root docs live in `docs/` (active plans) and `archived/` (historical references); shared assets stay in `shared/`, while large datasets belong in `data/`.
-- Phase 1 code sits in `phase1-rss-monitoring/` with `strategies/` for keyword CSVs, `templates/` for the Flask UI, `scripts/` for helpers, and `data/rss.db` generated at runtime; tests reside alongside code (e.g., `phase1-rss-monitoring/test_analysis.py`).
-- Future modules (`phase2-…` through `phase6-…`) are placeholders—keep each phase self-contained and avoid cross-phase imports or shared state.
+- Phase 16 lives here; other phases sit in sibling folders (`phase17-...` etc.) and should not be imported.
+- Key folders: `lib/` core modules, `scripts/` setup helpers, `tests/` pytest suite, `raw-base/` source OPML, `db/` and `logs/` are gitignored runtime artifacts.
+- Reference docs: `PRD.md`, `TECH_SPEC.md`, and `DESIGN_NOTES.md` at repo root; examples in `sample-*.yaml`.
 
 ## Build, Test, and Development Commands
-- `pip3 install -r requirements.txt` inside `phase1-rss-monitoring/` installs Python dependencies.
-- `python3 setup.py` seeds the SQLite database and loads RSS feeds.
-- `RSS_STRATEGY=conservative python3 main.py` processes feeds; swap the strategy name (`balanced`, `aggressive`, etc.) as required.
-- `python3 web.py` runs the Flask dashboard at http://localhost:5001.
-- `python3 switch_strategy.py compare balanced aggressive` compares keyword sets.
-- Optional: `npm --prefix kanban run board:list` surfaces the task board in the terminal.
+- Install deps: `pip install -r requirements.txt` (use `requirements-dev.txt` for lint/test extras).
+- Convert OPML to YAML: `python scripts/opml_to_yaml.py --input raw-base/RAW.opml --outdir .`.
+- Init database: `python scripts/init_db.py --db db/rss.db --config-dir .` (creates tables from YAML).
+- Run pipeline: `python main.py` (collects RSS URLs into SQLite).
+- Tests: `python -m pytest` from repo root; target a file with `python -m pytest tests/test_x.py`.
 
 ## Coding Style & Naming Conventions
-- Follow PEP 8, four-space indentation, `snake_case` for modules/functions, and `PascalCase` for classes.
-- Keep strategy logic within `strategies/` and minimize logic in Jinja templates.
-- Default logging level is `INFO`; raise to `DEBUG` temporarily via `LOG_LEVEL=DEBUG`.
+- Python 3.11+, PEP 8, 4-space indent. `snake_case` for modules/functions, `PascalCase` for classes.
+- Prefer async/await for I/O (`aiohttp`, `asyncio.TaskGroup`); keep CPU work minimal in coroutines.
+- Logging default INFO; bump with `LOG_LEVEL=DEBUG python main.py`. Avoid print; use structured log messages.
 
 ## Testing Guidelines
-- Place fast, deterministic tests next to their phase code (e.g., `phase1-rss-monitoring/test_analysis.py`).
-- Run tests with `python3 test_analysis.py`; add coverage for new strategies, parsing rules, and bug fixes.
+- Framework: pytest. Place tests in `tests/` mirroring module names.
+- Mock network calls (e.g., RSS fetch) to keep runs deterministic; fixture data lives beside tests.
+- Focus on: OPML→YAML parsing, DB schema/constraints, fetcher header handling (ETag/Last-Modified), dedup of URLs.
 
 ## Commit & Pull Request Guidelines
-- Use Conventional Commits (e.g., `feat(rss): add CSV strategies`).
-- PRs must describe changes, link issues, list verification commands with expected output, and include screenshots for UI updates.
-- Perform Git operations from the repository root and never commit `.env`, generated `data/`, or `logs/` artifacts.
+- Use Conventional Commits from repo root (handled by parent agent), e.g., `feat(phase16): add source dedup`.
+- Keep changes self-contained to this phase; no cross-phase imports. Include brief description, test command run, and risk notes in PR body.
 
 ## Security & Configuration Tips
-- Copy `phase1-rss-monitoring/.env.example` to `.env`, customize `SECRET_KEY`, and prefer env vars such as `RSS_STRATEGY` over hardcoded values.
-- Validate external feed or strategy changes on a branch and provide test evidence before merging.
+- Copy `.env.example` to `.env`; never commit `.env`, `db/`, `logs/`, `data/`, or `processed/`.
+- Store API keys (e.g., `GEMINI_API_KEY`, `OPENAI_API_KEY`) in env vars only. Validate before use and handle missing keys gracefully.
+- Use retry with backoff for external calls; disable a source via YAML (`enabled: false`) instead of deletion.

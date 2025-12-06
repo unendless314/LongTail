@@ -19,7 +19,7 @@ class TestStructureExtractor:
             llm_model="gpt-4o-mini",
             llm_temperature=0.7,
             llm_max_tokens=1000,
-            llm_timeout=60,
+            llm_timeout=180,
             extract_only=False,
             generate_csv=False,
             required_fields=["summary", "keywords"],

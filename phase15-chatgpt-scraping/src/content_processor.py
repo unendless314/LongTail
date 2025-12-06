@@ -84,6 +84,12 @@ class ContentProcessor:
         # 從 error_message 前綴提取錯誤類型
         error_message_upper = error_message.upper()
 
+        # ChatGPT 返回的內容抓取錯誤（優先檢查，避免誤判）
+        if error_message.strip().startswith('ERROR:'):
+            # ChatGPT 按照 system prompt 返回的標準錯誤格式
+            # 表示無法抓取網頁內容（動態渲染、訪問限制等）
+            return 'URL_INACCESSIBLE'
+
         # API 相關錯誤
         if 'RATE_LIMIT' in error_message_upper:
             return 'API_RATE_LIMIT'

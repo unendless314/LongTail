@@ -19,7 +19,7 @@ apis:
 platforms:
   Twitter:
     system_prompt_file: "prompts/twitter_master.txt"
-    enabled: true          # 可單獨開關
+    enabled: false          # 可單獨開關
   LinkedIn:
     system_prompt_file: "prompts/linkedin_master.txt"
     enabled: true          # 可單獨開關
